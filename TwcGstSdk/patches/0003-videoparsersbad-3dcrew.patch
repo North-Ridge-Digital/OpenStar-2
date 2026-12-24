@@ -1,0 +1,315 @@
+--- a/gst/videoparsers/gsth264parse.h
++++ b/gst/videoparsers/gsth264parse.h
+@@ -48,6 +48,14 @@
+ 
+ typedef struct _GstH264Parse GstH264Parse;
+ typedef struct _GstH264ParseClass GstH264ParseClass;
++
++typedef void (*gst_h264_parse_hook_func) (guint8 * client_data, gint64 timestamp,
++    gint32 vitc, guint8 * cc_data, int pic_struct);
++typedef struct
++{
++  gst_h264_parse_hook_func func;
++  guint8 *client_data;
++} gst_h264_parse_hook_prms;
+ 
+ struct _GstH264Parse
+ {
+@@ -109,6 +117,12 @@
+ 
+   GstClockTime pending_key_unit_ts;
+   GstEvent *force_key_unit_event;
++
++  gst_h264_parse_hook_prms hook_prms;
++  gboolean cc_valid;
++  gboolean vitc_valid;
++  GstH264CcData cc_data;
++  gint32 vitc;
+ };
+ 
+ struct _GstH264ParseClass
+--- a/gst/videoparsers/gsth264parse.c
++++ b/gst/videoparsers/gsth264parse.c
+@@ -43,6 +43,7 @@
+ {
+   PROP_0,
+   PROP_CONFIG_INTERVAL,
++  PROP_TWC_HOOK,
+   PROP_LAST
+ };
+ 
+@@ -118,6 +119,11 @@
+           "will be multiplexed in the data stream when detected.) (0 = disabled)",
+           0, 3600, DEFAULT_CONFIG_INTERVAL,
+           G_PARAM_READWRITE | G_PARAM_CONSTRUCT | G_PARAM_STATIC_STRINGS));
++
++  g_object_class_install_property (gobject_class, PROP_TWC_HOOK,
++      g_param_spec_pointer ("twc-hook", "TWC hook",
++          "TWC callback for vitc and cc",
++          G_PARAM_WRITABLE | G_PARAM_STATIC_STRINGS));
+ 
+   /* Override BaseParse vfuncs */
+   parse_class->start = GST_DEBUG_FUNCPTR (gst_h264_parse_start);
+@@ -173,6 +179,8 @@
+   h264parse->sei_pos = -1;
+   h264parse->keyframe = FALSE;
+   h264parse->frame_start = FALSE;
++  h264parse->cc_valid = FALSE;
++  h264parse->vitc_valid = FALSE;
+   gst_adapter_clear (h264parse->frame_out);
+ }
+ 
+@@ -430,6 +438,69 @@
+  * so downstream waiting for keyframe can pick up at SPS/PPS/IDR */
+ #define NAL_TYPE_IS_KEY(nt) (((nt) == 5) || ((nt) == 7) || ((nt) == 8))
+ 
++static void
++gst_h264_parse_process_sei (GstH264Parse * h264parse, GstH264NalUnit * nalu)
++{
++  GstH264SEIMessage sei;
++  GstH264NalParser *nalparser = h264parse->nalparser;
++  int orig_offset;
++
++  orig_offset = nalu->offset;
++  nalu->offset += 1;
++  do {
++    GstH264ParserResult rc;
++    if (nalu->size - (nalu->offset - orig_offset) <= 3)
++      break;
++    rc = gst_h264_parser_parse_sei (nalparser, nalu, &sei);
++    if (rc != GST_H264_PARSER_OK)
++      break;
++    switch (sei.payloadType) {
++      case GST_H264_SEI_BUF_PERIOD:
++        if (h264parse->ts_trn_nb == GST_CLOCK_TIME_NONE ||
++            h264parse->dts == GST_CLOCK_TIME_NONE)
++          h264parse->ts_trn_nb = 0;
++        else
++          h264parse->ts_trn_nb = h264parse->dts;
++        GST_LOG_OBJECT (h264parse,
++            "new buffering period; ts_trn_nb updated: %" GST_TIME_FORMAT,
++            GST_TIME_ARGS (h264parse->ts_trn_nb));
++        break;
++      case GST_H264_SEI_PIC_TIMING:
++        h264parse->sei_pic_struct_pres_flag =
++            sei.payload.pic_timing.pic_struct_present_flag;
++        h264parse->sei_cpb_removal_delay =
++            sei.payload.pic_timing.cpb_removal_delay;
++        if (h264parse->sei_pic_struct_pres_flag) {
++          h264parse->sei_pic_struct = sei.payload.pic_timing.pic_struct;
++          if (sei.payload.pic_timing.clock_timestamp_flag[0]) {
++            h264parse->vitc_valid = TRUE;
++            h264parse->vitc =
++                (sei.payload.pic_timing.clock_timestamp[0].hours_value << 24) |
++                (sei.payload.pic_timing.clock_timestamp[0].minutes_value << 16) |
++                (sei.payload.pic_timing.clock_timestamp[0].seconds_value << 8) |
++                sei.payload.pic_timing.clock_timestamp[0].n_frames;
++          }
++        }
++        break;
++      case GST_H264_SEI_CLOSED_CAPTIONING:
++        GST_DEBUG_OBJECT (h264parse, "Got CC: code=%02X, hf=%02X, %02X:%02X:%02X",
++            sei.payload.cc_data.cc_code, sei.payload.cc_data.hdrFlags,
++            sei.payload.cc_data.pairs[0].flags,
++            sei.payload.cc_data.pairs[0].data[0],
++            sei.payload.cc_data.pairs[0].data[1]);
++        if (sei.payload.cc_data.hdrFlags & 0x40) {
++          h264parse->cc_valid = TRUE;
++          memcpy (&h264parse->cc_data, &sei.payload.cc_data,
++              sizeof (GstH264CcData));
++        }
++        break;
++      default:
++        break;
++    }
++  } while (nalu->size - (nalu->offset - orig_offset) > 3);
++  nalu->offset = orig_offset;
++}
++
+ /* caller guarantees 2 bytes of nal payload */
+ static void
+ gst_h264_parse_process_nal (GstH264Parse * h264parse, GstH264NalUnit * nalu)
+@@ -437,7 +508,6 @@
+   guint nal_type;
+   GstH264PPS pps = { 0, };
+   GstH264SPS sps = { 0, };
+-  GstH264SEIMessage sei;
+   GstH264NalParser *nalparser = h264parse->nalparser;
+   GstH264ParserResult pres;
+ 
+@@ -497,28 +567,7 @@
+       gst_h264_parser_store_nal (h264parse, pps.id, nal_type, nalu);
+       break;
+     case GST_H264_NAL_SEI:
+-      gst_h264_parser_parse_sei (nalparser, nalu, &sei);
+-      switch (sei.payloadType) {
+-        case GST_H264_SEI_PIC_TIMING:
+-          h264parse->sei_pic_struct_pres_flag =
+-              sei.payload.pic_timing.pic_struct_present_flag;
+-          h264parse->sei_cpb_removal_delay =
+-              sei.payload.pic_timing.cpb_removal_delay;
+-          if (h264parse->sei_pic_struct_pres_flag)
+-            h264parse->sei_pic_struct = sei.payload.pic_timing.pic_struct;
+-          break;
+-        case GST_H264_SEI_BUF_PERIOD:
+-          if (h264parse->ts_trn_nb == GST_CLOCK_TIME_NONE ||
+-              h264parse->dts == GST_CLOCK_TIME_NONE)
+-            h264parse->ts_trn_nb = 0;
+-          else
+-            h264parse->ts_trn_nb = h264parse->dts;
+-
+-          GST_LOG_OBJECT (h264parse,
+-              "new buffering period; ts_trn_nb updated: %" GST_TIME_FORMAT,
+-              GST_TIME_ARGS (h264parse->ts_trn_nb));
+-          break;
+-      }
++      gst_h264_parse_process_sei (h264parse, nalu);
+       /* mark SEI pos */
+       if (h264parse->sei_pos == -1) {
+         if (h264parse->transform)
+@@ -1659,6 +1708,15 @@
+     }
+   }
+ 
++  if (h264parse->hook_prms.func) {
++    gint pic_struct = h264parse->sei_pic_struct_pres_flag ?
++        h264parse->sei_pic_struct : -1;
++    GstH264CcData *cc = h264parse->cc_valid ? &h264parse->cc_data : NULL;
++    gint32 vitc = h264parse->vitc_valid ? h264parse->vitc : -1;
++    h264parse->hook_prms.func (h264parse->hook_prms.client_data,
++        GST_BUFFER_TIMESTAMP (buffer), vitc, (guint8 *) cc, pic_struct);
++  }
++
+   gst_h264_parse_reset_frame (h264parse);
+ 
+   return GST_FLOW_OK;
+@@ -2002,6 +2060,17 @@
+     case PROP_CONFIG_INTERVAL:
+       parse->interval = g_value_get_uint (value);
+       break;
++    case PROP_TWC_HOOK:
++      {
++        gst_h264_parse_hook_prms *prms = g_value_get_pointer (value);
++        if (prms) {
++          parse->hook_prms.func = prms->func;
++          parse->hook_prms.client_data = prms->client_data;
++        } else {
++          parse->hook_prms.func = NULL;
++        }
++      }
++      break;
+     default:
+       G_OBJECT_WARN_INVALID_PROPERTY_ID (object, prop_id, pspec);
+       break;
+--- a/gst/videoparsers/gstmpegvideoparse.h
++++ b/gst/videoparsers/gstmpegvideoparse.h
+@@ -47,6 +47,12 @@
+ typedef struct _GstMpegvParse GstMpegvParse;
+ typedef struct _GstMpegvParseClass GstMpegvParseClass;
+ 
++typedef struct _GstMpegvParseCallbacks
++{
++  void (*user_data) (gpointer self, gpointer callback_data, GstBuffer * buf,
++      guint8 top_field_first, guint8 repeat_first_field);
++} GstMpegvParseCallbacks;
++
+ /* Config/sequence flags. Reset each time config is re-parsed */
+ enum {
+   FLAG_NONE = 0,
+@@ -83,11 +89,20 @@
+   int fps_num;
+   int fps_den;
+   int frame_repeat_count;
++  guint8 top_field_first;
++  guint8 repeat_first_field;
++  GstMpegvParseCallbacks callbacks;
++  gpointer callback_data;
+ };
+ 
+ struct _GstMpegvParseClass {
+   GstBaseParseClass parent_class;
++  void (*set_callback) (GstMpegvParse * parse, GstMpegvParseCallbacks * callbacks,
++      gpointer callback_data);
+ };
++
++void gst_mpegv_parse_set_callbacks (GstMpegvParse * parse,
++    GstMpegvParseCallbacks * callbacks, gpointer callback_data);
+ 
+ GType gst_mpegv_parse_get_type (void);
+ 
+--- a/gst/videoparsers/gstmpegvideoparse.c
++++ b/gst/videoparsers/gstmpegvideoparse.c
+@@ -61,6 +61,14 @@
+   PROP_LAST
+ };
+ 
++enum
++{
++  SIGNAL_SET_CALLBACKS,
++  LAST_SIGNAL
++};
++
++static guint gst_mpegv_parse_signals[LAST_SIGNAL] = { 0, };
++
+ #define parent_class gst_mpegv_parse_parent_class
+ G_DEFINE_TYPE (GstMpegvParse, gst_mpegv_parse, GST_TYPE_BASE_PARSE);
+ 
+@@ -81,6 +89,16 @@
+ static void gst_mpegv_parse_get_property (GObject * object, guint prop_id,
+     GValue * value, GParamSpec * pspec);
+ 
++void
++gst_mpegv_parse_set_callbacks (GstMpegvParse * parse,
++    GstMpegvParseCallbacks * callbacks, gpointer callback_data)
++{
++  g_printerr ("self=%x, callback=%x, callback_data=%x\n",
++      (guint) parse, (guint) callbacks, (guint) callback_data);
++  parse->callbacks = *callbacks;
++  parse->callback_data = callback_data;
++}
++
+ static void
+ gst_mpegv_parse_set_property (GObject * object, guint property_id,
+     const GValue * value, GParamSpec * pspec)
+@@ -142,6 +160,14 @@
+       g_param_spec_boolean ("gop-split", "gop-split",
+           "Split frame when encountering GOP", DEFAULT_PROP_GOP_SPLIT,
+           G_PARAM_CONSTRUCT | G_PARAM_READWRITE | G_PARAM_STATIC_STRINGS));
++
++  gst_mpegv_parse_signals[SIGNAL_SET_CALLBACKS] =
++      g_signal_new ("set-callbacks", G_TYPE_FROM_CLASS (klass),
++          G_SIGNAL_RUN_LAST | G_SIGNAL_ACTION,
++          G_STRUCT_OFFSET (GstMpegvParseClass, set_callback),
++          NULL, NULL, g_cclosure_marshal_generic,
++          G_TYPE_NONE, 2, G_TYPE_POINTER, G_TYPE_POINTER);
++  klass->set_callback = gst_mpegv_parse_set_callbacks;
+ 
+   gst_element_class_add_pad_template (element_class,
+       gst_static_pad_template_get (&src_template));
+@@ -390,6 +416,8 @@
+   gst_buffer_map (buf, &map, GST_MAP_READ);
+ 
+   if (gst_mpeg_video_parse_picture_extension (&ext, map.data, map.size, off)) {
++    mpvparse->top_field_first = ext.top_field_first;
++    mpvparse->repeat_first_field = ext.repeat_first_field;
+     mpvparse->frame_repeat_count = 1;
+ 
+     if (ext.repeat_first_field) {
+@@ -453,6 +481,17 @@
+       if (mpvparse->ext_count < G_N_ELEMENTS (mpvparse->ext_offsets))
+         mpvparse->ext_offsets[mpvparse->ext_count++] = off;
+       /* fall-through */
++    case 0xB2:
++      if (code == 0xB2 && mpvparse->callbacks.user_data) {
++        GstMapInfo map;
++        gst_buffer_map (buf, &map, GST_MAP_READ);
++        mpvparse->callbacks.user_data (mpvparse->callback_data,
++            map.data + off, buf, mpvparse->top_field_first,
++            mpvparse->repeat_first_field);
++        gst_buffer_unmap (buf, &map);
++      }
++      packet = FALSE;
++      break;
+     default:
+       packet = FALSE;
+       break;

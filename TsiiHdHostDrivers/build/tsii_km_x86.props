@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Shared settings for the three x86 KMDF drivers (tsii_bus, tsii_encoder, tsii_ndis 1.0.9).
+
+  The originals are checked (DBG) builds from WDK 7600.16385.1, target objchk_wxp_x86
+  (PDB object paths), KMDF 1.9.7600. The VS 2022 Build Tools here have no
+  WindowsKernelModeDriver toolset, so this uses the plain v143 toolset with the kernel switches
+  set by hand, as G:\OS2\TsiiBusDriver does:
+    * headers: WDK 10.0.26100 NuGet extraction (Tools/build/fetch-wdk.sh, + microsoft.windows.wdk.x86
+      for the x86 KMDF libs); KMDF 1.15 headers/libs are the oldest available (original binds 1.9);
+    * ntoskrnl.lib / hal.lib / ndis.lib: WDK 10.0.26100 has no x86 kernel import libraries; they are
+      generated from the originals' own import names by build/implib/mkimplib.py (target ImpLibs below);
+    * NTDDI/_WIN32_WINNT: Windows XP (wxp), as the original build environment;
+    * /Gz (stdcall default, as the WDK 7600 x86 build), /Od, DBG=1, /GS, image base 0x10000.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <WdkPackages Condition="'$(WdkPackages)' == ''">$(MSBuildThisFileDirectory)..\..\..\OS2-stage\wdk\</WdkPackages>
+    <WdkRoot Condition="'$(WdkRoot)' == ''">$(WdkPackages)microsoft.windows.wdk.x64\c\</WdkRoot>
+    <WdkRootX86 Condition="'$(WdkRootX86)' == ''">$(WdkPackages)microsoft.windows.wdk.x86\c\</WdkRootX86>
+    <SdkRoot Condition="'$(SdkRoot)' == ''">$(WdkPackages)microsoft.windows.sdk.cpp\c\</SdkRoot>
+    <WdkVersion Condition="'$(WdkVersion)' == ''">10.0.26100.0</WdkVersion>
+    <KmdfVersion>1.15</KmdfVersion>
+    <TsiiRoot>$(MSBuildThisFileDirectory)..\</TsiiRoot>
+    <ImpLibDir>$(TsiiRoot)out\implib\</ImpLibDir>
+    <WindowsSDKInstalled>true</WindowsSDKInstalled>
+    <WindowsSDK_UAP_Support>false</WindowsSDK_UAP_Support>
+    <WindowsSDK_Desktop_Support>true</WindowsSDK_Desktop_Support>
+  </PropertyGroup>
+</Project>

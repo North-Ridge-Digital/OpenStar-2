@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>TWC.DataPump</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net40</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <RootNamespace />
+    <NoWarn>$(NoWarn);CS0168;CS0219;CS0162;CS0414;CS0649;CS0169;CS8981</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.ServiceModel" />
+    <ProjectReference Include="..\..\..\I2Common\src\I2Common\I2Common.csproj" />
+    <ProjectReference Include="..\..\..\TWC.I2Libs\src\TWC.I2Libs\TWC.I2Libs.csproj" />
+    <ProjectReference Include="..\..\..\TWC.Util\src\TWC.Util\TWC.Util.csproj" />
+    <ProjectReference Include="..\..\..\libtsiinet\src\libtsiinet\libtsiinet.vcxproj" />
+  </ItemGroup>
+</Project>

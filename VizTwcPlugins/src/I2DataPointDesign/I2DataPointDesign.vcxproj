@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- I2DataPointDesign.evp: TWC Viz 2.8 plugin (original: viz-plugins\I2DataPointDesign, VC9 Release, 9 exports). -->
+<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32"><Configuration>Debug</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32"><Configuration>Release</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{10487F61-D499-5839-A03B-34832A183714}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>I2DataPointDesign</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="..\..\build\VizTwcPlugin.props" />
+  <PropertyGroup><TargetName>I2DataPointDesign</TargetName></PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <!-- The original "Release" code is unoptimized (/Od: every method keeps a frame and spills
+         `this`, e.g. empty OnSave = 11 bytes; every x87 statement result is stored to its
+         variable). Disabled optimization keeps the same store/round points for floats. -->
+    <ClCompile><Optimization>Disabled</Optimization><PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="I2DataPointDesign.cpp" />
+    <ClInclude Include="I2DataPointDesign.h" />
+    <ClInclude Include="..\common\labeldata.h" />
+    <ClInclude Include="..\common\road.h" />
+    <ClInclude Include="..\common\util.h" />
+    <ResourceCompile Include="AssemblyInfo.rc" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

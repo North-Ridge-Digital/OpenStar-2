@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    RulesetCompare: runs the product-rule evaluator of the ORIGINAL TWC.I2FSharpBaseLib.dll and of the
+    rebuilt one over every <Ruleset> file of the unit and compares every result (see Program.cs).
+
+      dotnet build -c Release ..\..\src\TWC.I2FSharpBaseLib -p:UseOriginalBinaries=true
+      dotnet build -c Release
+      bin\Release\net48\RulesetCompare.exe compare
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <OriginalBinariesDir Condition="'$(OriginalBinariesDir)' == ''">I:\Program Files (x86)\TWC\i2\</OriginalBinariesDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Xml" />
+    <!-- Compiled against the original; at run time each side loads its own copy (see Program.Compare). -->
+    <Reference Include="TWC.I2FSharpBaseLib"><HintPath>$(OriginalBinariesDir)TWC.I2FSharpBaseLib.dll</HintPath></Reference>
+    <Reference Include="I2Common"><HintPath>$(OriginalBinariesDir)I2Common.dll</HintPath></Reference>
+    <Reference Include="FSharp.Core"><HintPath>..\..\..\ThirdParty\lib\FSharp.Core.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

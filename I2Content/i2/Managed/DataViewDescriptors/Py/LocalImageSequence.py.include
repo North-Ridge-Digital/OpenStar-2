@@ -1,0 +1,14 @@
+<include>
+	<refs>
+		<ref>System.Xml</ref>
+		<ref>I2Common</ref>
+		<ref>TWC.I2Libs</ref>
+		<ref>TWC.I2FSharpLib</ref>
+	</refs>
+	<imports>
+		<import>System.IO.Path</import>
+		<import>System.Xml.XmlDocument</import>
+		<import>TWC.I2.Util.Config</import>
+		<import>TWC.I2.FS.ImageSequence</import>
+	</imports>
+</include>

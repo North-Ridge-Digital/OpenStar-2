@@ -1,0 +1,2 @@
+obj-m := twc_dma.o
+twc_dma-objs := dma.o

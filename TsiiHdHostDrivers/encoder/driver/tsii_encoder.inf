@@ -1,0 +1,105 @@
+; ==============================================
+; INF file for installing TS_II encoder driver
+; ==============================================
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = TWC
+ClassGuid   = {fdc9434a-3ddf-4d38-9406-8c49ffc1ce49}	; Custom TWC Guid
+Provider    = %TWC%
+DriverVer=05/16/2012,1.0.9
+CatalogFile = TSII.cat
+
+[Manufacturer]
+%TWC% = TWC
+
+[TWC]
+; Uncomment line below to use driver with actual Tstorm 2 Encoder board
+%TWCDriverDescription% = TS_II_ENCODER.NT, PCI\VEN_1015&DEV_0002
+; Uncomment line below to use driver as a virtual one
+;%TWCDriverDescription% = TS_II_ENCODER.NT
+
+[TS_II_ENCODER.NT]
+CopyFiles = TS_II_ENCODER.NT.CopyFiles
+
+; For XP and later
+[Standard.NT$ARCH$]
+;%TWCDriverDescription%=TS_II_ENCODER, {fdc9434a-3ddf-4d38-9406-8c49ffc1ce49}\TS_II_ENCODER
+%TWCDriverDescription%=TS_II_ENCODER, {fdc9434a-3ddf-4d38-9406-8c49ffc1ce49}\TsiiEncoder
+
+[DestinationDirs]
+TS_II_ENCODER.NT.CoInstaller_CopyFiles = 11	; 11 = %WinDir%\System32
+TS_II_ENCODER.NT.CopyFiles = 12				; 12 = %WinDir%\System32\Drivers
+
+[TS_II_ENCODER.NT.CopyFiles]
+TSII_ENCODER.sys    ;,,,2
+
+[SourceDisksNames]
+1 = %DiskId1%,,,""
+
+[SourceDisksFiles]
+TSII_ENCODER.sys = 1
+WdfCoInstaller01009.dll = 1   ; make sure the number matches with SourceDisksNames
+
+[ControlFlags]
+ExcludeFromSelect = * ;PCI\VEN_1015&DEV_0002,
+
+[TS_II_ENCODER.NT.Services]
+AddService = TS_II_ENCODER, 0x00000002, TS_II_ENCODER-Service
+
+[TS_II_ENCODER-Service]
+ DisplayName     = %TWCDriverServiceDescription% ;%TS_II_ENCODER.Service.DispName%
+ ServiceType     = 1 ;%SERVICE_KERNEL_DRIVER%
+ StartType       = 3 ;%SERVICE_DEMAND_START%
+ ;StartType       = 0 ;%SERVICE_BOOT_START%
+ ErrorControl    = 0 ;%SERVICE_ERROR_NORMAL%
+ ServiceBinary   = %12%\TSII_ENCODER.SYS
+
+; ==============================================
+; need this, since we defined our own class
+; ==============================================
+[ClassInstall32]
+AddReg=ClassInstall32AddReg
+
+[ClassInstall32AddReg]
+HKR,,,,"TS_II_ENCODER Driver"
+HKR,,Security,,"D:P(A;;GA;;;SY)(A;;GRGWGX;;;BA)(A;;GRGWGX;;;WD)(A;;GRGWGX;;;RC)"   ;Allow generic all access to 
+ 
+; =============================================
+; TS_II_ENCODER Device KMDF Coinstaller installation
+; =============================================
+[TS_II_ENCODER.NT.CoInstallers]
+AddReg=TS_II_ENCODER.NT.CoInstaller_AddReg
+CopyFiles=TS_II_ENCODER.NT.CoInstaller_CopyFiles
+
+[TS_II_ENCODER.NT.CoInstaller_AddReg]
+;HKR,,CoInstallers32,0x00010000, "WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll,WdfCoInstaller"
+HKR,,CoInstallers32,0x00010000, "WdfCoInstaller01009.dll,WdfCoInstaller"
+HKLM,SYSTEM\CurrentControlSet\Services\TS_II_ENCODER\Parameters\Wdf,VerifierOn,0x10001, 0x00000001
+HKLM,SYSTEM\CurrentControlSet\Services\TS_II_ENCODER\Parameters\Wdf,VerifyOn,0x10001, 0x00000001
+HKLM,SYSTEM\CurrentControlSet\Services\TS_II_ENCODER\Parameters\Wdf,DbgBreakOnError,0x10001, 0x00000000
+HKLM,SYSTEM\CurrentControlSet\Services\TS_II_ENCODER\Parameters\Wdf,VerboseOn,0x10001, 0x00000001
+HKLM,SYSTEM\CurrentControlSet\Services\TS_II_ENCODER\Parameters\Wdf,ForceLogsInMiniDump,0x10001, 0x00000001
+
+[SourceDiskFiles]
+WdfCoInstaller01009.dll=1
+
+[TS_II_ENCODER.NT.CoInstaller_CopyFiles]
+;WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll
+WdfCoInstaller01009.dll
+
+[TS_II_ENCODER.NT.Wdf]
+KmdfService = TS_II_ENCODER, TS_II_ENCODER_WDFLIB
+
+[TS_II_ENCODER_WDFLIB]
+;KmdfLibraryVersion = $KMDFVERSION$
+KmdfLibraryVersion = 1.7
+
+; ==============================================
+; Various strings
+; ==============================================
+[Strings]
+TWC                        = "The Weather Channel, Inc."
+TWCDriverDescription       = "TWC TS_II ENCODER Interface"
+TWCDriverServiceDescription= "TWC TS_II ENCODER Interface Service"
+DiskId1					   = "C:\"

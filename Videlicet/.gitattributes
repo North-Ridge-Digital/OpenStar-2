@@ -1,0 +1,4 @@
+# shell and Tcl scripts of the Tcl host build must keep LF (bash and Tcl choke on CR in some places)
+tools/artist-tcl/*.sh text eol=lf
+tools/artist-tcl/*.tcl text eol=lf
+tests/recon/*.sh text eol=lf

@@ -1,0 +1,765 @@
+diff -ruN a/arch/arm/include/asm/arch-ti81xx/ddr_defs_ti814x.h b/arch/arm/include/asm/arch-ti81xx/ddr_defs_ti814x.h
+--- a/arch/arm/include/asm/arch-ti81xx/ddr_defs_ti814x.h
++++ b/arch/arm/include/asm/arch-ti81xx/ddr_defs_ti814x.h
+@@ -209,13 +209,13 @@
+ #define DDR3_EMIF_SDRAM_CONFIG		0x61C11B32
+ #define DDR3_EMIF_SDRAM_ZQCR		0x50074BE1
+ #else
+-/* TI814X DDR3 EMIF CFG Registers values 400MHz */
+-#define DDR3_EMIF_READ_LATENCY		0x00173209
+-#define DDR3_EMIF_TIM1			0x0AAAD4DB
+-#define DDR3_EMIF_TIM2			0x682F7FDA
+-#define DDR3_EMIF_TIM3			0x501F82BF
++/* TWC Cirrus DDR3 EMIF CFG Registers values (u-boot.primary 0x80706ae8; TI EVM values in comments) */
++#define DDR3_EMIF_READ_LATENCY		0x00170208	/* TI 0x00173209 */
++#define DDR3_EMIF_TIM1			0x0AAAD4D3	/* TI 0x0AAAD4DB */
++#define DDR3_EMIF_TIM2			0x20437FDA	/* TI 0x682F7FDA */
++#define DDR3_EMIF_TIM3			0x507F83FF	/* TI 0x501F82BF */
+ #define DDR3_EMIF_REF_CTRL		0x00000C30
+-#define DDR3_EMIF_SDRAM_CONFIG		0x61C011B2
++#define DDR3_EMIF_SDRAM_CONFIG		0x61C012B2	/* TI 0x61C011B2 */
+ #define DDR3_EMIF_SDRAM_ZQCR		0x50074BE1
+ #endif
+ 
+diff -ruN a/board/ti/ti8148/evm.c b/board/ti/ti8148/evm.c
+--- a/board/ti/ti8148/evm.c
++++ b/board/ti/ti8148/evm.c
+@@ -29,6 +29,7 @@
+ #include <net.h>
+ #include <miiphy.h>
+ #include <netdev.h>
++#include <i2c.h>
+ 
+ #if 0
+ #define __raw_readl(a)		(*(volatile unsigned int *)(a))
+@@ -95,37 +96,22 @@
+ }
+ #endif
+ 
+-int is_ddr3(void)
+-{
+-	/*
+-	 * PG1.0 by default uses DDR2 &  PG2.1 uses DDR3
+-	 * To use PG2.1 and DDR2 enable #define CONFIG_TI814X_EVM_DDR2
+-	 * in "include/configs/ti8148_evm.h"
+-	 */
+-	if (PG2_1 == get_cpu_rev())
+-		#ifdef CONFIG_TI814X_EVM_DDR2
+-			return 0;
+-		#else
+-			return 1;
+-		#endif
+-	else
+-		return 0;
+-}
++/* TWC: is_ddr3() removed, the Cirrus board is DDR3 only */
+ 
+ #ifdef CONFIG_SETUP_PLL
+ static void pll_config(u32, u32, u32, u32, u32);
+ #if 0
+ static void pcie_pll_config(void);
+ #endif
+-static void audio_pll_config(void);
+-static void sata_pll_config(void);
+-static void modena_pll_config(void);
+-static void l3_pll_config(void);
+-static void ddr_pll_config(void);
+-static void dsp_pll_config(void);
+-static void iss_pll_config(void);
+-static void iva_pll_config(void);
+-static void usb_pll_config(void);
++void audio_pll_config(void);
++void sata_pll_config(void);
++void modena_pll_config(void);
++void l3_pll_config(void);
++void ddr_pll_config(void);
++void dsp_pll_config(void);
++void iss_pll_config(void);
++void iva_pll_config(void);
++void usb_pll_config(void);
+ #endif
+ 
+ static void unlock_pll_control_mmr(void);
+@@ -143,12 +129,37 @@
+ }
+ 
+ /*
++ * TWC Cirrus: three status LEDs on GPIO0[21..23] (u-boot.primary 0x80706a6c,
++ * u-boot.secondary 0x80718980). Bit n of val drives GPIO0[21+n] low.
++ */
++#define TWC_GPIO0_BASE		0x48032000
++#define TWC_GPIO_OE		(TWC_GPIO0_BASE + 0x134)
++#define TWC_GPIO_CLEARDATAOUT	(TWC_GPIO0_BASE + 0x190)
++#define TWC_GPIO_SETDATAOUT	(TWC_GPIO0_BASE + 0x194)
++#define TWC_CM_ALWON_GPIO_0_CLKCTRL	0x4818155C
++
++void twc_led(u32 val)
++{
++	int i;
++
++	val &= 7;
++	for (i = 21; i != 24; i++) {
++		if (val & (1 << (i - 21)))
++			__raw_writel(1 << i, TWC_GPIO_CLEARDATAOUT);
++		else
++			__raw_writel(1 << i, TWC_GPIO_SETDATAOUT);
++	}
++}
++
++/*
+  * Basic board specific setup
+  */
+ int board_init(void)
+ {
+ 	u32 regVal;
+ 
++	twc_led(2);	/* TWC */
++
+ 	/* Do the required pin-muxing before modules are setup */
+ 	set_muxconf_regs();
+ 
+@@ -212,63 +223,19 @@
+ 	return 0;
+ }
+ 
+-
+-int misc_init_r (void)
++int board_late_init(void)
+ {
+-	#ifdef CONFIG_TI814X_MIN_CONFIG
+-	printf("The 2nd stage U-Boot will now be auto-loaded\n");
+-	printf("Please do not interrupt the countdown till "
+-		"TI8148_EVM prompt if 2nd stage is already flashed\n");
+-	#endif
+-
+-	#ifdef CONFIG_TI814X_ASCIIART
+-	int i = 0, j = 0;
+-	char ti814x[28][54] = {
+-"                          .:;rrr;;.                   ",
+-"                    ,5#@@@@#####@@@@@@#2,             ",
+-"                 ,A@@@hi;;;r5;;;;r;rrSG@@@A,          ",
+-"               r@@#i;:;s222hG;rrsrrrrrr;ri#@@r        ",
+-"             :@@hr:r;SG3ssrr2r;rrsrsrsrsrr;rh@@:      ",
+-"            B@H;;rr;3Hs;rrr;sr;;rrsrsrsrsrsr;;H@B     ",
+-"           @@s:rrs;5#;;rrrr;r#@H:;;rrsrsrsrsrr:s@@    ",
+-"          @@;;srs&X#9;r;r;;,2@@@rrr:;;rrsrsrsrr;;@@   ",
+-"         @@;;rrsrrs@MB#@@@@@###@@@@@@#rsrsrsrsrr;;@@  ",
+-"        G@r;rrsrsr;#X;SX25Ss#@@#M@#9H9rrsrsrsrsrs;r@G ",
+-"        @9:srsrsrs;2@;:;;:.X@@@@@H::;rrsrsrsrsrsrr:3@ ",
+-"       X@;rrsrsrsrr;XAi;;:&@@#@Bs:rrsrsrsrsrsrsrsrr;@X",
+-"       @#;rsrsrsrsrr;r2ir@@@###::rrsrsrsrsrsrsrsrsr:@@",
+-"       @A:rrsrsrsrr;:2@29@@M@@@;:;rrrrsrsrsrsrsrsrs;H@",
+-"       @&;rsrsrsrr;A@@@@@@###@@@s::;:;;rrsrsrsrsrsr;G@",
+-"       @#:rrsrsrsr;G@5Hr25@@@#@@@#9XG9s:rrrrsrsrsrs:#@",
+-"       M@;rsrsrsrs;r@&#;::S@@@@@@@M@@@@Grr:;rsrsrsr;@#",
+-"       :@s;rsrsrsrr:M#Msrr;;&#@@@@@@@@@@H@@5;rsrsr;s@,",
+-"        @@:rrsrsrsr;S@rrrsr;:;r3MH@@#@M5,S@@irrsrr:@@ ",
+-"         @A:rrsrsrsrrrrrsrsrrr;::;@##@r:;rH@h;srr:H@  ",
+-"         ;@9:rrsrsrsrrrsrsrsrsr;,S@Hi@i:;s;MX;rr:h@;  ",
+-"          r@B:rrrrsrsrsrsrsrr;;sA@#i,i@h;r;S5;r:H@r   ",
+-"           ,@@r;rrrsrsrsrsrr;2BM3r:;r:G@:rrr;;r@@,    ",
+-"             B@Mr;rrrrsrsrsr@@S;;;rrr:5M;rr;rM@H      ",
+-"              .@@@i;;rrrrsrs2i;rrrrr;r@M:;i@@@.       ",
+-"                .A@@#5r;;;r;;;rrr;r:r#AsM@@H.         ",
+-"                   ;&@@@@MhXS5i5SX9B@@@@G;            ",
+-"                       :ihM#@@@@@##hs,                "};
+-
+-	for (i = 0; i<28; i++)
+-	{
+-		for(j = 0; j<54; j++)
+-			printf("%c",ti814x[i][j]);
+-			printf("\n");
+-	}
+-	printf("\n");
+-	#endif
++#ifndef CONFIG_TI814X_MIN_CONFIG
++	twc_led(3);	/* u-boot.secondary 0x807189f4 */
++#endif
+ 	return 0;
+ }
+ 
++
++
+ #ifdef CONFIG_TI814X_CONFIG_DDR
+-static void config_ti814x_ddr(void)
++void config_ti814x_ddr(void)
+ {
+-	int macro, emif;
+-
+ 	/*Enable the Power Domain Transition of L3 Fast Domain Peripheral*/
+ 	__raw_writel(0x2, CM_DEFAULT_FW_CLKCTRL);
+ 	/*Enable the Power Domain Transition of L3 Fast Domain Peripheral*/
+@@ -284,41 +251,22 @@
+ 	while ((__raw_readl(CM_DEFAULT_EMIF_1_CLKCTRL)) != 0x2);
+ 	while ((__raw_readl(CM_DEFAULT_DMM_CLKCTRL)) != 0x2);
+ 
+-	if (is_ddr3()) {
+-		cmd_macro_config(DDR_PHY0, DDR3_PHY_INVERT_CLKOUT_OFF,
+-				DDR3_PHY_CTRL_SLAVE_RATIO_CS0_DEFINE,
+-				PHY_CMD0_DLL_LOCK_DIFF_DEFINE);
+-		cmd_macro_config(DDR_PHY1, DDR3_PHY_INVERT_CLKOUT_OFF,
+-				DDR3_PHY_CTRL_SLAVE_RATIO_CS0_DEFINE,
+-				PHY_CMD0_DLL_LOCK_DIFF_DEFINE);
+-
+-		for (emif = 0; emif <= DDR_PHY1; emif++) {
+-			for (macro = 0; macro <= DATA_MACRO_3; macro++) {
+-				data_macro_config(macro, emif,
+-					DDR3_PHY_RD_DQS_CS0_DEFINE,
+-					DDR3_PHY_WR_DQS_CS0_DEFINE,
+-					DDR3_PHY_RD_DQS_GATE_CS0_DEFINE,
+-					DDR3_PHY_WR_DATA_CS0_DEFINE);
+-			}
+-		}
+-	} else {
+-		cmd_macro_config(DDR_PHY0, PHY_INVERT_CLKOUT_DEFINE,
+-				DDR2_PHY_CTRL_SLAVE_RATIO_CS0_DEFINE,
+-				PHY_CMD0_DLL_LOCK_DIFF_DEFINE);
+-		cmd_macro_config(DDR_PHY1, PHY_INVERT_CLKOUT_DEFINE,
+-				DDR2_PHY_CTRL_SLAVE_RATIO_CS0_DEFINE,
+-				PHY_CMD0_DLL_LOCK_DIFF_DEFINE);
+-
+-		for (emif = 0; emif <= DDR_PHY1; emif++) {
+-			for (macro = 0; macro <= DATA_MACRO_3; macro++) {
+-				data_macro_config(macro, emif,
+-					DDR2_PHY_RD_DQS_CS0_DEFINE,
+-					DDR2_PHY_WR_DQS_CS0_DEFINE,
+-					DDR2_PHY_RD_DQS_GATE_CS0_DEFINE,
+-					DDR2_PHY_WR_DATA_CS0_DEFINE);
+-			}
+-		}
+-	}
++	cmd_macro_config(DDR_PHY0, DDR3_PHY_INVERT_CLKOUT_OFF,
++			DDR3_PHY_CTRL_SLAVE_RATIO_CS0_DEFINE,
++			PHY_CMD0_DLL_LOCK_DIFF_DEFINE);
++	cmd_macro_config(DDR_PHY1, DDR3_PHY_INVERT_CLKOUT_OFF,
++			DDR3_PHY_CTRL_SLAVE_RATIO_CS0_DEFINE,
++			PHY_CMD0_DLL_LOCK_DIFF_DEFINE);
++
++	/* TWC: per byte lane ratios (rd_dqs, wr_dqs, fifo_we, wr_data) */
++	data_macro_config(DATA_MACRO_0, 0, 0x3A, 0x4B, 0xA7, 0x83);
++	data_macro_config(DATA_MACRO_1, 0, 0x3A, 0x48, 0xAF, 0x85);
++	data_macro_config(DATA_MACRO_2, 0, 0x37, 0x45, 0xA5, 0x85);
++	data_macro_config(DATA_MACRO_3, 0, 0x36, 0x43, 0xA8, 0x83);
++	data_macro_config(DATA_MACRO_0, 1, 0x35, 0x4C, 0xA5, 0x83);
++	data_macro_config(DATA_MACRO_1, 1, 0x35, 0x4A, 0xA5, 0x84);
++	data_macro_config(DATA_MACRO_2, 1, 0x35, 0x46, 0xB1, 0x84);
++	data_macro_config(DATA_MACRO_3, 1, 0x36, 0x46, 0xA8, 0x85);
+ 
+ 	/* DDR IO CTRL config */
+ 	__raw_writel(DDR0_IO_CTRL_DEFINE, DDR0_IO_CTRL);
+@@ -339,129 +287,111 @@
+ 	while ((__raw_readl(VTP0_CTRL_REG) & 0x00000020) != 0x20);
+ 	while ((__raw_readl(VTP1_CTRL_REG) & 0x00000020) != 0x20);
+ 
+-	if (PG1_0 == get_cpu_rev()) {
+-		/*
+-		 * Program the PG1.0 DMM to Access EMIF0 and EMIF1
+-		 * Two 256MB sections with 128-byte interleaved (hole in b/w)
+-		 */
+-		__raw_writel(PG1_0_DMM_LISA_MAP__0, DMM_LISA_MAP__0);
+-		__raw_writel(PG1_0_DMM_LISA_MAP__1, DMM_LISA_MAP__1);
+-		__raw_writel(PG1_0_DMM_LISA_MAP__2, DMM_LISA_MAP__2);
+-		__raw_writel(PG1_0_DMM_LISA_MAP__3, DMM_LISA_MAP__3);
+-
+-		while (__raw_readl(DMM_LISA_MAP__0) != PG1_0_DMM_LISA_MAP__0);
+-		while (__raw_readl(DMM_LISA_MAP__1) != PG1_0_DMM_LISA_MAP__1);
+-		while (__raw_readl(DMM_LISA_MAP__2) != PG1_0_DMM_LISA_MAP__2);
+-		while (__raw_readl(DMM_LISA_MAP__3) != PG1_0_DMM_LISA_MAP__3);
+-	} else {
+-		/*
+-		 * Program the PG2.1 DMM to Access EMIF0 and EMIF1
+-		 * 1G contiguous section with 128-byte interleaving
+-		 */
+-		__raw_writel(PG2_1_DMM_LISA_MAP__0, DMM_LISA_MAP__0);
+-		__raw_writel(PG2_1_DMM_LISA_MAP__1, DMM_LISA_MAP__1);
+-		__raw_writel(PG2_1_DMM_LISA_MAP__2, DMM_LISA_MAP__2);
+-		__raw_writel(PG2_1_DMM_LISA_MAP__3, DMM_LISA_MAP__3);
+-
+-		while (__raw_readl(DMM_LISA_MAP__0) != PG2_1_DMM_LISA_MAP__0);
+-		while (__raw_readl(DMM_LISA_MAP__1) != PG2_1_DMM_LISA_MAP__1);
+-		while (__raw_readl(DMM_LISA_MAP__2) != PG2_1_DMM_LISA_MAP__2);
+-		while (__raw_readl(DMM_LISA_MAP__3) != PG2_1_DMM_LISA_MAP__3);
+-	}
+-	__raw_writel(0x80000000, DMM_PAT_BASE_ADDR);
++	/*
++	 * Program the PG2.1 DMM to Access EMIF0 and EMIF1
++	 * 1G contiguous section with 128-byte interleaving
++	 */
++	__raw_writel(PG2_1_DMM_LISA_MAP__0, DMM_LISA_MAP__0);
++	__raw_writel(PG2_1_DMM_LISA_MAP__1, DMM_LISA_MAP__1);
++	__raw_writel(PG2_1_DMM_LISA_MAP__2, DMM_LISA_MAP__2);
++	__raw_writel(PG2_1_DMM_LISA_MAP__3, DMM_LISA_MAP__3);
++
++	while (__raw_readl(DMM_LISA_MAP__0) != PG2_1_DMM_LISA_MAP__0);
++	while (__raw_readl(DMM_LISA_MAP__1) != PG2_1_DMM_LISA_MAP__1);
++	while (__raw_readl(DMM_LISA_MAP__2) != PG2_1_DMM_LISA_MAP__2);
++	while (__raw_readl(DMM_LISA_MAP__3) != PG2_1_DMM_LISA_MAP__3);
+ 
+-	if (!is_ddr3()) {
+-		/*Program EMIF0 CFG Registers*/
+-		__raw_writel(DDR2_EMIF_READ_LATENCY, EMIF4_0_DDR_PHY_CTRL_1);
+-		__raw_writel(DDR2_EMIF_READ_LATENCY, EMIF4_0_DDR_PHY_CTRL_1_SHADOW);
+-		__raw_writel(DDR2_EMIF_TIM1, EMIF4_0_SDRAM_TIM_1);
+-		__raw_writel(DDR2_EMIF_TIM1, EMIF4_0_SDRAM_TIM_1_SHADOW);
+-		__raw_writel(DDR2_EMIF_TIM2, EMIF4_0_SDRAM_TIM_2);
+-		__raw_writel(DDR2_EMIF_TIM2, EMIF4_0_SDRAM_TIM_2_SHADOW);
+-		__raw_writel(DDR2_EMIF_TIM3, EMIF4_0_SDRAM_TIM_3);
+-		__raw_writel(DDR2_EMIF_TIM3, EMIF4_0_SDRAM_TIM_3_SHADOW);
+-		__raw_writel(DDR2_EMIF_SDRAM_CONFIG, EMIF4_0_SDRAM_CONFIG);
+-
+-		__raw_writel(DDR_EMIF_REF_CTRL | DDR_EMIF_REF_TRIGGER,
+-						 EMIF4_0_SDRAM_REF_CTRL);
+-		__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL_SHADOW);
+-		__raw_writel(DDR2_EMIF_SDRAM_ZQCR, EMIF4_0_SDRAM_ZQCR);
+-		__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL);
+-		__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL_SHADOW);
+-
+-		__raw_writel(DDR2_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL);
+-		__raw_writel(DDR2_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL_SHADOW);
+-
+-		/*Program EMIF1 CFG Registers*/
+-		__raw_writel(DDR2_EMIF_READ_LATENCY, EMIF4_1_DDR_PHY_CTRL_1);
+-		__raw_writel(DDR2_EMIF_READ_LATENCY, EMIF4_1_DDR_PHY_CTRL_1_SHADOW);
+-		__raw_writel(DDR2_EMIF_TIM1, EMIF4_1_SDRAM_TIM_1);
+-		__raw_writel(DDR2_EMIF_TIM1, EMIF4_1_SDRAM_TIM_1_SHADOW);
+-		__raw_writel(DDR2_EMIF_TIM2, EMIF4_1_SDRAM_TIM_2);
+-		__raw_writel(DDR2_EMIF_TIM2, EMIF4_1_SDRAM_TIM_2_SHADOW);
+-		__raw_writel(DDR2_EMIF_TIM3, EMIF4_1_SDRAM_TIM_3);
+-		__raw_writel(DDR2_EMIF_TIM3, EMIF4_1_SDRAM_TIM_3_SHADOW);
+-		__raw_writel(DDR2_EMIF_SDRAM_CONFIG, EMIF4_1_SDRAM_CONFIG);
+-
+-		__raw_writel(DDR_EMIF_REF_CTRL | DDR_EMIF_REF_TRIGGER,
+-						 EMIF4_1_SDRAM_REF_CTRL);
+-		__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL_SHADOW);
+-		__raw_writel(DDR2_EMIF_SDRAM_ZQCR, EMIF4_1_SDRAM_ZQCR);
+-		__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL);
+-		__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL_SHADOW);
++	__raw_writel(0x80000000, DMM_PAT_BASE_ADDR);
+ 
+-		__raw_writel(DDR2_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL);
+-		__raw_writel(DDR2_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL_SHADOW);
++	/*Program EMIF0 CFG Registers*/
++	__raw_writel(DDR3_EMIF_READ_LATENCY, EMIF4_0_DDR_PHY_CTRL_1);
++	__raw_writel(DDR3_EMIF_READ_LATENCY, EMIF4_0_DDR_PHY_CTRL_1_SHADOW);
++	__raw_writel(DDR3_EMIF_TIM1, EMIF4_0_SDRAM_TIM_1);
++	__raw_writel(DDR3_EMIF_TIM1, EMIF4_0_SDRAM_TIM_1_SHADOW);
++	__raw_writel(DDR3_EMIF_TIM2, EMIF4_0_SDRAM_TIM_2);
++	__raw_writel(DDR3_EMIF_TIM2, EMIF4_0_SDRAM_TIM_2_SHADOW);
++	__raw_writel(DDR3_EMIF_TIM3, EMIF4_0_SDRAM_TIM_3);
++	__raw_writel(DDR3_EMIF_TIM3, EMIF4_0_SDRAM_TIM_3_SHADOW);
++	__raw_writel(DDR3_EMIF_SDRAM_CONFIG, EMIF4_0_SDRAM_CONFIG);
++
++	__raw_writel(DDR_EMIF_REF_CTRL | DDR_EMIF_REF_TRIGGER,
++					 EMIF4_0_SDRAM_REF_CTRL);
++	__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL_SHADOW);
++	__raw_writel(DDR3_EMIF_SDRAM_ZQCR, EMIF4_0_SDRAM_ZQCR);
++	__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL);
++	__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL_SHADOW);
++
++	__raw_writel(DDR3_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL);
++	__raw_writel(DDR3_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL_SHADOW);
++
++	/*Program EMIF1 CFG Registers*/
++	__raw_writel(DDR3_EMIF_READ_LATENCY, EMIF4_1_DDR_PHY_CTRL_1);
++	__raw_writel(DDR3_EMIF_READ_LATENCY, EMIF4_1_DDR_PHY_CTRL_1_SHADOW);
++	__raw_writel(DDR3_EMIF_TIM1, EMIF4_1_SDRAM_TIM_1);
++	__raw_writel(DDR3_EMIF_TIM1, EMIF4_1_SDRAM_TIM_1_SHADOW);
++	__raw_writel(DDR3_EMIF_TIM2, EMIF4_1_SDRAM_TIM_2);
++	__raw_writel(DDR3_EMIF_TIM2, EMIF4_1_SDRAM_TIM_2_SHADOW);
++	__raw_writel(DDR3_EMIF_TIM3, EMIF4_1_SDRAM_TIM_3);
++	__raw_writel(DDR3_EMIF_TIM3, EMIF4_1_SDRAM_TIM_3_SHADOW);
++	__raw_writel(DDR3_EMIF_SDRAM_CONFIG, EMIF4_1_SDRAM_CONFIG);
++
++	__raw_writel(DDR_EMIF_REF_CTRL | DDR_EMIF_REF_TRIGGER,
++					 EMIF4_1_SDRAM_REF_CTRL);
++	__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL_SHADOW);
++	__raw_writel(DDR3_EMIF_SDRAM_ZQCR, EMIF4_1_SDRAM_ZQCR);
++	/* TWC: DDR3 refresh value here as well (shipped image writes 0xC30 twice) */
++	__raw_writel(DDR3_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL);
++	__raw_writel(DDR3_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL_SHADOW);
+ 
+-	} else {
+-		/*Program EMIF0 CFG Registers*/
+-		__raw_writel(DDR3_EMIF_READ_LATENCY, EMIF4_0_DDR_PHY_CTRL_1);
+-		__raw_writel(DDR3_EMIF_READ_LATENCY, EMIF4_0_DDR_PHY_CTRL_1_SHADOW);
+-		__raw_writel(DDR3_EMIF_TIM1, EMIF4_0_SDRAM_TIM_1);
+-		__raw_writel(DDR3_EMIF_TIM1, EMIF4_0_SDRAM_TIM_1_SHADOW);
+-		__raw_writel(DDR3_EMIF_TIM2, EMIF4_0_SDRAM_TIM_2);
+-		__raw_writel(DDR3_EMIF_TIM2, EMIF4_0_SDRAM_TIM_2_SHADOW);
+-		__raw_writel(DDR3_EMIF_TIM3, EMIF4_0_SDRAM_TIM_3);
+-		__raw_writel(DDR3_EMIF_TIM3, EMIF4_0_SDRAM_TIM_3_SHADOW);
+-		__raw_writel(DDR3_EMIF_SDRAM_CONFIG, EMIF4_0_SDRAM_CONFIG);
+-
+-		__raw_writel(DDR_EMIF_REF_CTRL | DDR_EMIF_REF_TRIGGER,
+-						 EMIF4_0_SDRAM_REF_CTRL);
+-		__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL_SHADOW);
+-		__raw_writel(DDR3_EMIF_SDRAM_ZQCR, EMIF4_0_SDRAM_ZQCR);
+-		__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL);
+-		__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL_SHADOW);
+-
+-		__raw_writel(DDR3_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL);
+-		__raw_writel(DDR3_EMIF_REF_CTRL, EMIF4_0_SDRAM_REF_CTRL_SHADOW);
+-
+-		/*Program EMIF1 CFG Registers*/
+-		__raw_writel(DDR3_EMIF_READ_LATENCY, EMIF4_1_DDR_PHY_CTRL_1);
+-		__raw_writel(DDR3_EMIF_READ_LATENCY, EMIF4_1_DDR_PHY_CTRL_1_SHADOW);
+-		__raw_writel(DDR3_EMIF_TIM1, EMIF4_1_SDRAM_TIM_1);
+-		__raw_writel(DDR3_EMIF_TIM1, EMIF4_1_SDRAM_TIM_1_SHADOW);
+-		__raw_writel(DDR3_EMIF_TIM2, EMIF4_1_SDRAM_TIM_2);
+-		__raw_writel(DDR3_EMIF_TIM2, EMIF4_1_SDRAM_TIM_2_SHADOW);
+-		__raw_writel(DDR3_EMIF_TIM3, EMIF4_1_SDRAM_TIM_3);
+-		__raw_writel(DDR3_EMIF_TIM3, EMIF4_1_SDRAM_TIM_3_SHADOW);
+-		__raw_writel(DDR3_EMIF_SDRAM_CONFIG, EMIF4_1_SDRAM_CONFIG);
+-
+-		__raw_writel(DDR_EMIF_REF_CTRL | DDR_EMIF_REF_TRIGGER,
+-						 EMIF4_1_SDRAM_REF_CTRL);
+-		__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL_SHADOW);
+-		__raw_writel(DDR3_EMIF_SDRAM_ZQCR, EMIF4_1_SDRAM_ZQCR);
+-		__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL);
+-		__raw_writel(DDR_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL_SHADOW);
++	__raw_writel(DDR3_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL);
++	__raw_writel(DDR3_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL_SHADOW);
++}
+ 
+-		__raw_writel(DDR3_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL);
+-		__raw_writel(DDR3_EMIF_REF_CTRL, EMIF4_1_SDRAM_REF_CTRL_SHADOW);
++/*
++ * TWC: address-in-address walk over one 512 MB half of DDR (u-boot.primary 0x80706e28).
++ * Each of the 8 64 MB blocks gets its first 4 KB written; the first block also gets the first
++ * word of every 4 KB page. On a mismatch it never returns and blinks LED code 1 (half 0) or
++ * 2 (half 1).
++ */
++static void twc_ddr_test(int half)
++{
++	u32 base = (half == 1) ? 0xA0000000 : 0x80000000;
++	u32 val = half << 29;
++	u32 b, bv, pa, pv, v, j, k, npg, nw;
++	u32 *p;
++	int i, n;
++
++	for (i = 0, b = base, bv = val; i != 8;
++	     i++, b += 0x4000000, bv += 0x4000000) {
++		npg = (i == 0) ? 0x4000 : 1;
++		for (j = 0, pa = b, pv = bv; j < npg; j++, pa += 4096, pv += 4096) {
++			nw = (j == 0) ? 1024 : 1;
++			for (k = 0, p = (u32 *)pa, v = pv; k < nw; k++, v += 4)
++				*p++ = v;
++		}
++	}
++	for (i = 0, b = base, bv = val; i != 8;
++	     i++, b += 0x4000000, bv += 0x4000000) {
++		npg = (i == 0) ? 0x4000 : 1;
++		for (j = 0, pa = b, pv = bv; j < npg; j++, pa += 4096, pv += 4096) {
++			nw = (j == 0) ? 1024 : 1;
++			for (k = 0, p = (u32 *)pa, v = pv; k < nw; k++, v += 4) {
++				if (*p++ != v) {
++					n = 0;
++					for (;;) {
++						n++;
++						twc_led((n & 0x40000) ? (half ? 2 : 1) : 0);
++					}
++				}
++			}
++		}
+ 	}
+ }
+ 
+ #endif
+ 
+ #ifdef CONFIG_SETUP_PLL
+-static void audio_pll_config()
++void audio_pll_config()
+ {
+ 	pll_config(AUDIO_PLL_BASE,
+ 			AUDIO_N, AUDIO_M,
+@@ -523,7 +453,7 @@
+ }
+ #endif
+ 
+-static void sata_pll_config()
++void sata_pll_config()
+ {
+ 	__raw_writel(0xC12C003C, SATA_PLLCFG1);
+ 	__raw_writel(0x004008E0, SATA_PLLCFG3);
+@@ -548,49 +478,49 @@
+ 
+ }
+ 
+-static void usb_pll_config()
++void usb_pll_config()
+ {
+ 	pll_config(USB_PLL_BASE,
+ 			USB_N, USB_M,
+ 			USB_M2, USB_CLKCTRL);
+ }
+ 
+-static void modena_pll_config()
++void modena_pll_config()
+ {
+ 	pll_config(MODENA_PLL_BASE,
+ 			MODENA_N, MODENA_M,
+ 			MODENA_M2, MODENA_CLKCTRL);
+ }
+ 
+-static void l3_pll_config()
++void l3_pll_config()
+ {
+ 	pll_config(L3_PLL_BASE,
+ 			L3_N, L3_M,
+ 			L3_M2, L3_CLKCTRL);
+ }
+ 
+-static void ddr_pll_config()
++void ddr_pll_config()
+ {
+ 	pll_config(DDR_PLL_BASE,
+-			DDR_N, DDR_M,
++			DDR_N, 800,	/* TWC: fixed (TI: DDR_M = pg_val_ti814x(666, 800)) */
+ 			DDR_M2, DDR_CLKCTRL);
+ }
+ 
+-static void dsp_pll_config()
++void dsp_pll_config()
+ {
+ 	pll_config(DSP_PLL_BASE,
+ 			DSP_N, DSP_M,
+ 			DSP_M2, DSP_CLKCTRL);
+ }
+ 
+-static void iss_pll_config()
++void iss_pll_config()
+ {
+ 	pll_config(ISS_PLL_BASE,
+ 			ISS_N, ISS_M,
+ 			ISS_M2, ISS_CLKCTRL);
+ }
+ 
+-static void iva_pll_config()
++void iva_pll_config()
+ {
+ 	pll_config(IVA_PLL_BASE,
+ 			IVA_N, IVA_M,
+@@ -1111,6 +1041,16 @@
+ 	 *
+ 	 * Ref DM814x Erratum: TODO
+ 	 */
++	/* TWC: GPIO0 clock, LED/GPIO directions and levels, pads 51..53 as GPIO */
++	__raw_writel(0x2, TWC_CM_ALWON_GPIO_0_CLKCTRL);
++	__raw_writel(~0x00EC0000, TWC_GPIO_OE);
++	__raw_writel(0x00E00000, TWC_GPIO_SETDATAOUT);
++	__raw_writel(0x000C0000, TWC_GPIO_CLEARDATAOUT);
++	__raw_writel(0x00040080, 0x481408C8);
++	__raw_writel(0x000C0080, 0x481408CC);
++	__raw_writel(0x000C0080, 0x481408D0);
++	twc_led(1);
++
+ 	l2_disable_wa();
+ 
+ 	/* Can be removed as A8 comes up with L2 enabled */
+@@ -1119,11 +1059,89 @@
+ 	/* Setup the PLLs and the clocks for the peripherals */
+ 	prcm_init(in_ddr);
+ #if defined(CONFIG_TI814X_CONFIG_DDR)
+-	if (!in_ddr)
++	if (!in_ddr) {
+ 		config_ti814x_ddr();	/* Do DDR settings */
++		twc_ddr_test(0);	/* TWC */
++		twc_ddr_test(1);
++	}
+ #endif
+ }
+ 
++int misc_init_r (void)
++{
++	#ifdef CONFIG_TI814X_MIN_CONFIG
++	printf("The 2nd stage U-Boot will now be auto-loaded\n");
++	printf("Please do not interrupt the countdown till "
++		"TI8148_EVM prompt if 2nd stage is already flashed\n");
++	#endif
++
++	#ifdef CONFIG_TI814X_ASCIIART
++	int i = 0, j = 0;
++	char ti814x[28][54] = {
++"                          .:;rrr;;.                   ",
++"                    ,5#@@@@#####@@@@@@#2,             ",
++"                 ,A@@@hi;;;r5;;;;r;rrSG@@@A,          ",
++"               r@@#i;:;s222hG;rrsrrrrrr;ri#@@r        ",
++"             :@@hr:r;SG3ssrr2r;rrsrsrsrsrr;rh@@:      ",
++"            B@H;;rr;3Hs;rrr;sr;;rrsrsrsrsrsr;;H@B     ",
++"           @@s:rrs;5#;;rrrr;r#@H:;;rrsrsrsrsrr:s@@    ",
++"          @@;;srs&X#9;r;r;;,2@@@rrr:;;rrsrsrsrr;;@@   ",
++"         @@;;rrsrrs@MB#@@@@@###@@@@@@#rsrsrsrsrr;;@@  ",
++"        G@r;rrsrsr;#X;SX25Ss#@@#M@#9H9rrsrsrsrsrs;r@G ",
++"        @9:srsrsrs;2@;:;;:.X@@@@@H::;rrsrsrsrsrsrr:3@ ",
++"       X@;rrsrsrsrr;XAi;;:&@@#@Bs:rrsrsrsrsrsrsrsrr;@X",
++"       @#;rsrsrsrsrr;r2ir@@@###::rrsrsrsrsrsrsrsrsr:@@",
++"       @A:rrsrsrsrr;:2@29@@M@@@;:;rrrrsrsrsrsrsrsrs;H@",
++"       @&;rsrsrsrr;A@@@@@@###@@@s::;:;;rrsrsrsrsrsr;G@",
++"       @#:rrsrsrsr;G@5Hr25@@@#@@@#9XG9s:rrrrsrsrsrs:#@",
++"       M@;rsrsrsrs;r@&#;::S@@@@@@@M@@@@Grr:;rsrsrsr;@#",
++"       :@s;rsrsrsrr:M#Msrr;;&#@@@@@@@@@@H@@5;rsrsr;s@,",
++"        @@:rrsrsrsr;S@rrrsr;:;r3MH@@#@M5,S@@irrsrr:@@ ",
++"         @A:rrsrsrsrrrrrsrsrrr;::;@##@r:;rH@h;srr:H@  ",
++"         ;@9:rrsrsrsrrrsrsrsrsr;,S@Hi@i:;s;MX;rr:h@;  ",
++"          r@B:rrrrsrsrsrsrsrr;;sA@#i,i@h;r;S5;r:H@r   ",
++"           ,@@r;rrrsrsrsrsrr;2BM3r:;r:G@:rrr;;r@@,    ",
++"             B@Mr;rrrrsrsrsr@@S;;;rrr:5M;rr;rM@H      ",
++"              .@@@i;;rrrrsrs2i;rrrrr;r@M:;i@@@.       ",
++"                .A@@#5r;;;r;;;rrr;r:r#AsM@@H.         ",
++"                   ;&@@@@MhXS5i5SX9B@@@@G;            ",
++"                       :ihM#@@@@@##hs,                "};
++
++	for (i = 0; i<28; i++)
++	{
++		for(j = 0; j<54; j++)
++			printf("%c",ti814x[i][j]);
++			printf("\n");
++	}
++	printf("\n");
++	#endif
++	return 0;
++}
++
++/*
++ * TWC: PCIe boot handshake with the Windows host driver (u-boot.primary 0x80707334,
++ * also present in u-boot.secondary 0x80718ccc). Clearing the ROM boot flag tells the host
++ * that stage 1 is running; the host then writes stage 2 + uImage and sets the flag again.
++ */
++#define TI814X_BOOTFLAG_ADDR	0x4031B7FC
++
++int do_pcie_bootwait(cmd_tbl_t *cmdtp, int flag, int argc, char *argv[])
++{
++	__raw_writel(0, TI814X_BOOTFLAG_ADDR);
++	printf("Waiting on bootflag\n");
++	while (__raw_readl(TI814X_BOOTFLAG_ADDR) == 0)
++		;
++	__raw_writel(0, TI814X_BOOTFLAG_ADDR);
++	printf("Continue\n");
++	return 0;
++}
++
++U_BOOT_CMD(
++	pcie_bootwait, 1, 1, do_pcie_bootwait,
++	"PCIE wait",
++	"PCIE wait\n"
++);
++
+ /*
+  * Reset the board
+  */
+@@ -1266,6 +1284,20 @@
+ 
+ 	cpsw_pad_config();
+ 
++	/* TWC: MAC address from I2C EEPROM 0x50, offset 2 */
++	if (i2c_set_bus_num(0))
++		printf("FAILED to set I2C bus number\n");
++	if (i2c_read(0x50, 2, 1, mac_addr, 6) == 0) {
++		char mac_addr_env[20];
++
++		sprintf(mac_addr_env, "%02x:%02x:%02x:%02x:%02x:%02x",
++			mac_addr[0], mac_addr[1], mac_addr[2],
++			mac_addr[3], mac_addr[4], mac_addr[5]);
++		setenv("ethaddr", mac_addr_env);
++	} else {
++		printf("FAILED to read mac addr from EEPROM\n");
++	}
++
+ 	if (!eth_getenv_enetaddr("ethaddr", mac_addr)) {
+ 		char mac_addr_env[20];
+ 
+diff -ruN a/board/ti/ti8148/mux.h b/board/ti/ti8148/mux.h
+--- a/board/ti/ti8148/mux.h
++++ b/board/ti/ti8148/mux.h
+@@ -18,7 +18,7 @@
+ /* -8 */	BIT(0), BIT(0), BIT(0), BIT(0),
+ /* -12 */	BIT(0), BIT(0), BIT(0), BIT(0),
+ 		/* 14 usb1_drvvbus, fn8, pulldn enable */
+-/* -16 */	BIT(0), BIT(7), BIT(0), BIT(0),
++/* -16 */	BIT(0), BIT(0), BIT(0), BIT(0),	/* TWC: 14 back to fn1 (0x001 in the shipped table) */
+ /* -20 */	BIT(0), BIT(0), BIT(0), BIT(0),
+ /* -24 */	BIT(0), BIT(0), BIT(0), BIT(0),
+ /* -28 */	BIT(0), BIT(0), BIT(0), BIT(0),
+@@ -26,9 +26,9 @@
+ /* -36 */	BIT(0), BIT(0), BIT(0), BIT(0),
+ /* -40 */	BIT(0), BIT(0), BIT(0), BIT(0),
+ /* -44 */	BIT(0), BIT(0), BIT(0), BIT(0),
+-/* -48 */	BIT(0), BIT(0), BIT(0), BIT(0),
+-/* -52 */	BIT(0), BIT(0), BIT(0), BIT(0),
+-/* -56 */	BIT(0), BIT(0), BIT(0), BIT(0),
++/* -48 */	BIT(0), BIT(0), BIT(7), BIT(7),	/* TWC: 47, 48 GPIO (fn8) */
++/* -52 */	BIT(0), BIT(0), BIT(7), BIT(7),	/* TWC: 51, 52 GPIO (fn8) */
++/* -56 */	BIT(7), BIT(7), BIT(7), BIT(0),	/* TWC: 53, 54, 55 GPIO (fn8) */
+ /* -60 */	BIT(0), BIT(0), BIT(0), BIT(0),
+ /* -64 */	BIT(0), BIT(0), BIT(0), BIT(0),
+ /* -68 */	BIT(0), BIT(0), BIT(0), BIT(0),
+diff -ruN a/include/configs/ti8148_evm.h b/include/configs/ti8148_evm.h
+--- a/include/configs/ti8148_evm.h
++++ b/include/configs/ti8148_evm.h
+@@ -68,9 +68,10 @@
+ 	"bootcmd=mmc rescan 0; fatload mmc 0 0x80800000 u-boot.bin; go 0x80800000\0" \
+ 
+ #elif defined(CONFIG_UART_BOOT)                /* stop in the min prompt */
++/* TWC Cirrus: wait for the PCIe host to load stage 2 at 0x80800000 */
+ #define CONFIG_EXTRA_ENV_SETTINGS \
+ 	"verify=yes\0" \
+-	"bootcmd=\0" \
++	"bootcmd=pcie_bootwait; go 0x80800000\0" \
+ 
+ #elif defined(CONFIG_ETH_BOOT)		/* Auto load 2nd stage from server */
+ #  define CONFIG_EXTRA_ENV_SETTINGS \
+@@ -99,29 +100,13 @@
+ # define CONFIG_NAND			1
+ # define CONFIG_SPI			1
+ # define CONFIG_I2C			1
++/* TWC Cirrus: the host has put i2Jr.uImage (kernel + ramdisk multi image) at 0x80900000 */
+ # define CONFIG_EXTRA_ENV_SETTINGS \
+-	"verify=yes\0" \
+-	"bootfile=uImage\0" \
+-	"ramdisk_file=ramdisk.gz\0" \
+-	"loadaddr=0x81000000\0" \
+-	"script_addr=0x80900000\0" \
+-	"loadbootscript=fatload mmc 0 ${script_addr} boot.scr\0" \
+-	"bootscript= echo Running bootscript from MMC/SD to set the ENV...; " \
+-		"source ${script_addr}\0" \
++	"bootargs=console=ttyO0,115200n8 root=/dev/ram rw mem=364M vmalloc=500M " \
++		"vram=50M earlyprintk notifyk.vpssm3_sva=0xBF900000\0"
+ 
+ # define CONFIG_BOOTCOMMAND \
+-	"if mmc rescan 0; then " \
+-		"if run loadbootscript; then " \
+-			"run bootscript; " \
+-		"else " \
+-			"echo In case ENV on MMC/SD is required; "\
+-			"echo Please put a valid script named boot.scr on the card; " \
+-			"echo Refer to the User Guide on how to generate the image; " \
+-		"fi; " \
+-	"else " \
+-		"echo Please set bootargs and bootcmd before booting the kernel; " \
+-		"echo If that has already been done please ignore this message; "\
+-	"fi"
++	"bootm 0x80900000"
+ 
+ 
+ #endif
+@@ -130,6 +115,7 @@
+ 						   initial data */
+ 
+ #define CONFIG_MISC_INIT_R		1
++#define BOARD_LATE_INIT			1	/* TWC: status LED 3 in stage 2 (2010.06 spelling) */
+ #ifndef CONFIG_TI814X_MIN_CONFIG
+ # define CONFIG_TI814X_ASCIIART		1	/* The centaur */
+ #endif
+@@ -166,9 +152,9 @@
+  */
+ #define CONFIG_NR_DRAM_BANKS		2		/* we have 2 banks of DRAM */
+ #define PHYS_DRAM_1			0x80000000	/* DRAM Bank #1 */
+-#define PHYS_DRAM_1_SIZE		0x40000000	/* 1 GB */
+-#define PHYS_DRAM_2			0xC0000000	/* DRAM Bank #2 */
+-#define PHYS_DRAM_2_SIZE		0x40000000	/* 1 GB */
++#define PHYS_DRAM_1_SIZE		0x20000000	/* TWC: 512 MB */
++#define PHYS_DRAM_2			0xA0000000	/* TWC: DRAM Bank #2 */
++#define PHYS_DRAM_2_SIZE		0x20000000	/* TWC: 512 MB */
+ 
+ 
+ /**

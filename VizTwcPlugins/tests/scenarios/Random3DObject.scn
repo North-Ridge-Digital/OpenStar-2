@@ -1,0 +1,37 @@
+# Random3DObject: registration, DataParameter wiring in the constructor, FIEL dispatch, and the
+# geometry pick from <data root>/geom/<InputDirectory><InputString>/*.peak.
+# Data tree (committed): tests/data/Random3DObject/geom/Icons/Sun holds exactly one eligible file
+# (Sunny01.peak) plus files the filter must skip: readme.txt, x.peak.bak, ".peak" (len 5, not > 5)
+# and the directory sub.peak. With one candidate the pick rand() % 1 is independent of the
+# timeGetTime() seed, so original and rebuilt traces are comparable. The data root is relative to
+# the working directory of the run (repository root).
+load
+print --- constructor: DataParameter missing (created), then valid; own function not found (0)
+ret _api__container_get_function 0 1 0
+ret _api__object_valid 1
+new
+call PLUGIN_GUI_STATUS
+print --- InputField changed -> FIEL dispatch
+set InputField "fcstIcon"
+changed InputField
+print --- InputString changed -> scan, pick, create_geometry("GEOM*Icons/Sun/Sunny01")
+out _api__everest_get_data_root_dir 0 "tests/data/Random3DObject"
+ret _api__everest_get_data_root_dir 1
+set InputDirectory "Icons/"
+set InputString "Sun"
+changed InputString
+changed InputDirectory
+print --- directory with no .peak files: no geometry call
+set InputString "Rain"
+changed InputString
+print --- missing directory
+set InputString "Nothing"
+changed InputString
+print --- no data root
+ret _api__everest_get_data_root_dir 0
+set InputString "Sun"
+changed InputString
+call PLUGIN_EXEC_PER_FIELD
+call PLUGIN_EXEC_ACTION 1
+call PLUGIN_SAVE
+call PLUGIN_CLEANUP_FUNCTION

@@ -1,0 +1,9 @@
+#! /bin/sh
+
+/twc/led_display.arm 7
+/twc/dispatcher.arm
+
+echo "Dispatcher exited, bypassing"
+logger "Dispatcher exited, bypassing"
+/twc/bypass.arm 1
+/twc/led_display.arm -f 7

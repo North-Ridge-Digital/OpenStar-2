@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Imported after Microsoft.Cpp.props: paths, compiler and linker switches (see tsii_km_x86.props). -->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <TargetExt>.sys</TargetExt>
+    <OutDir>$(ProjectDir)..\out\$(TargetName)\</OutDir>
+    <IntDir>$(ProjectDir)..\out\obj\$(TargetName)\</IntDir>
+    <IncludePath>$(ProjectDir)src;$(TsiiRoot)common;$(TsiiRoot)include;$(WdkRoot)Include\$(WdkVersion)\km\crt;$(WdkRoot)Include\$(WdkVersion)\km;$(WdkRoot)Include\$(WdkVersion)\shared;$(SdkRoot)Include\$(WdkVersion)\shared;$(WdkRoot)Include\wdf\kmdf\$(KmdfVersion);$(VC_IncludePath)</IncludePath>
+    <LibraryPath>$(ImpLibDir);$(WdkRootX86)Lib\wdf\kmdf\x86\$(KmdfVersion);$(VC_LibraryPath_x86)</LibraryPath>
+    <ExternalIncludePath />
+    <ReferencePath />
+    <ExecutablePath>$(VC_ExecutablePath_x64_x86);$(VC_ExecutablePath_x64);$(MSBuild_ExecutablePath);$(SystemRoot)\System32;$(PATH)</ExecutablePath>
+    <LinkIncremental>false</LinkIncremental>
+    <GenerateManifest>false</GenerateManifest>
+    <EmbedManifest>false</EmbedManifest>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>_X86_=1;i386=1;STD_CALL;DBG=1;TSII_HOST_DRIVER_1_0_9;NTDDI_VERSION=0x05010200;_WIN32_WINNT=0x0501;WINVER=0x0501;KMDF_VERSION_MAJOR=1;KMDF_VERSION_MINOR=15;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>/kernel /d1import_no_registry %(AdditionalOptions)</AdditionalOptions>
+      <CallingConvention>StdCall</CallingConvention>
+      <TreatWChar_tAsBuiltInType>false</TreatWChar_tAsBuiltInType>
+      <Optimization>Disabled</Optimization>
+      <OmitFramePointers>false</OmitFramePointers>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>false</RuntimeTypeInfo>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <StructMemberAlignment>8Bytes</StructMemberAlignment>
+      <WarningLevel>Level3</WarningLevel>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <DisableSpecificWarnings>4996;4100;4201;4214;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <SDLCheck>false</SDLCheck>
+      <ConformanceMode>false</ConformanceMode>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <OmitDefaultLibName>true</OmitDefaultLibName>
+      <ControlFlowGuard>false</ControlFlowGuard>
+      <FloatingPointModel>Precise</FloatingPointModel>
+      <EnableEnhancedInstructionSet>NoExtensions</EnableEnhancedInstructionSet>
+    </ClCompile>
+    <Link>
+      <SubSystem>Native</SubSystem>
+      <Driver>Driver</Driver>
+      <EntryPointSymbol>FxDriverEntry@8</EntryPointSymbol>
+      <IgnoreAllDefaultLibraries>true</IgnoreAllDefaultLibraries>
+      <AdditionalDependencies>ntoskrnl.lib;hal.lib;WdfLdr.lib;WdfDriverEntry.lib;libvcruntime.lib</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SetChecksum>true</SetChecksum>
+      <BaseAddress>0x10000</BaseAddress>
+      <RandomizedBaseAddress>true</RandomizedBaseAddress>
+      <DataExecutionPrevention>true</DataExecutionPrevention>
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <TargetMachine>MachineX86</TargetMachine>
+      <AdditionalOptions>/SECTION:INIT,d /IGNORE:4078 /MERGE:_TEXT=.text;_PAGE=PAGE %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="$(TsiiRoot)build\kmrt\kmrt.c">
+      <CompileAs>CompileAsC</CompileAs>
+      <BufferSecurityCheck>false</BufferSecurityCheck>
+    </ClCompile>
+  </ItemGroup>
+  <!-- x86 kernel import libraries are generated (WDK 10 has none), once per output tree -->
+  <Target Name="TsiiImpLibs" BeforeTargets="ClCompile" Condition="!Exists('$(ImpLibDir)ntoskrnl.lib')">
+    <Exec Command="python &quot;$(TsiiRoot)build\implib\mkimplib.py&quot; &quot;$(ImpLibDir.TrimEnd('\'))&quot; &quot;$(VC_ExecutablePath_x64_x86)&quot;" />
+  </Target>
+</Project>

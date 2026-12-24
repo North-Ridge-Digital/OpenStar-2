@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- SharpSceneExport.dll (TWC i2 7.0.0.19713): walks a Viz scene through the ISceneExport
+       interfaces and writes the i2 scene description files (_SceneRefs.xml, _SceneLayout.xml,
+       data graph, dumps). Called by I2SceneExport.evp / I2PathRename.evp.
+       Original: C#, .NET 2.0 (metadata v2.0.50727), AnyCPU; references ISceneExport, System,
+       System.Xml. -->
+  <PropertyGroup>
+    <AssemblyName>SharpSceneExport</AssemblyName>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net20</TargetFramework>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <RootNamespace>SharpSceneExport</RootNamespace>
+    <OutputPath>..\..\bin\$(Configuration)\managed\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <NoWarn>$(NoWarn);CS0168;CS0219;CS0162;CS0414;CS0649;CS0169</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <ProjectReference Include="..\ISceneExport\ISceneExport.csproj" />
+  </ItemGroup>
+</Project>

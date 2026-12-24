@@ -1,0 +1,32 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"  id="DataRecordDescriptor">
+
+  <xs:element name="DataRecordDescriptor">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+        
+        <xs:element name="Key">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="XPath" type="xs:string" maxOccurs="unbounded"/>
+            </xs:sequence>            
+          </xs:complexType>          
+        </xs:element>
+        <xs:element name="ExpirationTime" type="xs:string"  minOccurs="0" />
+        <xs:element name="ExpirationType" minOccurs="0">
+			<xs:simpleType>
+				<xs:restriction base="xs:string">
+					<xs:enumeration value="Local" />
+					<xs:enumeration value="UTC" />
+					<xs:enumeration value="Eastern" />
+          <xs:enumeration value="Epoch" />
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:element>
+		<xs:element name="ExpirationXPath" type="xs:string"  minOccurs="0"/>
+        <xs:element name="ExpirationFormat" type="xs:string"  minOccurs="0"/>
+        <xs:element name="DeleteTimeout" type="xs:string"  minOccurs="0" />
+      </xs:choice>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

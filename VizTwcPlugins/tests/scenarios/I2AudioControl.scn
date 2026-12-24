@@ -1,0 +1,54 @@
+# I2AudioControl (DEVICE*4): PlayUntil parsing (0x10001360), CancelPlaylist, Reset (0x10001340) and
+# the per-cycle ducking ramp (0x10001780) as seen through EVEREST::SoundVolume.
+# The stub _api__get_time_code takes no arguments, so the time code the plugin reads stays 0
+# (hour 0): clips ending in hour 23 are expired, clips ending later are pending.
+load
+new
+call PLUGIN_EXEC_PER_CYCLE
+# five fields: volume 35, end 01:02:03:04
+set PlayUntil "PL1-01:02:03:04*35"
+changed PlayUntil
+# four fields: volume 20
+set PlayUntil "PL2-10:00:00:00"
+changed PlayUntil
+# malformed: no time code, empty after '-', no '-'
+set PlayUntil "PL3-x"
+changed PlayUntil
+set PlayUntil "PL4-"
+changed PlayUntil
+set PlayUntil "PL5"
+changed PlayUntil
+# no time code -> clips are not consulted, the target stays 100
+call PLUGIN_EXEC_PER_CYCLE
+ret _api__get_time_code 1
+# 100 -> 70 -> 40 -> 20 (min of 35 and 20), then steady
+call PLUGIN_EXEC_PER_CYCLE
+call PLUGIN_EXEC_PER_CYCLE
+call PLUGIN_EXEC_PER_CYCLE
+call PLUGIN_EXEC_PER_CYCLE
+# cancel PL2 -> target 35, ramp up by at most 30
+set CancelPlaylist "PL2"
+changed CancelPlaylist
+call PLUGIN_EXEC_PER_CYCLE
+call PLUGIN_EXEC_PER_CYCLE
+# a clip ending in hour 23 is expired at hour 0 (erased, ignored); one ending at 00:00:00:00 is
+# not expired (end < now is false) and pulls the target to 5
+set PlayUntil "PL6-23:59:00:00*1"
+changed PlayUntil
+set PlayUntil "PL7-00:00:00:00*5"
+changed PlayUntil
+call PLUGIN_EXEC_PER_CYCLE
+call PLUGIN_EXEC_PER_CYCLE
+# Reset (push button 1) forgets every clip: back up to 100 in steps of 30
+call PLUGIN_EXEC_ACTION 1
+call PLUGIN_EXEC_PER_CYCLE
+call PLUGIN_EXEC_PER_CYCLE
+call PLUGIN_EXEC_PER_CYCLE
+call PLUGIN_EXEC_PER_CYCLE
+# device commands that do not dereference the parameter (67 does; the host cannot pass a pointer)
+call PLUGIN_DEVICE_CMD 0 36
+call PLUGIN_DEVICE_CMD 0 66
+call PLUGIN_DEVICE_CMD 0 99
+call PLUGIN_SAVE
+call PLUGIN_GUI_STATUS
+call PLUGIN_CLEANUP_FUNCTION

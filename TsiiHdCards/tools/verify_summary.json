@@ -1,0 +1,50 @@
+[
+ {
+  "component": "ts2_pcie.ko (src/ppc/modules/ts2_pcie)",
+  "original": "twc/modules/ts2_pcie.ko (dec = enc)",
+  "result": "71 functions: 65 identical callees/data/strings, 6 same callees with other call-site counts, 0 missing; exports 21/21, imports, modinfo, vermagic identical; 34/34 3D Crew types, 116/116 prototypes identical",
+  "report": "docs/verify/ts2_pcie.md"
+ },
+ {
+  "component": "ts2_fpga.ko (src/ppc/modules/ts2_fpga)",
+  "original": "twc/modules/ts2_fpga.ko (dec = enc)",
+  "result": "53 functions: 43 identical, 7 same callees, 3 differ (gcc 4.2 tail duplication / .rodata array), 0 missing; imports 38/38, modinfo, vermagic identical; 44/44 types, 103/103 prototypes",
+  "report": "docs/verify/ts2_fpga.md"
+ },
+ {
+  "component": "ts2_davinci.ko PPC (src/ppc/modules/davinci)",
+  "original": "twc/modules/ts2_davinci.ko (dec = enc)",
+  "result": "7 functions: 2 identical, 5 same callees (loop peeling / merged error paths), 0 missing; imports 35/35; 9/9 types, 27/27 prototypes",
+  "report": "docs/verify/ts2_davinci.md"
+ },
+ {
+  "component": "tsii.x (src/ppc/apps/tsii)",
+  "original": "twc/tsii.x (dec = enc)",
+  "result": "1313 .text functions classified: 168 reconstructed, 0 stub, 109 3D Crew library (TWC*) (mapped to src/ppc/apps/davinci), 117 crt, 919 boost/libstdc++ templates; links; callcmp 166/168 OK, 2 differ (gcc 14 std::string / inline memcpy)",
+  "report": "docs/verify/tsii.md"
+ },
+ {
+  "component": "PPC servers + utils (src/ppc/apps/davinci, src/ppc/apps/utils)",
+  "original": "twc/davinci/{TWCDM6467Server,TWCEncServer,TWCSerialServer,saBootApp,davUtil}, twc/utils/*",
+  "result": "24 programs, 441 functions: 362 OK, 65 same callees, 8 strings only, 5 calls differ, 1 missing (nielCmdTest sub_10003378); struct layouts vs DWARF identical",
+  "report": "docs/verify/davinci.md"
+ },
+ {
+  "component": "DaVinci ARM side (src/davinci)",
+  "original": "dsp.ramdisk.uImage /twc/* (debugfs re-extraction)",
+  "result": "ts2_davinci (ARM), mapdmaq-hd (DWARF line table identical), freqtst, TWCPci/TWCLED/TWCCache reconstructed and checked; all 12 ARM programs compile (arm-linux-gnueabi-gcc 14.2) and were compared per function (exec_callcmp --arch arm): 1702 3D Crew functions, 1299 OK, 387 same callees (call counts / printf folding / strings), 15 differ, 1 missing (TWCDspContextSetDefaults linked twice in the original), plus 43 decoder-side NODRAFT code regions IDA never made functions; DSP images DWARF skeletons only (no C6x decompiler)",
+  "report": "docs/verify/davinci-arm.md"
+ },
+ {
+  "component": "boot loaders (src/u-boot)",
+  "original": "PPC U-Boot 1.3.0-rc2 (dec/enc), u-boot.davinci, UBL, boot scripts",
+  "result": "10/10 boot scripts byte-identical; TLB tables and data tables exact; TSTORM2 and MISTRAL board code compiles",
+  "report": "docs/verify/u-boot.md"
+ },
+ {
+  "component": "kernel board support DASH31 (src/linux, tools/kernel/patches/dash31-board.patch)",
+  "original": "raw kernel.gz (2.6.23-rc9-g4f85bb5e, dec = enc), via kallsyms",
+  "result": "179 non-vanilla symbols classified (93 vanilla-macro, 62 DENX/AMCC vendor, 24 3D Crew board); 71 reconstructed functions: 63 match callees/strings/refs/constants, 2 same callees, 6 differ (compiler / disassembler limits, explained); modules unchanged against the real board patch",
+  "report": "docs/verify/kernel-dash31.md"
+ }
+]

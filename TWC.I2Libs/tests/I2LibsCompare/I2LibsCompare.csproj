@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    I2LibsCompare: differential test of the ORIGINAL TWC.I2Libs.dll (I:\Program Files (x86)\TWC\i2, i2 7.4.5; use the unit option (E:) for the 7.1.0 unit)
+    against the REBUILT one (src\TWC.I2Libs, with the rebuilt sibling dependencies). See ..\..\VERIFY.md.
+
+      python -I stage_dal.py                     (once: DAL snapshot on G:\OS2-stage)
+      bash ../../../Tools/build/msbuild.sh src/TWC.I2Libs/TWC.I2Libs.csproj -p:Platform=x86
+      bash ../../../Tools/build/msbuild.sh tests/I2LibsCompare/I2LibsCompare.csproj
+      tests\I2LibsCompare\bin\Release\net40\I2LibsCompare.exe compare
+
+    Compiled against the original binaries; they are NOT copied next to the exe (Private=false):
+    each side's AppDomain loads its own copy from G:\OS2-stage\TWC.I2Libs-tests\<side>\bin.
+    net40 on purpose: the services that host TWC.I2Libs target v4.0 (same compatibility quirks).
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net40</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <OriginalBinariesDir Condition="'$(OriginalBinariesDir)' == ''">I:\Program Files (x86)\TWC\i2\</OriginalBinariesDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="TWC.I2Libs"><HintPath>$(OriginalBinariesDir)TWC.I2Libs.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="I2Common"><HintPath>$(OriginalBinariesDir)I2Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TWC.Util"><HintPath>$(OriginalBinariesDir)TWC.Util.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TWC.SE.Util"><HintPath>$(OriginalBinariesDir)TWC.SE.Util.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TWC.I2FSharpBaseLib"><HintPath>$(OriginalBinariesDir)TWC.I2FSharpBaseLib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="IronPython"><HintPath>$(OriginalBinariesDir)IronPython.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FSharp.Core"><HintPath>$(OriginalBinariesDir)FSharp.Core.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,22 @@
+# The scene of the viewport tests (tools/artist-tcl/scenarios/ed_viewport.tcl, tests/viewport_tests.cpp): four unlocked rectangles that do not hide each other except D, which
+# lies in front of B. Run with scene_edit_run / viewport_fixture on the new scene `vptest/Boxes`.
+SCENE*vptest/Boxes*TREE ADD
+SCENE*vptest/Boxes*TREE*1*NAME SET Top
+SCENE*vptest/Boxes*TREE*1 ADD RIGHT
+SCENE*vptest/Boxes*TREE*1/1*NAME SET A
+SCENE*vptest/Boxes*TREE*1/1*GEOM SET BUILT_IN*GEOM*Rectangle
+SCENE*vptest/Boxes*TREE*1/1*TRANSFORMATION*POSITION SET -250 120 0
+SCENE*vptest/Boxes*TREE*1/1 ADD BOTTOM
+SCENE*vptest/Boxes*TREE*1/2*NAME SET B
+SCENE*vptest/Boxes*TREE*1/2*GEOM SET BUILT_IN*GEOM*Rectangle
+SCENE*vptest/Boxes*TREE*1/2*TRANSFORMATION*POSITION SET -120 120 0
+SCENE*vptest/Boxes*TREE*1/2 ADD BOTTOM
+SCENE*vptest/Boxes*TREE*1/3*NAME SET C
+SCENE*vptest/Boxes*TREE*1/3*GEOM SET BUILT_IN*GEOM*Rectangle
+SCENE*vptest/Boxes*TREE*1/3*TRANSFORMATION*POSITION SET -250 0 0
+SCENE*vptest/Boxes*TREE*1/3 ADD BOTTOM
+SCENE*vptest/Boxes*TREE*1/4*NAME SET D
+SCENE*vptest/Boxes*TREE*1/4*GEOM SET BUILT_IN*GEOM*Rectangle
+SCENE*vptest/Boxes*TREE*1/4*GEOM*width SET 50
+SCENE*vptest/Boxes*TREE*1/4*GEOM*height SET 50
+SCENE*vptest/Boxes*TREE*1/4*TRANSFORMATION*POSITION SET -120 120 60

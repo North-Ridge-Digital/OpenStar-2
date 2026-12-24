@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TwcNielsenApi: reconstruction of TwcNielsenApi.dll (TWC C API over the Nielsen Watermark SDK).
+     Debug|Win32      : as originally built (MSVC 2010 "Debug": /Od /RTC1 /MT),
+                        against the vendor SDK (TWC_HAVE_NIELSEN_SDK); vendor include/lib paths are
+                        supplied through the VendorInc / VendorLib properties.
+     VerifyStub|Win32 : vendor SDK replaced by ..\vendor_stubs (TWC code only), used to
+                        compare the export table with the original (tests/wrappers).
+     Toolset v143 (original: v100).  Vendor .lib file names are INFERRED (not in the binary). -->
+<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32"><Configuration>Debug</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="VerifyStub|Win32"><Configuration>VerifyStub</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{C2525C9D-9BB9-5B8E-8962-92C47926F0EB}</ProjectGuid>
+    <RootNamespace>TwcNielsenApi</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(MSBuildThisFileDirectory)..\..\build\msvc\$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildThisFileDirectory)..\..\build\msvc\obj\$(ProjectName)\$(Configuration)\</IntDir>
+    <TargetName>TwcNielsenApi</TargetName>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USRDLL;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ModuleDefinitionFile>TwcNielsenApi.def</ModuleDefinitionFile>
+      <BaseAddress>0x10000000</BaseAddress>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>TWC_HAVE_NIELSEN_SDK;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(VendorInc);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(VendorLib);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>NielsenWatermarkSDK.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="TwcNielsenApi.cpp" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)'=='VerifyStub'">
+    <ClCompile Include="..\vendor_stubs\TwcNielsen_stub.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="TwcNielsenApi.h" />
+    <ClInclude Include="NielsenSdkBoundary.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="TwcNielsenApi.def" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

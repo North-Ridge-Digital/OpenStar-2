@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?><ProductInstall>
+ <Name>cirrusFirmware</Name>
+ <Version>6.15.0.5692</Version>
+ <ApplyDate>1/1/001 12:00:00 AM</ApplyDate>
+ <Updates />
+ <Requires>
+   <Product version="6.12.0.5645">cirrusDriver</Product>
+ </Requires>
+</ProductInstall>

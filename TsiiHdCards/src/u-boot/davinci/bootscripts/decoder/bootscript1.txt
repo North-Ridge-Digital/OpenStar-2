@@ -1,0 +1,15 @@
+echo ============== starting script ==============
+setenv ethaddr '00:0e:99:02:b0:0f'
+setenv bootfile uImage
+setenv gatewayip 10.0.0.1
+setenv ipaddr 10.0.0.121
+setenv netmask 255.255.255.0
+setenv serverip 10.0.0.18
+setenv myip 10.0.0.121:10.0.0.1:255.255.255.0::::off
+
+setenv bootargs 'DNUM=1 console=ttyS0,115200n8 ip=10.0.0.121:10.0.0.1:255.255.255.0::::off mem=112M  root=/dev/ram0 rw initrd=0x80a00000'
+setenv bootcmd 'bootm 0x80800000 0x80a00000'
+echo ============== script completed =============
+echo =============== Booting now... ==============
+boot
+

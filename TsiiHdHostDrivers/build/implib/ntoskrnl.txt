@@ -1,0 +1,58 @@
+# ntoskrnl.exe: decorated x86 import names used by the original tsii_bus/tsii_encoder/tsii_ndis 1.0.9
+# (from the __imp_ publics of their PDBs); "DATA" marks a data export. Extra names the WDK 10
+# headers need are listed after the blank line.
+DLL ntoskrnl.exe
+@ExfInterlockedInsertTailList@12
+@ExfInterlockedRemoveHeadList@8
+@IofCallDriver@8
+@ObfDereferenceObject@4
+_DbgPrint
+_ExAllocatePoolWithTag@12
+_ExFreePoolWithTag@8
+_IoAllocateIrp@8
+_IoBuildSynchronousFsdRequest@28
+_IoFreeIrp@4
+_IoFreeMdl@4
+_IoGetAttachedDeviceReference@4
+_IoGetDeviceProperty@20
+_KeBugCheckEx@20
+_KeDelayExecutionThread@12
+_KeInitializeEvent@12
+_KeInitializeSemaphore@12
+_KeQuerySystemTime@4
+_KeQueryTimeIncrement@0
+_KeReleaseSemaphore@16
+_KeTickCount DATA
+_KeWaitForMultipleObjects@32
+_KeWaitForSingleObject@20
+_MmAllocatePagesForMdl@28
+_MmFreePagesFromMdl@4
+_MmMapIoSpace@16
+_MmMapLockedPagesSpecifyCache@24
+_MmUnmapIoSpace@8
+_MmUnmapLockedPages@8
+_PsCreateSystemThread@28
+_PsTerminateSystemThread@4
+_READ_REGISTER_UCHAR@4
+_READ_REGISTER_ULONG@4
+_READ_REGISTER_USHORT@4
+_RtlAnsiCharToUnicodeChar@4
+_RtlAssert@16
+_RtlCompareUnicodeString@12
+_RtlCopyUnicodeString@8
+_RtlInitUnicodeString@8
+_RtlTimeToTimeFields@8
+_RtlUnwind@16
+_WRITE_REGISTER_UCHAR@8
+_WRITE_REGISTER_ULONG@8
+_WRITE_REGISTER_USHORT@8
+__alldiv
+__allmul
+_memcpy
+_memset
+_sprintf
+
+# not imported by the originals; referenced by WDK 10 headers/libs (ntstrsafe workers, WdfDriverEntry.lib)
+_DbgPrintEx
+__vsnprintf
+__vsnwprintf

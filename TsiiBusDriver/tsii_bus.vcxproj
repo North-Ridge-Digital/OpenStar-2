@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  TSII_BUS.sys reconstruction (KMDF, x64).
+
+  The VS Build Tools on this machine have no WindowsKernelModeDriver toolset, so this project uses
+  the plain v143 toolset with the kernel-mode switches set by hand, against a WDK extracted from
+  the Microsoft.Windows.WDK.x64 / Microsoft.Windows.SDK.CPP NuGet packages
+  (Tools/build/fetch-wdk.sh). Override the location with -p:WdkPackages=<dir holding the extracted packages>.
+
+  The original is a checked (DBG) build from WDK 7600.16385.1; "Release" here reproduces that:
+  DBG=1, /Od, with ASSERT/PAGED_CODE and the WDF inline wrappers emitted out of line.
+  KMDF: the oldest KMDF the current WDK ships is 1.15, so the rebuilt driver binds KMDF 1.15
+  (the original binds 1.9); the WDF function-table indices used are identical.
+-->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{6C1B7E2A-3F0D-4C5B-9E61-2B1A7D3C9F11}</ProjectGuid>
+    <RootNamespace>tsii_bus</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <PropertyGroup>
+    <WdkPackages Condition="'$(WdkPackages)' == ''">$(MSBuildThisFileDirectory)..\..\OS2-stage\wdk\</WdkPackages>
+    <WdkRoot Condition="'$(WdkRoot)' == ''">$(WdkPackages)microsoft.windows.wdk.x64\c\</WdkRoot>
+    <SdkRoot Condition="'$(SdkRoot)' == ''">$(WdkPackages)microsoft.windows.sdk.cpp\c\</SdkRoot>
+    <WdkVersion Condition="'$(WdkVersion)' == ''">10.0.26100.0</WdkVersion>
+    <KmdfVersion>1.15</KmdfVersion>
+    <!-- no Windows SDK is installed: everything comes from WdkRoot; skip the toolset's SDK check -->
+    <WindowsSDKInstalled>true</WindowsSDKInstalled>
+    <WindowsSDK_UAP_Support>false</WindowsSDK_UAP_Support>
+    <WindowsSDK_Desktop_Support>true</WindowsSDK_Desktop_Support>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+    <SpectreMitigation>false</SpectreMitigation>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <TargetName>tsii_bus</TargetName>
+    <TargetExt>.sys</TargetExt>
+    <OutDir>$(MSBuildThisFileDirectory)out\$(Platform)\$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildThisFileDirectory)out\obj\$(Platform)\$(Configuration)\</IntDir>
+    <IncludePath>$(WdkRoot)Include\$(WdkVersion)\km\crt;$(WdkRoot)Include\$(WdkVersion)\km;$(WdkRoot)Include\$(WdkVersion)\shared;$(SdkRoot)Include\$(WdkVersion)\shared;$(WdkRoot)Include\wdf\kmdf\$(KmdfVersion);$(VC_IncludePath)</IncludePath>
+    <LibraryPath>$(WdkRoot)Lib\$(WdkVersion)\km\x64;$(WdkRoot)Lib\wdf\kmdf\x64\$(KmdfVersion)</LibraryPath>
+    <ExternalIncludePath />
+    <ReferencePath />
+    <ExecutablePath>$(VC_ExecutablePath_x64);$(MSBuild_ExecutablePath);$(SystemRoot)\System32;$(PATH)</ExecutablePath>
+    <LinkIncremental>false</LinkIncremental>
+    <GenerateManifest>false</GenerateManifest>
+    <EmbedManifest>false</EmbedManifest>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>_AMD64_;AMD64;_WIN64;DBG=1;NT_INLINE_GET_CURRENT_IRQL;NTDDI_VERSION=0x06010000;_WIN32_WINNT=0x0601;WINVER=0x0601;KMDF_VERSION_MAJOR=1;KMDF_VERSION_MINOR=15;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalOptions>/kernel /d1import_no_registry %(AdditionalOptions)</AdditionalOptions>
+      <CompileAs>CompileAsC</CompileAs>
+      <Optimization>Disabled</Optimization>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <BufferSecurityCheck>true</BufferSecurityCheck>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>false</RuntimeTypeInfo>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <StructMemberAlignment>8Bytes</StructMemberAlignment>
+      <WarningLevel>Level3</WarningLevel>
+      <TreatWarningAsError>false</TreatWarningAsError>
+      <DisableSpecificWarnings>4996;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <SDLCheck>false</SDLCheck>
+      <ConformanceMode>false</ConformanceMode>
+      <FunctionLevelLinking>false</FunctionLevelLinking>
+      <OmitDefaultLibName>true</OmitDefaultLibName>
+      <ControlFlowGuard>false</ControlFlowGuard>
+    </ClCompile>
+    <Link>
+      <SubSystem>Native</SubSystem>
+      <Driver>Driver</Driver>
+      <EntryPointSymbol>FxDriverEntry</EntryPointSymbol>
+      <IgnoreAllDefaultLibraries>true</IgnoreAllDefaultLibraries>
+      <AdditionalDependencies>BufferOverflowFastFailK.lib;ntoskrnl.lib;hal.lib;WdfLdr.lib;WdfDriverEntry.lib</AdditionalDependencies>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <SetChecksum>true</SetChecksum>
+      <BaseAddress>0x10000</BaseAddress>
+      <RandomizedBaseAddress>true</RandomizedBaseAddress>
+      <DataExecutionPrevention>true</DataExecutionPrevention>
+      <OptimizeReferences>true</OptimizeReferences>
+      <EnableCOMDATFolding>true</EnableCOMDATFolding>
+      <AdditionalOptions>/SECTION:INIT,d /IGNORE:4078 %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\blender.c" />
+    <ClCompile Include="src\board.c" />
+    <ClCompile Include="src\config.c" />
+    <ClCompile Include="src\device.c" />
+    <ClCompile Include="src\driver.c" />
+    <ClCompile Include="src\flash.c" />
+    <ClCompile Include="src\hardware.c" />
+    <ClCompile Include="src\health.c" />
+    <ClCompile Include="src\ioctl.c" />
+    <ClCompile Include="src\msgq.c" />
+    <ClCompile Include="src\switcher.c" />
+    <ClCompile Include="src\tsii_wdfrequest.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\tsii_bus.h" />
+    <ClInclude Include="src\tsii_ioctl.h" />
+    <ClInclude Include="src\tsii_msg_structures.h" />
+    <ClInclude Include="src\tsii_user_msg_structure.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

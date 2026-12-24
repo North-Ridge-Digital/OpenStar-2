@@ -1,0 +1,163 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+	<xs:complexType name="RulesetType">
+		<xs:sequence>
+			<xs:element name="DataRefs" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Ref" minOccurs="0" maxOccurs="unbounded">
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="GuiProperties" type="GuiPropertiesType" minOccurs="0" />
+								</xs:sequence>
+								<xs:attribute name="name" type="xs:string" use="required" />
+								<xs:attribute name="dataType" type="xs:string" use="required" />
+								<xs:attribute name="key" type="xs:string" use="required" />
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="Rule" maxOccurs="unbounded">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Code">
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="Function" type="FunctionType" />
+								</xs:sequence>
+							</xs:complexType>
+						</xs:element>
+						<xs:choice>
+							<xs:element name="Results" type="RuleResult" />
+							<xs:element name="ConfigDef" type="xs:string" />
+							<xs:element name="PlaylistProps" type="PlaylistPropsType" />
+						</xs:choice>
+						<xs:element name="GuiProperties" type="GuiPropertiesType" minOccurs="0" />
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+	
+	<xs:complexType name="RuleResult">		
+
+		<xs:choice minOccurs="0"  maxOccurs="unbounded">
+			<xs:element name="Theme" type="xs:string"/>		
+			<xs:element name="Movie" type="xs:string"/>			
+		</xs:choice>
+		
+	</xs:complexType>
+	
+	<xs:complexType name="PlaylistPropsType">
+		<xs:sequence>   
+			<xs:element name="GuiProperties" type="GuiPropertiesType" minOccurs="0" />
+		</xs:sequence>
+		<xs:attribute name="active" type="xs:string" use="required" />
+		<xs:attribute name="priority" type="xs:string" use="required" />
+		<xs:attribute name="displayBucket" type="xs:string" use="optional" />
+		<xs:attribute name="displayIcon" type="xs:string" use="optional" />    <!-- needed? -->
+		<xs:attribute name="displayOrder" type="xs:string" use="required" />
+		<xs:attribute name="duration" type="xs:string" use="required" />
+		<xs:attribute name="min" type="xs:string" use="required" />
+		<xs:attribute name="max" type="xs:string" use="required" />
+		<xs:attribute name="step" type="xs:string" use="required" />
+		<xs:attribute name="exclusiveProducts" type="xs:string" use="required" />
+		<xs:attribute name="repeatStart" type="xs:string" use="optional" />
+		<xs:attribute name="repeatInterval" type="xs:string" use="optional" />
+		<xs:attribute name="onlyShowInTransitionOnce" type="xs:string" use="optional" />
+	</xs:complexType>
+	
+	<xs:complexType name="GuiPropertiesType">
+		<xs:sequence>
+			<xs:any minOccurs="0" maxOccurs="unbounded" processContents="skip" />
+		</xs:sequence>
+	</xs:complexType>
+	
+	<xs:complexType name="LiteralsType">
+		<xs:sequence>
+			<xs:element name="Value" type="xs:string"/>
+			<xs:element name="GuiProperties" type="GuiPropertiesType" minOccurs="0" />
+		</xs:sequence>
+		<xs:attribute name="type" type="TypeEnum" use="required" />
+	</xs:complexType>
+	
+	<xs:complexType name="FieldType">
+		<xs:sequence>
+			<xs:element name="GuiProperties" type="GuiPropertiesType" minOccurs="0" />
+		</xs:sequence>
+		<xs:attribute name="name" type="xs:string" use="required" />
+		<xs:attribute name="source" type="xs:string" use="required" />
+		<xs:attribute name="type" type="TypeEnum" use="required" />
+	</xs:complexType>
+	
+	<xs:complexType name="FunctionType">
+		<xs:sequence>
+			<xs:element name="Function" type="FunctionType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="Field" type="FieldType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="Keyword" type="FieldType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="Config" type="FieldType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="Literal" type="LiteralsType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="GuiProperties" type="GuiPropertiesType" minOccurs="0" />
+		</xs:sequence>
+		<xs:attribute name="name" type="FunctionNameEnum" use="required" />
+		<xs:attribute name="type" type="TypeEnum" use="required" />
+	</xs:complexType>
+	
+	<xs:simpleType name="TypeEnum">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="Number"/>
+			<xs:enumeration value="StringList"/>
+			<xs:enumeration value="String"/>
+			<xs:enumeration value="Boolean"/>
+			<xs:enumeration value="Date"/>
+			<xs:enumeration value="Time"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="FunctionNameEnum">
+		<xs:restriction base="xs:string">
+		  <xs:enumeration value="greaterThan"/>
+		  <xs:enumeration value="greaterThanEqual"/>
+		  <xs:enumeration value="lessThan"/>
+		  <xs:enumeration value="lessThanEqual"/>
+		  <xs:enumeration value="equal"/>
+		  <xs:enumeration value="notEqual"/>
+
+		  <xs:enumeration value="plus"/>
+		  <xs:enumeration value="minus"/>
+		  <xs:enumeration value="multiply"/>
+		  <xs:enumeration value="divide"/>
+
+		  <xs:enumeration value="strContains"/>
+		  <xs:enumeration value="notStrContains"/>
+		  <xs:enumeration value="strMatches"/>
+		  <xs:enumeration value="startsWith"/>
+		  <xs:enumeration value="endsWith"/>
+		  <xs:enumeration value="strEqual"/>
+		  <xs:enumeration value="strNotEquals"/>
+		  <xs:enumeration value="strLength"/>
+
+		  <xs:enumeration value="contains"/>
+		  <xs:enumeration value="notContains"/>
+
+		  <xs:enumeration value="not"/>
+		  <xs:enumeration value="if"/>
+		  <xs:enumeration value="dateBefore"/>
+		  <xs:enumeration value="dateOnOrBefore"/>
+		  <xs:enumeration value="dateAfter"/>
+		  <xs:enumeration value="dateOnOrAfter"/>
+		  <xs:enumeration value="timeBefore"/>
+		  <xs:enumeration value="timeOnOrBefore"/>
+		  <xs:enumeration value="timeAfter"/>
+		  <xs:enumeration value="timeOnOrAfter"/>
+
+		  <xs:enumeration value="exists"/>
+
+		  <xs:enumeration value="and"/>
+		  <xs:enumeration value="or"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+</xs:schema>

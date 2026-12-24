@@ -1,0 +1,8 @@
+#! /bin/sh
+echo "Stopping network"
+killall dropbear telnetd
+usleep 10000
+/sbin/ifdown eth0
+echo "Unmounting filesystems"
+sync
+/bin/umount -a

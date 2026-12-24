@@ -1,0 +1,9 @@
+[
+ "No rebuild is bit-exact: gcc 14 instead of gcc 4.2.2 (PPC) / MontaVista gcc 3.4.3 (ARM); comparisons are structural (callees, data, strings, DWARF layouts).",
+ "The tsii.x and user-program rebuilds link Debian glibc 2.41, not the card's glibc 2.6; they are verification artifacts, not deployable.",
+ "C64x+ DSP programs (TWCEncode, TWCAudEnc, TWCPreproc DSP images, twc_combo): no C6x decompiler; DWARF skeletons (prototypes, line ranges, callees, types) only.",
+ "DaVinci ARM programs: 15 functions differ and 1 is missing (docs/verify/davinci-arm.md); 43 decoder-side NODRAFT regions need defining in IDA and re-exporting; decoder-side ARM programs mostly unnamed (different library build); third-party TI CMEM/DSPLink/CE/OSAL/DMAI calls are stubs.",
+ "ARM ts2_davinci.ko not compiled (no MontaVista 2.6.10 / PSP 1.30 tree).",
+ "Third-party code (kernel, U-Boot core, glibc, busybox, TI stack) identified by version only.",
+ "Kernel vendor code (DENX 4xx PCIe layer, AMCC 440SPe ADMA driver, DENX EMAC/PHY changes) identified but not rebuilt (DENX source unavailable); the full vmlinux is not linked, board objects are verified one by one."
+]

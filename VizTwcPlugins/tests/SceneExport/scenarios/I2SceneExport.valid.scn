@@ -1,0 +1,20 @@
+# Valid local scene named "SCENE*#12" (a "#" name keeps ScenePath untouched: vizhost string slots are
+# _strdup copies of the default, so the strcpy of "data/scene/..." would overflow them). Constructor,
+# Dump/DumpFull/FixTextures without a root container, Save without a saved name.
+load
+ret _api__get_sceneid_local 7
+ret _api__object_valid 1
+ret _api__scene_get_name 1
+out _api__scene_get_name 1 "SCENE*#12"
+new
+call PLUGIN_GUI_STATUS
+print dump
+call PLUGIN_EXEC_ACTION 1
+print dumpfull
+call PLUGIN_EXEC_ACTION 2
+print fixtextures
+call PLUGIN_EXEC_ACTION 3
+call PLUGIN_EXEC_ACTION 1
+print save
+call PLUGIN_SAVE
+call PLUGIN_CLEANUP_FUNCTION

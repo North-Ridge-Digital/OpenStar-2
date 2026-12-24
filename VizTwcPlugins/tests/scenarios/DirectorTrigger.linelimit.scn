@@ -1,0 +1,15 @@
+# readline limits: a 126-character line + LF is accepted, a 127-character line stops the reader.
+load
+new
+set DirectorName "D"
+set DirectorPoints "a b cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\nz y x\n"
+changed DirectorPoints
+set InputValue "z"
+changed InputValue
+set DirectorPoints "a b ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\nz y x\n"
+changed DirectorPoints
+set InputValue "a"
+changed InputValue
+set InputValue "z"
+changed InputValue
+call PLUGIN_CLEANUP_FUNCTION

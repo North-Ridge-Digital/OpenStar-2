@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>TWC.I2Libs</AssemblyName>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net40</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <RootNamespace />
+    <NoWarn>$(NoWarn);CS0168;CS0219;CS0162;CS0414;CS0649;CS0169;CS8981</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.ServiceModel.Web" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <Reference Include="ICSharpCode.SharpZipLib"><HintPath>..\..\..\ThirdParty\lib\ICSharpCode.SharpZipLib.dll</HintPath></Reference>
+    <Reference Include="IronPython"><HintPath>..\..\..\ThirdParty\lib\IronPython.dll</HintPath></Reference>
+    <Reference Include="System.Data.SQLite"><HintPath>..\..\..\ThirdParty\lib\System.Data.SQLite.dll</HintPath></Reference>
+    <Reference Include="System.Management.Automation"><HintPath>..\..\..\ThirdParty\lib\System.Management.Automation.dll</HintPath></Reference>
+    <ProjectReference Include="..\..\..\I2Common\src\I2Common\I2Common.csproj" />
+    <ProjectReference Include="..\..\..\SmoothInterface\src\SmoothInterface\SmoothInterface.vcxproj" />
+    <ProjectReference Include="..\..\..\TWC.I2FSharpBaseLib\src\TWC.I2FSharpBaseLib\TWC.I2FSharpBaseLib.fsproj" />
+    <ProjectReference Include="..\..\..\TWC.ProcessMonitor\src\TWC.ProcessMonitor\TWC.ProcessMonitor.csproj" />
+    <ProjectReference Include="..\..\..\TWC.SE.Audio\src\TWC.SE.Audio\TWC.SE.Audio.csproj" />
+    <ProjectReference Include="..\..\..\TWC.SE\src\TWC.SE.GDIImageUtil\TWC.SE.GDIImageUtil.csproj" />
+    <ProjectReference Include="..\..\..\TWC.SE\src\TWC.SE.Util\TWC.SE.Util.csproj" />
+    <ProjectReference Include="..\..\..\TWC.SE\src\TWC.SE.WCFContracts\TWC.SE.WCFContracts.csproj" />
+    <ProjectReference Include="..\..\..\TWC.Util\src\TWC.Util\TWC.Util.csproj" />
+    <ProjectReference Include="..\..\..\libtsiinet\src\libtsiinet\libtsiinet.vcxproj" />
+  </ItemGroup>
+</Project>

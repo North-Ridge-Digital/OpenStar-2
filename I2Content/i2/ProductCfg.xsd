@@ -1,0 +1,52 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+	<xs:element name="Config">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Ruleset" type="RulesetType" minOccurs="0" />
+				<xs:element name ="ConfigDef" minOccurs="1" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="ConfigItems" minOccurs="0">
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="ConfigItem" minOccurs="0" maxOccurs="unbounded">
+											<xs:complexType mixed="true">
+                        <xs:sequence>
+                            <xs:element minOccurs="0" maxOccurs="unbounded" name="override">
+                                <xs:complexType>
+                                    <xs:attribute name="name" type="xs:string" use="required" />
+                                    <xs:attribute name="value" type="xs:string" use="required" />
+                                </xs:complexType>
+                            </xs:element>
+                        </xs:sequence>
+                        <xs:attribute name="key" type="xs:string" use="required" />
+                        <xs:attribute name="value" type="xs:string" use="required" />
+                      </xs:complexType>
+										</xs:element>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+							<xs:element name="ConfigRecords" minOccurs="0">
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="ConfigRecord" minOccurs="0" maxOccurs="unbounded" >
+											<xs:complexType>
+												<xs:sequence minOccurs="0" maxOccurs="1">
+													<xs:any processContents="skip" />
+												</xs:sequence>
+												<xs:attribute name="key" type="xs:string" use="required" />
+											</xs:complexType>
+										</xs:element>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+						</xs:sequence>
+						<xs:attribute name="name" type="xs:string" use="optional" />
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+			<xs:attribute name="name" type="xs:string" use="optional" />
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

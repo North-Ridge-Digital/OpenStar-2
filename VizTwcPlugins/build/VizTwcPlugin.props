@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Shared settings for every native TWC Viz plugin (.evp) in this repository.
+
+  The originals were built by TWC with VC9 (MSVCR90.dll / MSVCP90.dll imports, PDB paths
+  d:\buildsrc\tags\7.0.0-release\viz-plugins\<Plugin>\Release\<Plugin>.obj), /MD, against the
+  Viz 2.8 plugin SDK: headers from viz-plugins\sdk\ (65 of 66 header MD5s recorded in the PDBs
+  equal ThirdParty\vizrt-plugin-sdk-2.8, see docs/SDK_AND_TOOLCHAIN.md), the import library
+  viz.lib (every plugin imports from "viz.exe") and, where SDK wrapper classes are used, the
+  static library evPluginLib.lib (PDB modules .\Win32\Release.VC8\evPlugin_*.obj).
+
+  Here: v143, Win32, /MD, same SDK headers and libraries, plus build\vc8compat.cpp which supplies
+  the few CRT import thunks the VC8-compiled evPluginLib objects expect and the UCRT no longer
+  exports (see docs/SDK_AND_TOOLCHAIN.md).
+-->
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <VizTwcRoot>$(MSBuildThisFileDirectory)..\</VizTwcRoot>
+    <VizSdkDir>$(VizTwcRoot)..\ThirdParty\vizrt-plugin-sdk-2.8\</VizSdkDir>
+    <TargetExt>.evp</TargetExt>
+    <OutDir>$(VizTwcRoot)bin\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)obj\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(VizTwcRoot)src\common;$(VizSdkDir);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <!-- _WINNT/_BOOL: SDK plugin.mak DEFCOMMON; _USRDLL selects PLUGIN_EXTERN = dllimport in api_functions.h. -->
+      <PreprocessorDefinitions>WIN32;_WINDOWS;_WINNT;_BOOL;_USRDLL;_CRT_SECURE_NO_WARNINGS;_CRT_NONSTDC_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Release'">MultiThreadedDLL</RuntimeLibrary>
+      <RuntimeLibrary Condition="'$(Configuration)'=='Debug'">MultiThreadedDebugDLL</RuntimeLibrary>
+      <SDLCheck>false</SDLCheck>
+      <ConformanceMode>false</ConformanceMode>
+      <TreatWChar_tAsBuiltInType>true</TreatWChar_tAsBuiltInType>
+      <ExceptionHandling>Sync</ExceptionHandling>
+      <!-- The originals are unoptimised "Release" builds (/Od): frames everywhere, `this` spilled,
+           11-byte empty methods, every x87 result stored to memory. Same here, also for the
+           float rounding. Projects set <Optimization>Disabled</Optimization> for Release. -->
+      <!-- VC9's default code generation was x87 (no /arch); keep x87 so float results of the
+           reconstructed arithmetic round like the originals (v143 defaults to SSE2). -->
+      <EnableEnhancedInstructionSet>NoExtensions</EnableEnhancedInstructionSet>
+      <!-- The SDK headers use string literals as char* and other pre-C++11 idioms. -->
+      <AdditionalOptions>/Zc:strictStrings- %(AdditionalOptions)</AdditionalOptions>
+      <DisableSpecificWarnings>4996;4244;4305;4800;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>$(VizSdkDir);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>viz.lib;evPluginLib.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <!-- Same preferred base as the originals (image base 0x10000000). -->
+      <BaseAddress>0x10000000</BaseAddress>
+      <!-- evPluginLib.lib was built by VC8 without /SAFESEH tables for every object. -->
+      <ImageHasSafeExceptionHandlers>false</ImageHasSafeExceptionHandlers>
+      <!-- Drop unreferenced SDK wrapper code. The originals kept whole evPluginLib objects (VC8
+           objects without function-level COMDATs, so up to 453 viz.exe imports); import tables
+           therefore differ from the originals by design (docs/SDK_AND_TOOLCHAIN.md). -->
+      <OptimizeReferences Condition="'$(Configuration)'=='Release'">true</OptimizeReferences>
+      <EnableCOMDATFolding Condition="'$(Configuration)'=='Release'">true</EnableCOMDATFolding>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="$(VizTwcRoot)build\vc8compat.cpp" />
+  </ItemGroup>
+</Project>

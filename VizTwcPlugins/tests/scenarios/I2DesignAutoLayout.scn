@@ -1,0 +1,25 @@
+# I2DesignAutoLayout: registration, OnUpdateUI, Place with and without a LabelManager.
+# 'OPTS' needs a CI2DesignAutoLayoutData pointer, which the scenario format cannot pass
+# (call arguments are integers); see docs/VIZMAPS_PLUGINS.md for the layout.
+load
+new
+dump
+call PLUGIN_GUI_STATUS
+set Advanced 1
+call PLUGIN_GUI_STATUS
+print --- unknown message: ignored
+call PLUGIN_DISPATCHER_CALLBACK 1346458451 2
+print --- button 3: nothing
+call PLUGIN_EXEC_ACTION 3
+print --- Place, no LabelManager on the scene
+call PLUGIN_EXEC_ACTION 1
+print --- Place, LabelManager found, no children, Recalculate fails
+ret _api__get_sceneid_local 7
+ret _api__get_objectid_local 101
+ret _api__get_scene_function 1
+call PLUGIN_EXEC_ACTION 1
+print --- Recalculate answered
+ret _api__everest_send_command 1
+out _api__everest_send_command 1 "1"
+call PLUGIN_EXEC_ACTION 1
+dump

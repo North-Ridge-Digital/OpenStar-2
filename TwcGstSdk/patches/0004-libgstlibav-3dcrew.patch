@@ -1,0 +1,102 @@
+--- a/gst-libs/ext/libav/libavcodec/mpeg12enc.c
++++ b/gst-libs/ext/libav/libavcodec/mpeg12enc.c
+@@ -50,6 +50,14 @@
+     0xff, 0xff, 0xff,
+ };
+ 
++static const uint8_t twc_cc_placeholder[68] = {
++    0x47, 0x41, 0x39, 0x34, 0x03, 0x54, 0x00, 0xfc, 0x80, 0x80, 0xfd, 0x80, 0x80, 0xf8, 0x00, 0x00,
++    0xf8, 0x00, 0x00, 0xf8, 0x00, 0x00, 0xf8, 0x00, 0x00, 0xf8, 0x00, 0x00, 0xf8, 0x00, 0x00, 0xf8,
++    0x00, 0x00, 0xf8, 0x00, 0x00, 0xf8, 0x00, 0x00, 0xf8, 0x00, 0x00, 0xf8, 0x00, 0x00, 0xf8, 0x00,
++    0x00, 0xf8, 0x00, 0x00, 0xf8, 0x00, 0x00, 0xf8, 0x00, 0x00, 0xf8, 0x00, 0x00, 0xf8, 0x00, 0x00,
++    0xf8, 0x00, 0x00, 0xff,
++};
++
+ static void mpeg1_encode_block(MpegEncContext *s,
+                          DCTELEM *block,
+                          int component);
+@@ -420,6 +428,13 @@
+         put_header(s, USER_START_CODE);
+         for(i=0; i<sizeof(svcd_scan_offset_placeholder); i++){
+             put_bits(&s->pb, 8, svcd_scan_offset_placeholder[i]);
++        }
++    }
++    {
++        int i;
++        put_header(s, USER_START_CODE);
++        for(i=0; i<sizeof(twc_cc_placeholder); i++){
++            put_bits(&s->pb, 8, twc_cc_placeholder[i]);
+         }
+     }
+ 
+--- a/gst-libs/ext/libav/libavcodec/mpegvideo_enc.c
++++ b/gst-libs/ext/libav/libavcodec/mpegvideo_enc.c
+@@ -1438,6 +1438,22 @@
+     AVFrame *pic_arg  = data;
+     int i, stuffing_count;
+     int context_count = s->slice_context_count;
++    int passes;
++    unsigned int lambda_hist[64];
++    static int twc_been_here;
++    static int twc_print;
++    static int twc_throttle;
++
++    if (!twc_been_here) {
++        char *env;
++        twc_been_here = 1;
++        if ((env = getenv ("TWC_ENC_PRINT")))
++            twc_print = atoi (env);
++        av_log (avctx, AV_LOG_ERROR, "twc_print=%d\n", twc_print);
++        if ((env = getenv ("TWC_ENC_THROTTLE")))
++            twc_throttle = atoi (env);
++        av_log (avctx, AV_LOG_ERROR, "twc_throttle=%d\n", twc_throttle);
++    }
+ 
+     for (i = 0; i < context_count; i++) {
+         int start_y = s->thread_context[i]->start_mb_y;
+@@ -1465,7 +1481,9 @@
+         //printf("qs:%f %f %d\n", s->new_picture.quality,
+         //       s->current_picture.quality, s->qscale);
+         MPV_frame_start(s, avctx);
++        passes = 0;
+ vbv_retry:
++        lambda_hist[passes++] = s->next_lambda;
+         if (encode_picture(s, s->picture_number) < 0)
+             return -1;
+ 
+@@ -1490,8 +1508,14 @@
+ 
+             if (put_bits_count(&s->pb) > max_size &&
+                 s->lambda < s->avctx->lmax) {
+-                s->next_lambda = FFMAX(s->lambda + 1, s->lambda *
+-                                       (s->qscale + 1) / s->qscale);
++                if (passes > 2 && twc_throttle) {
++                    s->next_lambda = FFMAX (s->lambda + 1,
++                        (twc_throttle * s->lambda * passes / 10) *
++                        (s->qscale + 1) / s->qscale);
++                } else {
++                    s->next_lambda = FFMAX(s->lambda + 1, s->lambda *
++                                           (s->qscale + 1) / s->qscale);
++                }
+                 if (s->adaptive_quant) {
+                     int i;
+                     for (i = 0; i < s->mb_height * s->mb_stride; i++)
+@@ -1537,6 +1561,18 @@
+                        put_bits_count(&s->pb));
+         flush_put_bits(&s->pb);
+         s->frame_bits  = put_bits_count(&s->pb);
++
++        if ((twc_print & 1) && passes != 1) {
++            char buf[512];
++            char *bp;
++            char *be;
++            int i;
++            bp = buf;
++            be = buf + sizeof (buf);
++            for (i = 0; i < passes; i++)
++                bp += snprintf (bp, be - bp, " %d", lambda_hist[i]);
++            av_log (s->avctx, AV_LOG_ERROR, "Encoded in %d %s\n", passes, buf);
++        }
+ 
+         stuffing_count = ff_vbv_update(s, s->frame_bits);
+         if (stuffing_count) {

@@ -1,0 +1,126 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    TWC.I2FSharpLib (i2 7.4.5.1535): the F# jobs, data processors, bulletins and star-bundle
+    handling of the i2 services, restored as F# source.
+    The Compile items are the 64 original files in the original folders and compile order
+    (TWC.I2FSharpLib.pdb document order; see README.md and docs/compile-order.md).
+
+    Build:   dotnet build -c Release
+    Validate against the shipped binaries instead of the sibling OS2 projects
+    (TWC.I2Libs / I2Common pull in the C++/CLI parts, which `dotnet build` cannot build):
+             dotnet build -c Release -p:UseOriginalBinaries=true
+  -->
+  <PropertyGroup>
+    <AssemblyName>TWC.I2FSharpLib</AssemblyName>
+    <RootNamespace>TWC.I2.FS</RootNamespace>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net40</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Optimize>true</Optimize>
+    <DebugType>portable</DebugType>
+    <Deterministic>true</Deterministic>
+    <!-- Keep the F# metadata resources uncompressed (FSharpSignatureData.*/FSharpOptimizationData.*), as F# 2.0 wrote them. -->
+    <OtherFlags>$(OtherFlags) --compressmetadata-</OtherFlags>
+    <UseOriginalBinaries Condition="'$(UseOriginalBinaries)' == ''">false</UseOriginalBinaries>
+    <OriginalBinariesDir Condition="'$(OriginalBinariesDir)' == ''">I:\Program Files (x86)\TWC\i2\</OriginalBinariesDir>
+  </PropertyGroup>
+  <Import Project="..\..\..\Tools\fsharp\FSharp.Core40.targets" />
+  <ItemGroup>
+    <Compile Include="XmlProcessor.fs" />
+    <Compile Include="JobCommon.fs" />
+    <Compile Include="ImageSequence.fs" />
+    <Compile Include="StarBundle\LockedCounter.fs" />
+    <Compile Include="StarBundle\StarBundleInfo.fs" />
+    <Compile Include="StarBundle\StarBundleProcessors.fs" />
+    <Compile Include="StarBundle\VersionInfo.fs" />
+    <Compile Include="StarBundle\Util.fs" />
+    <Compile Include="StarBundle\StarBundleManager.fs" />
+    <Compile Include="StarBundleJobs.fs" />
+    <Compile Include="DataProcessors\DataProcessor.fs" />
+    <Compile Include="DataProcessors\CurrentObsDataProcessor.fs" />
+    <Compile Include="DataProcessors\AlmanacDataProcessor.fs" />
+    <Compile Include="DataProcessors\XslDataProcessor.fs" />
+    <Compile Include="DataProcessors\BECommon.fs" />
+    <Compile Include="DataProcessors\BEMarine.fs" />
+    <Compile Include="DataProcessors\BEHeadline.fs" />
+    <Compile Include="DataProcessors\BECrawl.fs" />
+    <Compile Include="DataProcessors\BEDataProcessor.fs" />
+    <Compile Include="DataProcessors\DailyForecastDataProcessor.fs" />
+    <Compile Include="DataProcessors\DDDataProcessor.fs" />
+    <Compile Include="DataProcessors\ESDataProcessor.fs" />
+    <Compile Include="DataProcessors\AirQualityProcessor.fs" />
+    <Compile Include="DataProcessors\MODataProcessor.fs" />
+    <Compile Include="DataProcessors\WMDataProcessor.fs" />
+    <Compile Include="DataProcessors\TNDataProcessor.fs" />
+    <Compile Include="DataProcessors\HTDataProcessor.fs" />
+    <Compile Include="DataProcessors\AirportDelayDataProcessor.fs" />
+    <Compile Include="DataProcessors\SunAlmanacDataProcessor.fs" />
+    <Compile Include="StoreDataJob.fs" />
+    <Compile Include="HeartbeatJob.fs" />
+    <Compile Include="HeadlineJob.fs" />
+    <Compile Include="NicPropertiesJobs.fs" />
+    <Compile Include="SyncStarBundleVersionsJob.fs" />
+    <Compile Include="GetBiosInfoJob.fs" />
+    <Compile Include="SystemStatusJobs.fs" />
+    <Compile Include="SystemEventLogJob.fs" />
+    <Compile Include="BackChannelZipInfoJob.fs" />
+    <Compile Include="BackChannelFtpJob.fs" />
+    <Compile Include="ChangePasswordJob.fs" />
+    <Compile Include="GetDataJobs.fs" />
+    <Compile Include="StoreImageJob.fs" />
+    <Compile Include="StoreOCMMovieJob.fs" />
+    <Compile Include="ProvisionHeadendJob.fs" />
+    <Compile Include="UpgradeJobs.fs" />
+    <Compile Include="CleanUpJobs.fs" />
+    <Compile Include="I2ServiceJobs.fs" />
+    <Compile Include="JobQueueJobs.fs" />
+    <Compile Include="Ads.fs" />
+    <Compile Include="AlternateNetworkFeed.fs" />
+    <Compile Include="PlaylistJobs.fs" />
+    <Compile Include="ReProcessBERecordJob.fs" />
+    <Compile Include="TestJob.fs" />
+    <Compile Include="MiscJobs.fs" />
+    <Compile Include="TestCopysplitJob.fs" />
+    <Compile Include="TextToSpeechJobs.fs" />
+    <Compile Include="Bulletin\Common.fs" />
+    <Compile Include="Bulletin\CurrentBulletins.fs" />
+    <Compile Include="Bulletin\Formatting.fs" />
+    <Compile Include="Bulletin\Category.fs" />
+    <Compile Include="Bulletin\Test.fs" />
+    <Compile Include="BulletinJob.fs" />
+    <Compile Include="StoreMediaJob.fs" />
+    <Compile Include="ClearANF.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.DirectoryServices.AccountManagement" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.ServiceModel" />
+    <Reference Include="System.ServiceProcess" />
+    <Reference Include="System.Xml" />
+    <Reference Include="System.Xml.Linq" />
+    <!-- Not referenced by the original assembly: fsc needs it only to resolve TWC.Util's
+         ZipUtility overloads, which mention SharpZipLib types (StarBundleInfo.fs). -->
+    <Reference Include="ICSharpCode.SharpZipLib"><HintPath>..\..\..\ThirdParty\lib\ICSharpCode.SharpZipLib.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseOriginalBinaries)' != 'true'">
+    <ProjectReference Include="..\..\..\I2Common\src\I2Common\I2Common.csproj" />
+    <ProjectReference Include="..\..\..\TWC.I2Libs\src\TWC.I2Libs\TWC.I2Libs.csproj" />
+    <ProjectReference Include="..\..\..\TWC.ProcessMonitor\src\TWC.ProcessMonitor\TWC.ProcessMonitor.csproj" />
+    <ProjectReference Include="..\..\..\TWC.SE.Audio\src\TWC.SE.Audio\TWC.SE.Audio.csproj" />
+    <ProjectReference Include="..\..\..\TWC.SE\src\TWC.SE.Util\TWC.SE.Util.csproj" />
+    <ProjectReference Include="..\..\..\TWC.Util\src\TWC.Util\TWC.Util.csproj" />
+    <ProjectReference Include="..\..\..\libtsiinet\src\libtsiinet\libtsiinet.vcxproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseOriginalBinaries)' == 'true'">
+    <Reference Include="I2Common"><HintPath>$(OriginalBinariesDir)I2Common.dll</HintPath></Reference>
+    <Reference Include="TWC.I2Libs"><HintPath>$(OriginalBinariesDir)TWC.I2Libs.dll</HintPath></Reference>
+    <Reference Include="TWC.ProcessMonitor"><HintPath>$(OriginalBinariesDir)TWC.ProcessMonitor.dll</HintPath></Reference>
+    <Reference Include="TWC.SE.Audio"><HintPath>$(OriginalBinariesDir)TWC.SE.Audio.dll</HintPath></Reference>
+    <Reference Include="TWC.SE.Util"><HintPath>$(OriginalBinariesDir)TWC.SE.Util.dll</HintPath></Reference>
+    <Reference Include="TWC.Util"><HintPath>$(OriginalBinariesDir)TWC.Util.dll</HintPath></Reference>
+    <Reference Include="libtsiinet"><HintPath>$(OriginalBinariesDir)libtsiinet.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

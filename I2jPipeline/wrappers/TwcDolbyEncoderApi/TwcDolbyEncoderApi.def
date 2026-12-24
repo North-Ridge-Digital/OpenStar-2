@@ -1,0 +1,11 @@
+LIBRARY TwcDolbyEncoderApi
+EXPORTS
+    TwcDolbyEncoderApi_enc_close @1
+    TwcDolbyEncoderApi_enc_getdata @2
+    TwcDolbyEncoderApi_enc_getparams @3
+    TwcDolbyEncoderApi_enc_open @4
+    TwcDolbyEncoderApi_enc_process @5
+    TwcDolbyEncoderApi_enc_query @6
+    TwcDolbyEncoderApi_enc_querymem @7
+    TwcDolbyEncoderApi_enc_setdata @8
+    TwcDolbyEncoderApi_enc_setparams @9

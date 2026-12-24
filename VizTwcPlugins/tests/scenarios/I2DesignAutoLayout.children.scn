@@ -1,0 +1,21 @@
+# I2DesignAutoLayout Place over children: valid() true for a fixed number of calls, then false,
+# so the child walks (DoPass, DeleteInactive, HideInactiveRoadLables) visit children and query
+# their functions, active flags and alpha.
+load
+new
+set MaxLabels 1
+ret _api__get_sceneid_local 7
+ret _api__get_objectid_local 101
+ret _api__get_scene_function 1
+ret _api__everest_send_command 1
+out _api__everest_send_command 1 "1"
+ret _api__container_get_function 1
+ret _api__container_get_active 1
+out _api__container_get_active 1 1
+ret _api__object_valid 1 1 1 0 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0
+call PLUGIN_EXEC_ACTION 1
+dump
+print --- children inactive: DeleteInactive deletes them (delete_all), so pass 1 + Recalculate run
+out _api__container_get_active 1 0
+ret _api__object_valid 1 1 1 0 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0
+call PLUGIN_EXEC_ACTION 1

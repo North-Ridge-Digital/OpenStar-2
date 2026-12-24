@@ -1,0 +1,8 @@
+# I2PausePointController OnUpdateUI: Advanced off/on
+load
+new
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Advanced 1
+call PLUGIN_GUI_STATUS
+dump

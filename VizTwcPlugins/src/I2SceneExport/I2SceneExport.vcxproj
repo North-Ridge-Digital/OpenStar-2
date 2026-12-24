@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- I2SceneExport.evp: TWC Viz 2.8 plugin (i2 7.0.0.19713), C++/CLI.
+     Original: VC9, /clr mixed image (CLR metadata v2.0.50727, COR flags 0x10 NATIVE_ENTRYPOINT),
+     x86, MSVCR90 + msvcm90; no PDB. 8 exports, each a 6-byte native stub (jmp through a vtfixup
+     slot) into a managed IL body - see docs/SCENE_EXPORT.md.
+     AssemblyRefs of the original: mscorlib, System, System.Drawing, Microsoft.VisualC,
+     ISceneExport, SharpSceneExport.
+
+     Deviation: v143 cannot target CLR 2 (.NET 2.0/3.5); the rebuild targets v4.0 through the
+     Microsoft.NETFramework.ReferenceAssemblies.net40 package (TargetFrameworkRootPath, as in
+     CONVENTIONS.md). The Viz process therefore needs CLR 4 for the rebuilt image; the original
+     runs in Viz's CLR 2. -->
+<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32"><Configuration>Debug</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32"><Configuration>Release</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{B849BA95-6999-53DE-B094-A00774E2DED7}</ProjectGuid>
+    <Keyword>ManagedCProj</Keyword>
+    <RootNamespace>I2SceneExport</RootNamespace>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <NuGetPackageRoot Condition="'$(NuGetPackageRoot)' == ''">$(UserProfile)\.nuget\packages\</NuGetPackageRoot>
+    <TargetFrameworkRootPath>$(NuGetPackageRoot)microsoft.netframework.referenceassemblies.net40\1.0.3\build</TargetFrameworkRootPath>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CLRSupport>true</CLRSupport>
+    <CharacterSet>MultiByte</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="..\..\build\VizTwcPlugin.props" />
+  <PropertyGroup><TargetName>I2SceneExport</TargetName></PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <!-- /clr requires /EHa and accepts no /arch:IA32; override the native plugin defaults. -->
+      <ExceptionHandling>Async</ExceptionHandling>
+      <EnableEnhancedInstructionSet>NotSet</EnableEnhancedInstructionSet>
+      <BasicRuntimeChecks>Default</BasicRuntimeChecks>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <!-- 4677: public I2SceneExporter has the native CSceneExport* in its constructor signature,
+           as in the original. -->
+      <DisableSpecificWarnings>4677;%(DisableSpecificWarnings)</DisableSpecificWarnings>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile><Optimization>Disabled</Optimization><PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Drawing" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ISceneExport\ISceneExport.csproj">
+      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\SharpSceneExport\SharpSceneExport.csproj">
+      <ReferenceOutputAssembly>true</ReferenceOutputAssembly>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Common.h" />
+    <ClInclude Include="I2SceneExport.h" />
+    <ClInclude Include="I2SceneExporter.h" />
+    <ClInclude Include="SceneObjects.h" />
+    <ClCompile Include="I2SceneExport.cpp" />
+    <ClCompile Include="I2SceneExporter.cpp" />
+    <ClCompile Include="Director.cpp" />
+    <ClCompile Include="SceneObjects.cpp" />
+    <ResourceCompile Include="AssemblyInfo.rc" />
+    <!-- The shared CRT thunks (build\vc8compat.cpp, added by VizTwcPlugin.props) must stay native:
+         they are data pointers the VC8 evPluginLib objects call through. -->
+    <ClCompile Update="$(VizTwcRoot)build\vc8compat.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+      <ExceptionHandling>Sync</ExceptionHandling>
+    </ClCompile>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

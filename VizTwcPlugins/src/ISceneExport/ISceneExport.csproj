@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- ISceneExport.dll (TWC i2 7.0.0.19713): the scene-export interfaces shared by the C++/CLI
+       Viz plugins I2SceneExport.evp / I2PathRename.evp and SharpSceneExport.dll.
+       Original: C#, .NET 2.0 (metadata v2.0.50727), AnyCPU (CorFlags ILONLY). -->
+  <PropertyGroup>
+    <AssemblyName>ISceneExport</AssemblyName>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net20</TargetFramework>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>ISceneExport</RootNamespace>
+    <OutputPath>..\..\bin\$(Configuration)\managed\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

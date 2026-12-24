@@ -1,0 +1,31 @@
+# I2DataPointDesign: registration and the dispatcher messages that take no pointer.
+# 'GETP', 'INIT', 'LALO', 'SETP' and 'OPTS' carry pointers (LabelParam*, LabelRet*, float[5],
+# int*), which the scenario format cannot pass; see docs/VIZMAPS_PLUGINS.md.
+load
+new
+dump
+call PLUGIN_GUI_STATUS
+call PLUGIN_EXEC_ACTION 1
+call PLUGIN_EXEC_PER_FIELD
+call PLUGIN_SAVE
+print --- 'LBL?' (0x4C424C3F = 1279413311): Single -> ret 'TRUE' (1414681925)
+call PLUGIN_DISPATCHER_CALLBACK 1279413311 0
+print --- 'PASS' (0x50415353 = 1346458451) 0, 1, 2: m_Locked = pass > 1 (byte at +16)
+call PLUGIN_DISPATCHER_CALLBACK 1346458451 0
+dump
+call PLUGIN_DISPATCHER_CALLBACK 1346458451 2
+dump
+call PLUGIN_DISPATCHER_CALLBACK 1346458451 1
+dump
+print --- Multi: still a label
+set DesignType 1
+call PLUGIN_DISPATCHER_CALLBACK 1279413311 0
+call PLUGIN_DISPATCHER_CALLBACK 1346458451 5
+dump
+print --- Fixed: not a label, PASS ignored
+set DesignType 2
+call PLUGIN_DISPATCHER_CALLBACK 1279413311 0
+call PLUGIN_DISPATCHER_CALLBACK 1346458451 0
+dump
+print --- unknown message
+call PLUGIN_DISPATCHER_CALLBACK 1430536532 0

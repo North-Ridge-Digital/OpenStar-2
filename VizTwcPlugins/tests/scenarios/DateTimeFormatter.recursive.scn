@@ -1,0 +1,49 @@
+# DateTimeFormatter: %c/%x/%X expansions move the output pointer back (begin - buf return value); text after them is written before the buffer start (see Rebuild deviation note)
+load
+new
+# SetText (0x10005f10): own container -> Text geometry -> PLUGIN_PARAMETER "Text"/"text" (string, data_type 7)
+ret _api__get_objectid_local 101
+ret _api__container_get_geometry 1
+out _api__container_get_geometry 1 202
+ret _api__object_valid 1
+ret _api__get_geom_type 1
+out _api__get_geom_type 1 "Text"
+ret _api__set_plugin_parameter_2 1
+out _api__set_plugin_parameter_2 2 7
+out _api__set_plugin_parameter_2 4 255
+ret _api__set_geom_params_2 1
+set InputString "20081226130500"
+set InputStringFormat "YYYYMMDDhhmmss"
+print fmt %c
+set OutputFormatStr "%c"
+changed OutputFormatStr
+print fmt %x
+set OutputFormatStr "%x"
+changed OutputFormatStr
+print fmt %X
+set OutputFormatStr "%X"
+changed OutputFormatStr
+print fmt %uc
+set OutputFormatStr "%uc"
+changed OutputFormatStr
+print fmt Date: %x
+set OutputFormatStr "Date: %x"
+changed OutputFormatStr
+print fmt %a %x
+set OutputFormatStr "%a %x"
+changed OutputFormatStr
+print fmt %x foo
+set OutputFormatStr "%x foo"
+changed OutputFormatStr
+print fmt %c!
+set OutputFormatStr "%c!"
+changed OutputFormatStr
+print fmt On %x at %X
+set OutputFormatStr "On %x at %X"
+changed OutputFormatStr
+print fmt %X%p
+set OutputFormatStr "%X%p"
+changed OutputFormatStr
+print fmt %x%X
+set OutputFormatStr "%x%X"
+changed OutputFormatStr

@@ -1,0 +1,49 @@
+# DateTimeFormatter: time_t input (StringToDateTime 0x10006320, atol + localtime of the host time zone); negative values are not exercised: the VC9 _localtime64 returns NULL for them and the original dereferences it
+load
+new
+# SetText (0x10005f10): own container -> Text geometry -> PLUGIN_PARAMETER "Text"/"text" (string, data_type 7)
+ret _api__get_objectid_local 101
+ret _api__container_get_geometry 1
+out _api__container_get_geometry 1 202
+ret _api__object_valid 1
+ret _api__get_geom_type 1
+out _api__get_geom_type 1 "Text"
+ret _api__set_plugin_parameter_2 1
+out _api__set_plugin_parameter_2 2 7
+out _api__set_plugin_parameter_2 4 255
+ret _api__set_geom_params_2 1
+set InputStringType 1
+set OutputFormatStr "%Y-%m-%d %H:%M:%S %a"
+print epoch 0
+set InputString "0"
+changed InputString
+print epoch 1
+set InputString "1"
+changed InputString
+print epoch 86400
+set InputString "86400"
+changed InputString
+print epoch 1230228300
+set InputString "1230228300"
+changed InputString
+print epoch 2147483646
+set InputString "2147483646"
+changed InputString
+print epoch 2147483647
+set InputString "2147483647"
+changed InputString
+print epoch 2147483648
+set InputString "2147483648"
+changed InputString
+print epoch 1234567890
+set InputString "1234567890"
+changed InputString
+print epoch 42abc
+set InputString "42abc"
+changed InputString
+print epoch 
+set InputString ""
+changed InputString
+print epoch  1230228300
+set InputString " 1230228300"
+changed InputString

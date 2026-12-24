@@ -1,0 +1,46 @@
+/* mpeg2dump: data table IDA named aEFPwxPxxH (it took the 16-bit values for a string).
+ * Original address 0x65f3c (.rodata), referenced from the literal pools of the AC-3 header
+ * parsers. Values copied from the original image. Layout INFERRED: AC-3 frmsizecod table,
+ * 38 rows of 16-bit words per frame (48 kHz, 44.1 kHz, 32 kHz) plus a fourth column; the
+ * row count 38 follows the AC-3 frmsizecod range and is INFERRED. */
+#include "hexrays_compat.h"
+const unsigned short aEFPwxPxxH[152] = {
+  64, 69, 96, 32,
+  64, 70, 96, 32,
+  80, 87, 120, 40,
+  80, 88, 120, 40,
+  96, 104, 144, 48,
+  96, 105, 144, 48,
+  112, 121, 168, 56,
+  112, 122, 168, 56,
+  128, 139, 192, 64,
+  128, 140, 192, 64,
+  160, 174, 240, 80,
+  160, 175, 240, 80,
+  192, 208, 288, 96,
+  192, 209, 288, 96,
+  224, 243, 336, 112,
+  224, 244, 336, 112,
+  256, 278, 384, 128,
+  256, 279, 384, 128,
+  320, 348, 480, 160,
+  320, 349, 480, 160,
+  384, 417, 576, 192,
+  384, 418, 576, 192,
+  448, 487, 672, 224,
+  448, 488, 672, 224,
+  512, 557, 768, 256,
+  512, 558, 768, 256,
+  640, 696, 960, 320,
+  640, 697, 960, 320,
+  768, 835, 1152, 384,
+  768, 836, 1152, 384,
+  896, 975, 1344, 448,
+  896, 976, 1344, 448,
+  1024, 1114, 1536, 512,
+  1024, 1115, 1536, 512,
+  1152, 1253, 1728, 576,
+  1152, 1254, 1728, 576,
+  1280, 1393, 1920, 640,
+  1280, 1394, 1920, 640
+};

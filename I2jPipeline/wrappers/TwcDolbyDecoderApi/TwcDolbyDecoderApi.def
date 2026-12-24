@@ -1,0 +1,18 @@
+LIBRARY TwcDolbyDecoderApi
+EXPORTS
+    TwcDolbyDecoderApi_udc_addbytes @1
+    TwcDolbyDecoderApi_udc_close @2
+    TwcDolbyDecoderApi_udc_closedebug @3
+    TwcDolbyDecoderApi_udc_get_licensetype @4
+    TwcDolbyDecoderApi_udc_getframe_mdat @5
+    TwcDolbyDecoderApi_udc_getoutparam @6
+    TwcDolbyDecoderApi_udc_getprocessparam @7
+    TwcDolbyDecoderApi_udc_gettimeslice_mdat @8
+    TwcDolbyDecoderApi_udc_open @9
+    TwcDolbyDecoderApi_udc_opendebug @10
+    TwcDolbyDecoderApi_udc_processtimeslice @11
+    TwcDolbyDecoderApi_udc_query @12
+    TwcDolbyDecoderApi_udc_query_mem @13
+    TwcDolbyDecoderApi_udc_set_license @14
+    TwcDolbyDecoderApi_udc_setoutparam @15
+    TwcDolbyDecoderApi_udc_setprocessparam @16

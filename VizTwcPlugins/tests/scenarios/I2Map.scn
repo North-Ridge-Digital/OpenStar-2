@@ -1,0 +1,57 @@
+# I2Map: registration, 'OPTS' needs a CI2MapData pointer (not expressible: integer arguments
+# only; dispatching it with param 0 faults in both builds, done last), Get Cmr preconditions one by one, then the full computation.
+load
+new
+dump
+call PLUGIN_GUI_STATUS
+print --- button 1: nothing
+call PLUGIN_EXEC_ACTION 1
+# PLUGIN_PARAMETER types (arg 2 of the constructor's set_plugin_parameter_2, SDK enum
+# EV_FLOAT 1, EV_INT 2, EV_RADIO 5, EV_PUSHBUTTON 6) in construction order: windowWidthPercents,
+# windowHeightPercents, textureWidth, textureHeight, CmrLon, CmrLat, CmrSizeUnits, CmrWidth, getCmr.
+# Without a type FUNCTION::get/set refuse the parameter. Parameter values read through
+# get_function_params are not modelled (0), so the window ratio is 0/0 = NaN and the
+# results are NaN / 0: the trace compares control flow, parameter order and the NaN propagation.
+ret _api__set_plugin_parameter_2 1
+print --- Get Cmr: no 3DMapSetting
+call PLUGIN_EXEC_ACTION 2
+print --- 3DMapSetting found, get fails
+ret _api__get_scene_function 1
+call PLUGIN_EXEC_ACTION 2
+print --- parameter gets succeed, get_aspect fails
+ret _api__get_function_params 1
+out _api__set_plugin_parameter_2 2 1 1 2 2 1 1 5 1 6
+call PLUGIN_EXEC_ACTION 2
+out _api__set_plugin_parameter_2 2 1 1 2 2 1 1 5 1 6
+print --- aspect 1.7777778, renderer size fails
+ret _api__everest_get_aspect 1
+out _api__everest_get_aspect 0 1.7777778
+call PLUGIN_EXEC_ACTION 2
+out _api__set_plugin_parameter_2 2 1 1 2 2 1 1 5 1 6
+print --- renderer 1920x1080, no CWMClient on the container
+ret _api__everest_get_out_renderer_size 1
+out _api__everest_get_out_renderer_size 0 1920
+out _api__everest_get_out_renderer_size 1 1080
+call PLUGIN_EXEC_ACTION 2
+out _api__set_plugin_parameter_2 2 1 1 2 2 1 1 5 1 6
+print --- CWMClient found: CmrLon -84.39 CmrLat 33.75 Width 120 NM
+ret _api__container_get_function 1
+set CmrLon -84.39
+set CmrLat 33.75
+set CmrWidth 120
+ret _api__set_function_params 1
+ret _api__set_function_params_2 1
+call PLUGIN_EXEC_ACTION 2
+out _api__set_plugin_parameter_2 2 1 1 2 2 1 1 5 1 6
+print --- high latitude / small width
+set CmrLat 64.5
+set CmrWidth 0.5
+call PLUGIN_EXEC_ACTION 2
+out _api__set_plugin_parameter_2 2 1 1 2 2 1 1 5 1 6
+print --- set fails at the first CWMClient parameter
+ret _api__set_function_params 0
+ret _api__set_function_params_2 0
+call PLUGIN_EXEC_ACTION 2
+dump
+print --- 'OPTS' with a NULL CI2MapData*: access violation in both builds (ends the run)
+call PLUGIN_DISPATCHER_CALLBACK 1330664531 0

@@ -1,0 +1,13 @@
+/build/
+/build-release/
+/renders/
+/text-texture-test-pool/
+/.vs/
+*.obj
+*.pdb
+*.ilk
+__pycache__/
+*.pyc
+/material-test-pool/
+/queue-image-test-pool/
+/polygon-render-test.png

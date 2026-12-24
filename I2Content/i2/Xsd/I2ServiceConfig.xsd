@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="I2ServiceConfig" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+	<xs:element name="ProcessMonitorConfig">
+		<xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+				<xs:element name="StartupDuration" type="xs:integer" minOccurs="0" />
+				<xs:element name="StartupWait" type="xs:integer" minOccurs="0" />
+				<xs:element name="ShutdownDuration" type="xs:integer" minOccurs="0" />
+				<xs:element name="StartupMode" type="xs:integer" minOccurs="0" />
+				<xs:element name="RestartAttempts" type="xs:integer" minOccurs="0" />
+				<xs:element name="ServiceModeAttempts" type="xs:integer" minOccurs="0" />
+				<xs:element name="AllowReboot" type="xs:boolean"  minOccurs="0" />
+				<xs:element name="RestartDelays"  minOccurs="0" >
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element maxOccurs="unbounded" name="RestartDelay" type="xs:unsignedInt" />
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="MaxFailedPingCount" minOccurs="0" />
+				<xs:element name="ProcessMonitorWCFPort"  minOccurs="0" />
+				<xs:element name="AppRestartAfterDays" type="xs:integer" minOccurs="0" />
+				<xs:element name="OnStateChangeHandler" minOccurs="0" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element maxOccurs="unbounded" name="Handler">
+								<xs:complexType>
+									<xs:simpleContent>
+										<xs:extension base="xs:string">
+											<xs:attribute name="type" type="xs:string" use="required" />
+										</xs:extension>
+									</xs:simpleContent>
+								</xs:complexType>
+							</xs:element>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="ServiceModes">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element maxOccurs="unbounded" name="ServiceMode">
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="Name" type="xs:string" />
+										<xs:element name="Applications">
+											<xs:complexType mixed="true">
+												<xs:sequence minOccurs="0">
+													<xs:element maxOccurs="unbounded" name="Application">
+														<xs:complexType>
+															<xs:simpleContent>
+																<xs:extension base="xs:string">
+																	<xs:attribute name="type" type="xs:string" use="required" />
+																	<xs:attribute name="port" type="xs:string" />
+																	<xs:attribute name="restartAfterDays" type="xs:integer" />
+																</xs:extension>
+															</xs:simpleContent>
+														</xs:complexType>
+													</xs:element>
+												</xs:sequence>
+											</xs:complexType>
+										</xs:element>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+			</xs:choice>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

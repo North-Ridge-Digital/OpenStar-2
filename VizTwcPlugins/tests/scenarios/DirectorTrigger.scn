@@ -1,0 +1,40 @@
+# DirectorTrigger: registration, table parsing (OnChanged 2), lookup and GOTO_TRIO (OnChanged 0).
+# String values use C escapes (\n, \r) inside double quotes.
+load
+ret _api__get_sceneid_local 7
+new
+print --- table with two mappings, a duplicate, malformed lines, CR kept, unterminated last line
+set DirectorName "Audio"
+set DirectorPoints "1 start1 end1\n2 start2 end2 with spaces\n1 again1 again2\nnospace\nonly one\n3 s3 e3\r\n4 last unterminated"
+changed DirectorPoints
+print --- known value: last duplicate wins
+set InputValue "1"
+changed InputValue
+print --- endEvent keeps everything after the second space
+set InputValue "2"
+changed InputValue
+print --- CR retained in endEvent
+set InputValue "3"
+changed InputValue
+print --- unterminated last line is not in the table
+set InputValue "4"
+changed InputValue
+print --- unknown and malformed values
+set InputValue "nospace"
+changed InputValue
+set InputValue "only"
+changed InputValue
+set InputValue ""
+changed InputValue
+print --- DirectorName change needs no rebuild; used at trigger time
+set DirectorName "Other"
+changed DirectorName
+set InputValue "1"
+changed InputValue
+print --- other callbacks are empty
+call PLUGIN_EXEC_PER_FIELD
+call PLUGIN_GUI_STATUS
+call PLUGIN_EXEC_ACTION 1
+call PLUGIN_SAVE
+# (no dump: the instance block holds a std::map, see PROVENANCE.json basic_dump)
+call PLUGIN_CLEANUP_FUNCTION

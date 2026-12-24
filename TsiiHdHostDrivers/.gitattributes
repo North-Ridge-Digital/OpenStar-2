@@ -1,0 +1,5 @@
+# Verbatim copies of evidence files keep their original bytes (line endings included).
+common/** -text
+include/tsii_hardware_registers.h -text
+*/driver/*.inf -text
+*/decomp_native/** -text

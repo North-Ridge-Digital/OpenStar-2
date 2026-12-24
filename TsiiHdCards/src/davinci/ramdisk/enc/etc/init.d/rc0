@@ -1,0 +1,4 @@
+#! /bin/sh
+
+echo "Unmounting filesystems"
+/bin/umount -a

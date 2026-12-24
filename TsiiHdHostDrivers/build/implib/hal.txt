@@ -1,0 +1,10 @@
+# hal.dll: decorated x86 import names used by the original tsii_bus/tsii_encoder/tsii_ndis 1.0.9
+# (from the __imp_ publics of their PDBs); "DATA" marks a data export. Extra names the WDK 10
+# headers need are listed after the blank line.
+DLL hal.dll
+@KfAcquireSpinLock@4
+@KfLowerIrql@4
+@KfRaiseIrql@4
+@KfReleaseSpinLock@8
+_KeGetCurrentIrql@0
+_KeStallExecutionProcessor@4

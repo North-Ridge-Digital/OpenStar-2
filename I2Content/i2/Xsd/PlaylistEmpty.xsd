@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+	<xs:element name="RenderControl">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="LoadPlaylist" minOccurs="0" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="PlaylistParameters" minOccurs="0" maxOccurs="1">
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="PresentationId" type="xs:string"/>
+										<xs:element name="Flavor" type="xs:string"/>
+										<xs:element name="Duration" type="xs:string"/>
+										<xs:element name="Iteration" type="xs:string"/>
+										<xs:element name="Logo" minOccurs="0" maxOccurs="1" type="xs:string"/>
+										<xs:element name="TagInstanceId" minOccurs="0" maxOccurs="1" type="xs:string"/>
+										<xs:element name="PreRoll" minOccurs="0" maxOccurs="1" type="xs:string"/>
+										<xs:element name="ReloadAndRepeat" minOccurs="1" maxOccurs="1"/>
+									</xs:sequence>
+								</xs:complexType>								
+							</xs:element>
+							<xs:element name="Window" minOccurs="1" maxOccurs="unbounded">
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="Scenes" minOccurs="1" maxOccurs="unbounded">
+										</xs:element>
+										<xs:element name="SceneSequence" minOccurs="1" maxOccurs="1" />
+									</xs:sequence>
+									<xs:attribute name="id" type="xs:string" use="required" />
+									<xs:attribute name="transition" type="xs:string" use="optional" />
+									<xs:attribute name="scrollWindow" type="xs:string" use="optional" />
+									<xs:attribute name="immediateReplace" type="xs:boolean" use="optional" />
+								</xs:complexType>
+							</xs:element>
+						</xs:sequence>
+						<xs:attribute name="id" type="xs:string" use="required" />
+						<xs:attribute name="totalDuration" type="xs:string" use="required" />
+						<xs:anyAttribute processContents="skip"/>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="RunPlaylist" minOccurs="0" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:attribute name="id" type="xs:string" use="required" />
+						<xs:attribute name="startTime" type="xs:string" use="required" />
+						<xs:anyAttribute processContents="skip"/>
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="CancelPlaylist" minOccurs="0" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:attribute name="id" type="xs:string" use="required" />
+						<xs:attribute name="startTime" type="xs:string" use="optional" />
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="UnloadPlaylist" minOccurs="0" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:attribute name="id" type="xs:string" use="required" />
+					</xs:complexType>
+				</xs:element>
+				<xs:element name="UpdateVizDpFiles" minOccurs="0" maxOccurs="unbounded">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element minOccurs="0" maxOccurs="unbounded" name="DpFile">
+								<xs:complexType>
+									<xs:attribute name="path" type="xs:string" use="required" />
+								</xs:complexType>
+							</xs:element>
+						</xs:sequence>
+						<xs:attribute name="id" type="xs:string" use="required" />
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

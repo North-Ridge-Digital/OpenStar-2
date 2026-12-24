@@ -1,0 +1,17 @@
+# Valid scene "SCENE*#12"; Rename with oldPath/newPath set (SDPath throws before writing anything
+# when C:\Temp does not exist, see docs/SCENE_EXPORT.md); actions 2/3 are CSceneExport leftovers.
+load
+ret _api__get_sceneid_local 7
+ret _api__object_valid 1
+ret _api__scene_get_name 1
+out _api__scene_get_name 1 "SCENE*#12"
+new
+set oldPath I2/Old
+set newPath I2/New
+call PLUGIN_GUI_STATUS
+call PLUGIN_EXEC_PER_FIELD
+call PLUGIN_EXEC_ACTION 1
+call PLUGIN_EXEC_ACTION 2
+call PLUGIN_EXEC_ACTION 3
+call PLUGIN_SAVE
+call PLUGIN_CLEANUP_FUNCTION

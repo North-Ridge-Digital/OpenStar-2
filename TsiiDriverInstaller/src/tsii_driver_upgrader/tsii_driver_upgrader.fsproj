@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    tsii_driver_upgrader (i2 7.1.0.19781, tsiiDriverInstaller): F# 2.0 console program, restored as F#.
+    Original target: .NET Framework 4 Client Profile, AnyCPU (CorFlags ILONLY), console subsystem.
+    No TWC references, so there is nothing for -p:UseOriginalBinaries to switch.
+        dotnet build -c Release
+  -->
+  <PropertyGroup>
+    <AssemblyName>tsii_driver_upgrader</AssemblyName>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net40</TargetFramework>
+    <TargetFrameworkProfile>Client</TargetFrameworkProfile>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Optimize>true</Optimize>
+    <DebugType>portable</DebugType>
+    <Deterministic>true</Deterministic>
+    <OtherFlags>$(OtherFlags) --compressmetadata-</OtherFlags>
+  </PropertyGroup>
+  <Import Project="..\..\..\Tools\fsharp\FSharp.Core40.targets" />
+  <ItemGroup>
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VizRemotingService.evp: TWC's Viz device plugin hosting the Viz.Remoting .NET remoting service
+     (tcp port 2901, URI "Viz"). Original: VC9 /clr mixed image, CLR v2.0.50727, 9 exports, no PDB.
+     Rebuilt as C++/CLI with v143. DEVIATION: v143 cannot target CLR 2, so the assembly targets
+     .NET Framework 4.0 (reference assemblies from the NuGet package, as G:\OS2\CONVENTIONS.md
+     prescribes); viz.exe 2.8 loads CLR 2, so the rebuilt plugin only runs in a host that loads
+     CLR 4 (see docs/VIZ_REMOTING_SERVICE.md). -->
+<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32"><Configuration>Debug</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32"><Configuration>Release</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{6C1F2B7E-4A0D-4E58-9B1C-2E7A5D3F9A10}</ProjectGuid>
+    <Keyword>ManagedCProj</Keyword>
+    <RootNamespace>VizRemotingService</RootNamespace>
+    <ProjectName>VizRemotingService</ProjectName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <NuGetPackageRoot Condition="'$(NuGetPackageRoot)' == ''">$(UserProfile)\.nuget\packages\</NuGetPackageRoot>
+    <TargetFrameworkRootPath>$(NuGetPackageRoot)microsoft.netframework.referenceassemblies.net40\1.0.3\build</TargetFrameworkRootPath>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CLRSupport>true</CLRSupport>
+    <CharacterSet>MultiByte</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="..\..\build\VizTwcPlugin.props" />
+  <PropertyGroup>
+    <TargetName>VizRemotingService</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <!-- /clr needs /EHa and has no /arch:IA32; the shared props select /EHsc and x87. -->
+      <ExceptionHandling>Async</ExceptionHandling>
+      <EnableEnhancedInstructionSet>NotSet</EnableEnhancedInstructionSet>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <Link>
+      <!-- msvcrt.lib ahead of the SDK libraries: /clr code references std::bad_alloc's copy
+           constructor by name; MSVCRT.lib(throw_bad_alloc.obj) has it, but if evPluginLib.lib is
+           searched first the linker takes evCalibration1.obj, whose VC8 std::basic_string imports
+           v143 cannot satisfy (LNK2019). Not a property of the original. -->
+      <AdditionalDependencies>msvcrt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <!-- Native helper from the shared props: compile it without /clr. -->
+    <ClCompile Update="$(VizTwcRoot)build\vc8compat.cpp">
+      <CompileAsManaged>false</CompileAsManaged>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Runtime.Remoting" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The rebuilt Viz.Remoting contract (sibling repository G:\OS2\VizRemotingInterface, SDK-style
+         net20 project). The VS Build Tools MSBuild has no Microsoft.NET.Sdk, so it cannot build that
+         project through a ProjectReference: build it first with
+         "dotnet build -c Release ..\..\..\VizRemotingInterface\src\VizRemotingInterface". -->
+    <Reference Include="VizRemotingInterface">
+      <HintPath>..\..\..\VizRemotingInterface\src\VizRemotingInterface\bin\Release\net20\VizRemotingInterface.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="stdafx.h" />
+    <ClInclude Include="CString.h" />
+    <ClInclude Include="Lock.h" />
+    <ClInclude Include="RemotingService.h" />
+    <ClInclude Include="VizRemotingService.h" />
+    <ClInclude Include="RemoteInterface.h" />
+    <ClInclude Include="Impl.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="VizRemotingService.cpp" />
+    <ClCompile Include="RemoteInterface.cpp" />
+    <ClCompile Include="ContainerImpl.cpp" />
+    <ClCompile Include="SceneImpl.cpp" />
+    <ClCompile Include="DirectoryImpl.cpp" />
+    <ClCompile Include="ObjectImpl.cpp" />
+    <ClCompile Include="TransformImpl.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="AssemblyInfo.rc" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

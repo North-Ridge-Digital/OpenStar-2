@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="Windows-1252"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+	<xs:element name="StarBundle">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="Version" type="xs:unsignedLong" />
+				<xs:element name="ApplyDate" type="xs:string" />
+				<xs:element name="Type" type="xs:string" />
+				<xs:element name="ApplyLocalTime" type="xs:boolean" minOccurs="0" maxOccurs="1" />
+				<xs:element name="FileActions">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:choice maxOccurs="unbounded">
+								<xs:element maxOccurs="unbounded" name="Add">
+									<xs:complexType>
+										<xs:attribute name="src" type="xs:string" use="required" />
+										<xs:attribute name="dest" type="xs:string" use="required" />
+										<xs:attribute name="version" type="xs:string" use="optional" />
+										<xs:attribute name="heId" type="xs:string" use="optional" />
+										<xs:attribute name="starFlags" type="xs:string" use="optional" />
+									</xs:complexType>
+								</xs:element>
+								<xs:element maxOccurs="unbounded" name="Update">
+									<xs:complexType>
+										<xs:attribute name="src" type="xs:string" use="required" />
+										<xs:attribute name="dest" type="xs:string" use="required" />
+										<xs:attribute name="version" type="xs:string" use="optional" />
+										<xs:attribute name="heId" type="xs:string" use="optional" />
+										<xs:attribute name="starFlags" type="xs:string" use="optional" />
+									</xs:complexType>
+								</xs:element>
+								<xs:element maxOccurs="unbounded" name="Delete">
+									<xs:complexType>
+										<xs:attribute name="dest" type="xs:string" use="required" />
+										<xs:attribute name="version" type="xs:string" use="optional" />
+										<xs:attribute name="heId" type="xs:string" use="optional" />
+										<xs:attribute name="starFlags" type="xs:string" use="optional" />
+									</xs:complexType>
+								</xs:element>
+							</xs:choice>
+						</xs:sequence>
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

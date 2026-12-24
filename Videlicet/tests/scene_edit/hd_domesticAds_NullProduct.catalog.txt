@@ -1,0 +1,9 @@
+# plugin catalog: PLUGIN <kind> <name>, then PARAM <name> <type> <default> (0x.. raw bits, or escaped text for string types)
+PLUGIN FUNCTION I2SceneExport
+PARAM Files 25 0x0
+PARAM ScenePath 8 data/scene/domestic/Azul/AdCrawl/AdCrawl
+PARAM SceneInfo 11 Misc values in use:\n
+PARAM Dump 6 0x0
+PARAM DumpFull 6 0x0
+PARAM FixTextures 6 0x0
+PARAM info 10 0x0

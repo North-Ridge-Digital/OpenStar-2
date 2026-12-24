@@ -1,0 +1,29 @@
+# I2RoadLabelManager Recalculate (0x10005960 case 1 = Cut, wait for the worker, Place) on the road
+# shapefile shipped with Viz (read-only, E:\Program Files (x86)\vizrt\viz\data\shapes\domestic\roads).
+# Needs shapelib.dll on the DLL search path (PATH += E:\Program Files (x86)\vizrt\viz).
+# The worker thread only prints (stdout, not traced): compare the hosts' stdout as well, see
+# docs/ROAD_LABELS.md. 'OPTS' cannot fill MaxLabels through the stub host, so Place stops after
+# deleting the previous designs (remaining = min(roads, 2 * 0) = 0).
+load
+new
+set FileName "E:/Program Files (x86)/vizrt/viz/data/shapes/domestic/roads/i2_road_vectors_conus_ak_hi.shp"
+set DesignTargetContainer "#5"
+set ShpRoadTypeColumn 0
+set ShpRoadLabelColumn 1
+# Cut: map.valid, (I2Map found) map.valid; Place: dest.valid, child.valid (deleted), child.valid -> 0
+ret _api__object_valid 1 1 1 1 0
+ret _api__container_get_function 1
+ret _api__container_get_georefClosest 1
+ret _api__georef_getLonLatBBox 1
+out _api__georef_getLonLatBBox 1 -85.0
+out _api__georef_getLonLatBBox 2 -83.5
+out _api__georef_getLonLatBBox 3 33.2
+out _api__georef_getLonLatBBox 4 34.4
+ret _api__container_get_texture 1
+ret _api__get_texture_image_width 1
+out _api__get_texture_image_width 1 720
+ret _api__get_texture_image_height 1
+out _api__get_texture_image_height 1 480
+ret _api__get_objectid_from_objectid 5
+call PLUGIN_EXEC_ACTION 1
+call PLUGIN_CLEANUP_FUNCTION

@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>IronMath</AssemblyName>
+    <RootNamespace>IronMath</RootNamespace>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- order of TWC's IronMath.csproj (see Src\IronMath\IronMath.csproj) -->
+    <Compile Include="$(SrcRoot)IronMath\AssemblyInfo.cs" />
+    <Compile Include="$(SrcRoot)IronMath\BigInteger.cs" />
+    <Compile Include="$(SrcRoot)IronMath\ISlice.cs" />
+    <Compile Include="$(SrcRoot)IronMath\IronMath.Designer.cs" />
+    <Compile Include="$(SrcRoot)IronMath\Complex64.cs" />
+  </ItemGroup>
+
+  <!-- .NET Core MSBuild cannot run ResGen.exe, which GenerateResource needs for v2.0 targets.
+       IronMath.resx holds strings only, so write IronMath.IronMath.resources with
+       System.Resources.ResourceWriter and embed that instead. -->
+  <UsingTask TaskName="ResxStringsToResources" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Resx ParameterType="System.String" Required="true" />
+      <Output ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System.Xml" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        var doc = new XmlDocument();
+        doc.Load(Resx);
+        System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Output));
+        using (var w = new System.Resources.ResourceWriter(Output))
+            foreach (XmlElement d in doc.SelectNodes("/root/data"))
+                w.AddResource(d.GetAttribute("name"), d.SelectSingleNode("value").InnerText);
+      ]]></Code>
+    </Task>
+  </UsingTask>
+  <Target Name="IronMathResources" BeforeTargets="PrepareForBuild" Inputs="$(SrcRoot)IronMath\IronMath.resx" Outputs="$(IntermediateOutputPath)IronMath.IronMath.resources">
+    <ResxStringsToResources Resx="$(SrcRoot)IronMath\IronMath.resx" Output="$(IntermediateOutputPath)IronMath.IronMath.resources" />
+  </Target>
+  <ItemGroup>
+    <EmbeddedResource Include="$(IntermediateOutputPath)IronMath.IronMath.resources" LogicalName="IronMath.IronMath.resources" Type="Non-Resx" WithCulture="false" />
+  </ItemGroup>
+</Project>

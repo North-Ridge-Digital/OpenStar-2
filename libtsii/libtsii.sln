@@ -1,0 +1,37 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libtsii", "src\libtsii\libtsii.vcxproj", "{710C56A0-3402-41B1-A18B-A8BE4CAD8DFF}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libtsii-hd", "src\libtsii-hd\libtsii-hd.vcxproj", "{7DC936E8-32EA-4456-A22B-7894433A7F84}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "libtsii-jr", "src\libtsii-jr\libtsii-jr.vcxproj", "{D241DC65-2CAE-4BF0-BB2C-BF2040483732}"
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "tsiitest", "tests\tsiitest\tsiitest.vcxproj", "{07D87805-90B5-49E0-90C8-7271DEE1466F}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Release|Win32 = Release|Win32
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{710C56A0-3402-41B1-A18B-A8BE4CAD8DFF}.Debug|Win32.ActiveCfg = Debug|Win32
+		{710C56A0-3402-41B1-A18B-A8BE4CAD8DFF}.Debug|Win32.Build.0 = Debug|Win32
+		{710C56A0-3402-41B1-A18B-A8BE4CAD8DFF}.Release|Win32.ActiveCfg = Release|Win32
+		{710C56A0-3402-41B1-A18B-A8BE4CAD8DFF}.Release|Win32.Build.0 = Release|Win32
+		{7DC936E8-32EA-4456-A22B-7894433A7F84}.Debug|Win32.ActiveCfg = Debug|Win32
+		{7DC936E8-32EA-4456-A22B-7894433A7F84}.Debug|Win32.Build.0 = Debug|Win32
+		{7DC936E8-32EA-4456-A22B-7894433A7F84}.Release|Win32.ActiveCfg = Release|Win32
+		{7DC936E8-32EA-4456-A22B-7894433A7F84}.Release|Win32.Build.0 = Release|Win32
+		{D241DC65-2CAE-4BF0-BB2C-BF2040483732}.Debug|Win32.ActiveCfg = Debug|Win32
+		{D241DC65-2CAE-4BF0-BB2C-BF2040483732}.Debug|Win32.Build.0 = Debug|Win32
+		{D241DC65-2CAE-4BF0-BB2C-BF2040483732}.Release|Win32.ActiveCfg = Release|Win32
+		{D241DC65-2CAE-4BF0-BB2C-BF2040483732}.Release|Win32.Build.0 = Release|Win32
+		{07D87805-90B5-49E0-90C8-7271DEE1466F}.Debug|Win32.ActiveCfg = Debug|Win32
+		{07D87805-90B5-49E0-90C8-7271DEE1466F}.Debug|Win32.Build.0 = Debug|Win32
+		{07D87805-90B5-49E0-90C8-7271DEE1466F}.Release|Win32.ActiveCfg = Release|Win32
+		{07D87805-90B5-49E0-90C8-7271DEE1466F}.Release|Win32.Build.0 = Release|Win32
+	EndGlobalSection
+EndGlobal

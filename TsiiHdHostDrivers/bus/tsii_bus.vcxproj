@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  tsii_bus.sys 1.0.9 ("TWC TS_II BUS Interface", PCI\VEN_1015&amp;DEV_0001, TSTORM2 decoder), C++.
+  The 3D Crew's x86 KMDF driver for the IntelliStar 2 HD; reconstruction, see ../README.md.
+  Build: MSBuild tsii_bus.vcxproj -p:Configuration=Release -p:Platform=Win32
+  Shared toolchain settings: ../build/tsii_km_x86.props/.targets. Nothing is installed or loaded.
+-->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{3B7E1C40-6A2D-4E8B-9C11-1D0A5B7E2F01}</ProjectGuid>
+    <RootNamespace>tsii_bus</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="..\build\tsii_km_x86.props" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+    <SpectreMitigation>false</SpectreMitigation>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <TargetName>tsii_bus</TargetName>
+  </PropertyGroup>
+  <Import Project="..\build\tsii_km_x86.targets" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <CompileAs>CompileAsCpp</CompileAs>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\tsii_blender.cpp" />
+    <ClCompile Include="src\tsii_board.cpp" />
+    <ClCompile Include="src\tsii_bus.cpp" />
+    <ClCompile Include="src\tsii_configuration.cpp" />
+    <ClCompile Include="src\tsii_flash.cpp" />
+    <ClCompile Include="src\tsii_health.cpp" />
+    <ClCompile Include="src\tsii_mem_mgmt.cpp" />
+    <ClCompile Include="src\tsii_nic.cpp" />
+    <ClCompile Include="src\tsii_offline_decoder.cpp" />
+    <ClCompile Include="src\tsii_permissions.cpp" />
+    <ClCompile Include="src\tsii_queue.cpp" />
+    <ClCompile Include="src\tsii_shared_msgs.cpp" />
+    <ClCompile Include="src\tsii_string_buffer.cpp" />
+    <ClCompile Include="src\tsii_switcher.cpp" />
+    <ClCompile Include="src\tsii_timing.cpp" />
+    <ClCompile Include="src\tsii_wdfrequest.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\tsii_blender.h" />
+    <ClInclude Include="src\tsii_board.h" />
+    <ClInclude Include="src\tsii_bus_wdf.h" />
+    <ClInclude Include="src\tsii_configuration.h" />
+    <ClInclude Include="src\tsii_flash.h" />
+    <ClInclude Include="src\tsii_handles.h" />
+    <ClInclude Include="src\tsii_health.h" />
+    <ClInclude Include="src\tsii_mem_mgmt.h" />
+    <ClInclude Include="src\tsii_nic.h" />
+    <ClInclude Include="src\tsii_offline_decoder.h" />
+    <ClInclude Include="src\tsii_permissions.h" />
+    <ClInclude Include="src\tsii_precomp.h" />
+    <ClInclude Include="src\tsii_queue.h" />
+    <ClInclude Include="src\tsii_shared_msgs.h" />
+    <ClInclude Include="src\tsii_string_buffer.h" />
+    <ClInclude Include="src\tsii_switcher.h" />
+    <ClInclude Include="src\tsii_timing.h" />
+    <ClInclude Include="src\tsii_wdfrequest.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

@@ -1,0 +1,25 @@
+# VizSetImageCompressNone: constructor recompresses the container texture image; Image change reads
+# the level back; the Save button (action 0) sets and saves.
+load
+print --- constructor without texture
+new
+dump
+print --- constructor with texture and image
+ret _api__container_get_texture 1
+ret _api__get_texture_image 1
+ret _api__image_set_compression_level 1
+out _api__image_get_compression_level 1 2
+new
+dump
+print --- Image parameter changed
+ret _api__object_valid 1
+set Image "IMAGE*TWC/Icons/Sun"
+changed Image
+dump
+changed Compression
+print --- Save
+set Compression 3
+call PLUGIN_EXEC_ACTION 0
+dump
+call PLUGIN_GUI_STATUS
+call PLUGIN_CLEANUP_FUNCTION

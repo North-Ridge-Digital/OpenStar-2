@@ -1,0 +1,20 @@
+; Import library for shapelib.dll (third party, not reimplemented; built by the pre-build step
+; into $(IntDir)shapelib.lib).
+;
+; The DLL the original resolves at run time is the one next to viz.exe:
+;   E:\Program Files (x86)\vizrt\viz\shapelib.dll  30208 bytes, 2009-08-21, VS FileVersion 1,0,1,0,
+;   VC8 (MSVCR80), 44 exports, SHA-256 c061fb35b458ecf2c17f7dd8fe74e4e09f23e6aab9864062b06908379fad38c5
+; (another, unversioned build of 2016 with 34 exports sits in E:\Program Files (x86)\TWC\i2\; it is
+; not on Viz's DLL search path). Exports are undecorated __cdecl names (caller pops, checked at
+; every call site in I2RoadLabelManager.evp); listed here are the 9 the original imports.
+LIBRARY shapelib.dll
+EXPORTS
+    SHPOpen
+    SHPClose
+    SHPGetInfo
+    SHPReadObject
+    SHPDestroyObject
+    SHPTypeName
+    DBFOpen
+    DBFClose
+    DBFReadStringAttribute

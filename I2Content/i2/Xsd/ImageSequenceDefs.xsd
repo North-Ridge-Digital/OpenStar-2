@@ -1,0 +1,30 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="ImageSequenceDefs">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element maxOccurs="unbounded" name="ImageSequenceDef">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="LowerLeftLong" type="xs:decimal" />
+              <xs:element name="LowerLeftLat" type="xs:decimal" />
+              <xs:element name="UpperRightLong" type="xs:decimal" />
+              <xs:element name="UpperRightLat" type="xs:decimal" />
+             <xs:element name="VerticalAdjustment" type="xs:decimal" /> 
+			  <xs:element name="OriginalImageWidth" type="xs:unsignedShort" />
+              <xs:element name="OriginalImageHeight" type="xs:unsignedShort" />
+				<xs:element name="MaxImages" type="xs:unsignedByte" />
+              <xs:element name="Gap" type="xs:unsignedByte" />
+              <xs:element name="ImagesInterval" type="xs:unsignedShort" />
+              <xs:element name="Expiration" type="xs:unsignedShort" />
+              <xs:element name="DeletePadding" type="xs:unsignedShort" />
+              <xs:element name="FileNameDateFormat" type="xs:string" />
+            </xs:sequence>
+            <xs:attribute name="type" type="xs:string" use="required" />
+            <xs:attribute name="area" type="xs:string" use="required" />
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

@@ -1,0 +1,5 @@
+# name	original (below /mnt/g/i2cards/extracted)	rebuilt (below $O)	source dirs (below src/ppc/apps, comma-separated)	address tag	IDA json (below decomp_native, for stripped originals)
+dec_TWCSerialServer	decoder/twc/davinci/TWCSerialServer	davinci/dec/TWCSerialServer	davinci/TWCSerialServer	dec	-
+enc_TWCSerialServer	encoder/twc/davinci/TWCSerialServer	davinci/enc/TWCSerialServer	davinci/TWCSerialServer	enc	-
+saBootApp	decoder/twc/davinci/saBootApp	davinci/saBootApp	davinci/saBootApp	-	davinci/saBootApp.json
+davUtil	decoder/twc/davinci/davUtil	davinci/davUtil	davinci/davUtil	-	davinci/davUtil.json

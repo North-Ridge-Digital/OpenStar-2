@@ -1,0 +1,110 @@
+; ==============================================
+; INF file for installing TS_II device drivers
+; ==============================================
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = TWC
+ClassGuid   = {fdc9434a-3ddf-4d38-9406-8c49ffc1ce49}	; Custom TWC Guid
+Provider    = %TWC%
+DriverVer=04/16/2015,6.12.0.0
+CatalogFile.NTAMD64 = tsii.cat
+
+[Manufacturer]
+%TWC% = TWC, NTamd64
+
+[TWC.NTamd64]
+; Uncomment line below to use driver with actual TS_II board
+%TWCDriverDescription% = TS_II_BUS.NT, PCI\VEN_104C&DEV_B801
+[TS_II_BUS.NT]
+CopyFiles = TS_II_BUS.NT.CopyFiles
+
+; For XP and later
+[Standard.NTamd64]
+%TWCDriverDescription%=TS_II_BUS, {fdc9434a-3ddf-4d38-9406-8c49ffc1ce49}\TsiiBus
+
+[DestinationDirs]
+TS_II_BUS.NT.CoInstaller_CopyFiles = 11	; 11 = %WinDir%\System32
+TS_II_BUS.NT.CopyFiles = 12				; 12 = %WinDir%\System32\Drivers
+
+[TS_II_BUS.NT.CopyFiles]
+TSII_BUS.sys    ;,,,2
+
+[SourceDisksNames]
+1 = %DiskId1%,,,""
+
+[SourceDisksFiles]
+TSII_BUS.sys = 1
+WdfCoInstaller01009.dll = 1   ; make sure the number matches with SourceDisksNames
+
+[ControlFlags]
+ExcludeFromSelect = * ;PCI\VEN_104C&DEV_B801,
+
+[TS_II_BUS.NT.Services]
+AddService = TS_II_BUS, 0x00000002, TS_II_BUS-Service
+
+[TS_II_BUS-Service]
+ DisplayName     = %TWCDriverServiceDescription% ;%TS_II_BUS.Service.DispName%
+ ServiceType     = 1 ;%SERVICE_KERNEL_DRIVER%
+ StartType       = 3 ;%SERVICE_DEMAND_START%
+ ;StartType       = 0 ;%SERVICE_BOOT_START%
+ ErrorControl    = 0 ;%SERVICE_ERROR_NORMAL%
+ ServiceBinary   = %12%\TSII_BUS.SYS
+
+; ==============================================
+; need this, since we defined our own class
+; ==============================================
+[ClassInstall32]
+AddReg=ClassInstall32AddReg
+
+[ClassInstall32AddReg]
+HKR,,,,"TS_II_BUS Driver"
+HKR,,Security,,"D:P(A;;GA;;;SY)(A;;GRGWGX;;;BA)(A;;GRGWGX;;;WD)(A;;GRGWGX;;;RC)"   ;Allow generic all access to 
+ 
+; =============================================
+; TS_II__BUS Device KMDF Coinstaller installation
+; =============================================
+[TS_II_BUS.NT.CoInstallers]
+AddReg=TS_II_BUS.NT.CoInstaller_AddReg
+CopyFiles=TS_II_BUS.NT.CoInstaller_CopyFiles
+
+[TS_II_BUS.NT.CoInstaller_AddReg]
+HKR,,CoInstallers32,0x00010000, "WdfCoInstaller01009.dll,WdfCoInstaller"
+HKLM,SYSTEM\CurrentControlSet\Services\TS_II_BUS\Parameters\Wdf,VerifierOn,0x10001, 0x00000001
+HKLM,SYSTEM\CurrentControlSet\Services\TS_II_BUS\Parameters\Wdf,VerifyOn,0x10001, 0x00000001
+HKLM,SYSTEM\CurrentControlSet\Services\TS_II_BUS\Parameters\Wdf,DbgBreakOnError,0x10001, 0x00000000
+HKLM,SYSTEM\CurrentControlSet\Services\TS_II_BUS\Parameters\Wdf,VerboseOn,0x10001, 0x00000001
+HKLM,SYSTEM\CurrentControlSet\Services\TS_II_BUS\Parameters\Wdf,ForceLogsInMiniDump,0x10001, 0x00000001
+
+; ==============================================
+; Message Singaled Interrupts
+; ==============================================
+;; [TS_II_BUS.NT.HW]
+;; AddReg = TS_II_BUS_addreg
+;; 
+;; [TS_II_BUS_addreg]
+;; HKR, Interrupt Management,,0x00000010
+;; HKR, Interrupt Management\MessageSignaledInterruptProperties, , 0x00000010
+;; HKR, Interrupt Management\MessageSignaledInterruptProperties, MSISupported, 0x00010001, 1
+;; HKR, Interrupt Management\MessageSignaledInterruptProperties, MessageNumberLimit, 0x00010001, 1
+ 
+;[SourceDiskFiles]
+;WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll=1
+
+[TS_II_BUS.NT.CoInstaller_CopyFiles]
+WdfCoInstaller01009.dll
+
+[TS_II_BUS.NT.Wdf]
+KmdfService = TS_II_BUS, TS_II_BUS_WDFLIB
+
+[TS_II_BUS_WDFLIB]
+KmdfLibraryVersion = 1.9
+
+; ==============================================
+; Various strings
+; ==============================================
+[Strings]
+TWC                        = "The Weather Channel, Inc."
+TWCDriverDescription       = "TWC TS_II BUS Interface"
+TWCDriverServiceDescription= "TWC TS_II BUS Interface Service"
+DiskId1					   = "C:\"

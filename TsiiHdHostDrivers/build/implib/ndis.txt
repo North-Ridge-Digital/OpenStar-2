@@ -1,0 +1,29 @@
+# ndis.sys: decorated x86 import names used by the original tsii_bus/tsii_encoder/tsii_ndis 1.0.9
+# (from the __imp_ publics of their PDBs); "DATA" marks a data export. Extra names the WDK 10
+# headers need are listed after the blank line.
+DLL ndis.sys
+_NdisAllocateBuffer@20
+_NdisAllocateBufferPool@12
+_NdisAllocateMemoryWithTag@12
+_NdisAllocatePacket@12
+_NdisAllocatePacketPool@16
+_NdisCloseConfiguration@4
+_NdisFreeBufferPool@4
+_NdisFreeMemory@12
+_NdisFreePacket@4
+_NdisFreePacketPool@4
+_NdisGetVersion@0
+_NdisInitializeEvent@4
+_NdisInitializeWrapper@16
+_NdisMGetDeviceProperty@24
+_NdisMQueryAdapterResources@16
+_NdisMRegisterMiniport@12
+_NdisMRegisterUnloadHandler@8
+_NdisMSetAttributesEx@20
+_NdisMSleep@4
+_NdisOpenConfiguration@12
+_NdisReadConfiguration@20
+_NdisReadNetworkAddress@16
+_NdisSetEvent@4
+_NdisTerminateWrapper@8
+_NdisWaitEvent@8

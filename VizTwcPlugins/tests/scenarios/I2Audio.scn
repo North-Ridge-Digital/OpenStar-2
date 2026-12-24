@@ -1,0 +1,580 @@
+# I2Audio OnUpdateUI (0x100018b0): every Mode x WhenToStart x WhenToEndIntro x WhenToEndPause x Advanced
+load
+new
+set Mode 0
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 0
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 1
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 2
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 0
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 0
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 1
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 1
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 2
+set WhenToEndIntro 0
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 0
+set Advanced 1
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 0
+call PLUGIN_GUI_STATUS
+set Mode 3
+set WhenToStart 2
+set WhenToEndIntro 1
+set WhenToEndPause 1
+set Advanced 1
+call PLUGIN_GUI_STATUS
+dump

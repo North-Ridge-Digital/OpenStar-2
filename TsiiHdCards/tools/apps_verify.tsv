@@ -1,0 +1,2 @@
+# name	original (below /mnt/g/i2cards/extracted)	rebuilt (below $O)	source dirs (below src/ppc/apps, comma-separated)	address tag	IDA json (below decomp_native, for stripped originals)
+dec_TWCDM6467Server	decoder/twc/davinci/TWCDM6467Server	davinci/dec/TWCDM6467Server	davinci/common,davinci/TWCHost	-	-

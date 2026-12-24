@@ -1,0 +1,30 @@
+# file | assert expression (as written in the original, from __assert_fail) | line in the original
+# (all from dispatcher.arm 6.15.0.5692; address of the __assert_fail call site in VERIFY.md)
+dispatcher.cpp | running_ptr != __null | 0x78
+dispatcher.cpp | composite != __null | 0xC0
+dispatcher.cpp | msg->dmaSize <= sizeof(TsiiFrame) | 0xFF
+dispatcher.cpp | next_buf != protect_in_buffer_index | 0x113
+dispatcher.cpp | pwm != __null | 0x13D
+dispatcher.cpp | composite != __null | 0x148
+dispatcher.cpp | response_index < num_video_bufs | 0x14E
+dispatcher.cpp | queue != __null | 0x15A
+composite_thread.cpp | index < (0x05FC0000 / sizeof(TsiiFrame)) | 0x6B
+composite_thread.cpp | buf.index < num_output_buffers | 0x114
+composite_thread.cpp | cc_regs != 0 | 0x1AC
+composite_thread.cpp | cc_regs != 0 | 0x1B2
+twc_thread.cpp | to_thread_size > 1 | 0x6C
+twc_thread.cpp | ! pthread_equal(pthread_self(), id) | 0x6D
+twc_thread.cpp | from_thread_size > 1 | 0x7C
+twc_thread.cpp | ! pthread_equal(pthread_self(), id) | 0x7D
+twc_thread.cpp | from_thread_size > 1 | 0x93
+twc_thread.cpp | to_thread_size > 1 | 0xA6
+PcieMsgQ.cpp | fd > 0 | 0x62
+PcieMsgQ.cpp | queue != __null | 0x63
+PcieMsgQ.cpp | msg != __null | 0x64
+PcieMsgQ.cpp | msg->msgSize < queue_size | 0x67
+PcieMsgQ.cpp | msg->msgSize >= sizeof(TsiiMsgHeader) | 0x68
+PcieMsgQ.cpp | msg->signature == 0x13377331 | 0x69
+PcieMsgQ.cpp | fd > 0 | 0x91
+PcieMsgQ.cpp | queue != __null | 0x92
+PcieMsgQ.cpp | msg->signature == 0x13377331 | 0xA0
+pwm_control.cpp | pwm_file != __null | 0x14F

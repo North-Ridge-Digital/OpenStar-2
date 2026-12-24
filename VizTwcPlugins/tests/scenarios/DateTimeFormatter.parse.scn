@@ -1,0 +1,156 @@
+# Inputs shorter than their format are not used: extract_ (0x10005e70) reads past the end of the
+# input string, which is host memory and not deterministic.
+# DateTimeFormatter: string input parsing, am/pm, defaults, range checks, 2038 bound (StringToDateTime 0x10006400)
+load
+new
+# SetText (0x10005f10): own container -> Text geometry -> PLUGIN_PARAMETER "Text"/"text" (string, data_type 7)
+ret _api__get_objectid_local 101
+ret _api__container_get_geometry 1
+out _api__container_get_geometry 1 202
+ret _api__object_valid 1
+ret _api__get_geom_type 1
+out _api__get_geom_type 1 "Text"
+ret _api__set_plugin_parameter_2 1
+out _api__set_plugin_parameter_2 2 7
+out _api__set_plugin_parameter_2 4 255
+ret _api__set_geom_params_2 1
+print in 2001 08 23 02 55 02 pm / YYYY MM DD hh mm ss tt
+set InputString "2001 08 23 02 55 02 pm"
+set InputStringFormat "YYYY MM DD hh mm ss tt"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 2001 08 23 12 55 02 am / YYYY MM DD hh mm ss tt
+set InputString "2001 08 23 12 55 02 am"
+set InputStringFormat "YYYY MM DD hh mm ss tt"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 2001 08 23 12 55 02 pm / YYYY MM DD hh mm ss tt
+set InputString "2001 08 23 12 55 02 pm"
+set InputStringFormat "YYYY MM DD hh mm ss tt"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 2001 08 23 11 55 02 PM / YYYY MM DD hh mm ss tt
+set InputString "2001 08 23 11 55 02 PM"
+set InputStringFormat "YYYY MM DD hh mm ss tt"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 2001 08 23 11 55 02 Am / YYYY MM DD hh mm ss tt
+set InputString "2001 08 23 11 55 02 Am"
+set InputStringFormat "YYYY MM DD hh mm ss tt"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 2001 08 23 11 55 02 xm / YYYY MM DD hh mm ss tt
+set InputString "2001 08 23 11 55 02 xm"
+set InputStringFormat "YYYY MM DD hh mm ss tt"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 130000 / hhmmss
+set InputString "130000"
+set InputStringFormat "hhmmss"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 1300 / hhmm
+set InputString "1300"
+set InputStringFormat "hhmm"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 0100pm / hhmmtt
+set InputString "0100pm"
+set InputStringFormat "hhmmtt"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 20081226 / YYYYMMDD
+set InputString "20081226"
+set InputStringFormat "YYYYMMDD"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 12/26/2008 / MM/DD/YYYY
+set InputString "12/26/2008"
+set InputStringFormat "MM/DD/YYYY"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 20081326 / YYYYMMDD
+set InputString "20081326"
+set InputStringFormat "YYYYMMDD"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 20081232 / YYYYMMDD
+set InputString "20081232"
+set InputStringFormat "YYYYMMDD"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 20080230 / YYYYMMDD
+set InputString "20080230"
+set InputStringFormat "YYYYMMDD"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 20080000 / YYYYMMDD
+set InputString "20080000"
+set InputStringFormat "YYYYMMDD"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 20381231 / YYYYMMDD
+set InputString "20381231"
+set InputStringFormat "YYYYMMDD"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 20390101 / YYYYMMDD
+set InputString "20390101"
+set InputStringFormat "YYYYMMDD"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 19000101 / YYYYMMDD
+set InputString "19000101"
+set InputStringFormat "YYYYMMDD"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 18991231 / YYYYMMDD
+set InputString "18991231"
+set InputStringFormat "YYYYMMDD"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 00010101 / YYYYMMDD
+set InputString "00010101"
+set InputStringFormat "YYYYMMDD"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 2008122624 / YYYYMMDDhh
+set InputString "2008122624"
+set InputStringFormat "YYYYMMDDhh"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 200812261260 / YYYYMMDDhhmm
+set InputString "200812261260"
+set InputStringFormat "YYYYMMDDhhmm"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 20081226123460 / YYYYMMDDhhmmss
+set InputString "20081226123460"
+set InputStringFormat "YYYYMMDDhhmmss"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 2008122a / YYYYMMDD
+set InputString "2008122a"
+set InputStringFormat "YYYYMMDD"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 2008-12-26 / YYYY-MM-DD
+set InputString "2008-12-26"
+set InputStringFormat "YYYY-MM-DD"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in   2008 /   YYYY
+set InputString "  2008"
+set InputStringFormat "  YYYY"
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+print in 20081226130500 / 
+set InputString "20081226130500"
+set InputStringFormat ""
+set OutputFormatStr "%A %B %e %Y %H:%M:%S %p"
+changed InputString
+# all three strings empty: Rebuild skips formatting and sets ""
+set InputString ""
+set InputStringFormat ""
+set OutputFormatStr ""
+changed InputString

@@ -1,0 +1,22 @@
+LIBRARY TwcNielsenApi
+EXPORTS
+    TwcNielsenEnc_Dump @1
+    TwcNielsenEnc_GetEncOpts @2
+    TwcNielsenEnc_GetInsertionMode @3
+    TwcNielsenEnc_GetNumChans @4
+    TwcNielsenEnc_GetSid @5
+    TwcNielsenEnc_GetTime @6
+    TwcNielsenEnc_GetTimeCodeType @7
+    TwcNielsenEnc_Init @8
+    TwcNielsenEnc_Push @9
+    TwcNielsenEnc_SetDataCallback @10
+    TwcNielsenEnc_SetEncOpts @11
+    TwcNielsenEnc_SetErrorCallback @12
+    TwcNielsenEnc_SetInsertionMode @13
+    TwcNielsenEnc_SetNumChans @14
+    TwcNielsenEnc_SetSampleFormat @15
+    TwcNielsenEnc_SetSid @16
+    TwcNielsenEnc_SetTime @17
+    TwcNielsenEnc_SetTimeCodeType @18
+    TwcNielsenEnc_Start @19
+    TwcNielsenEnc_Stop @20

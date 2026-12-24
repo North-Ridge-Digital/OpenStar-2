@@ -1,0 +1,17 @@
+# DateTimeFormatter: registration (PLUGIN_INIT 0x10006270 -> Register 0x100060c0), constructor
+# (SCENE::local), GUI visibility of InputStringFormat (OnUpdateUI 0x10006020), defaults formatted once.
+load
+new
+dump
+call PLUGIN_GUI_STATUS
+set InputStringType 1
+call PLUGIN_GUI_STATUS
+set InputStringType 0
+call PLUGIN_GUI_STATUS
+call PLUGIN_EXEC_PER_FIELD
+call PLUGIN_EXEC_ACTION 1
+call PLUGIN_SAVE
+# default formats ("YYYYMMDDhhmmss", "%c"); without the Text-geometry responses SetText fails (get_geometry 0)
+set InputString "20081226130500"
+changed InputString
+call PLUGIN_CLEANUP_FUNCTION

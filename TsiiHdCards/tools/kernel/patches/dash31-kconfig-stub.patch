@@ -1,0 +1,43 @@
+OBSOLETE: kept only so that tools/kernel/prepare.sh can revert it from a tree prepared
+before patches/dash31-board.patch existed. Not applied any more.
+
+INFERRED: TWC's DASH31 board (the IntelliStar 2 HD TSTORM2/MISTRAL cards) as a Kconfig
+entry, so that the cards' .config (CONFIG_DASH31=y) selects the 440SPe like YUCCA does.
+The board header falls back to the Yucca (440SPe reference board) one.
+Only the options visible in the cards' config are reproduced; the board file itself
+(arch/ppc/platforms/4xx/dash31.c) is not part of the evidence.
+--- a/arch/ppc/platforms/4xx/Kconfig
++++ b/arch/ppc/platforms/4xx/Kconfig
+@@ -97,6 +97,12 @@ config YUCCA
+ 	help
+ 	  This option enables support for the AMCC PPC440SPe evaluation board.
+
++config DASH31
++	bool "TWC Dash31"
++	select WANT_EARLY_SERIAL
++	help
++	  The Weather Channel IntelliStar 2 HD PCIe card (440SPe).
++
+ config OCOTEA
+ 	bool "Ocotea"
+ 	select WANT_EARLY_SERIAL
+@@ -147,7 +153,7 @@ config 440SP
+
+ config 440SPE
+ 	bool
+-	depends on YUCCA
++	depends on YUCCA || DASH31
+ 	default y
+
+ config 440
+--- a/include/asm-ppc/ibm4xx.h
++++ b/include/asm-ppc/ibm4xx.h
+@@ -97,7 +97,7 @@
+ #include <platforms/4xx/luan.h>
+ #endif
+ 
+-#if defined(CONFIG_YUCCA)
++#if defined(CONFIG_YUCCA) || defined(CONFIG_DASH31)
+ #include <platforms/4xx/yucca.h>
+ #endif
+ 

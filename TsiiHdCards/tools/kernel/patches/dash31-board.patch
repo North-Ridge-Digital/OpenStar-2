@@ -1,0 +1,1912 @@
+Dash31 board support of the IntelliStar 2 HD cards' kernel (2.6.23-rc9-g4f85bb5e,
+arch/ppc, CONFIG_DASH31), reconstructed from the binary; generated from src/linux by
+tools/kernel/mkpatch.sh. See docs/kernel-dash31.md.
+
+  arch/ppc/platforms/4xx/dash31.c, dash31.h   board setup, PCI-X/PCIe hoses, IRQ map
+  arch/ppc/platforms/4xx/ppc440spe.c          UIC external IRQs, ADMA/I2O RAID devices
+  drivers/mtd/maps/dash31.c                   "TSII Flash" map and partitions
+  drivers/spi/spi_thunderstorm.c, spi_nielsen.c  GPIO bit-banged SPI masters
+  arch/ppc/syslib/ppc4xx_pcie.h, include/asm-ppc/ppc440spe_adma.h  declarations only
+  Kconfig/Makefile hunks, include/asm-ppc/ibm4xx.h
+
+Not included (vendor code, identified only): the 4xx PCIe layer (ppc4xx_pcie),
+the AMCC ADMA driver, the DENX EMAC/PHY and OCP changes.
+--- a/arch/ppc/Kconfig
++++ b/arch/ppc/Kconfig
+@@ -1292,6 +1292,26 @@
+ 
+ source "drivers/pcmcia/Kconfig"
+ 
++# INFERRED: the cards' .config has a "PCI Express support" menu right after
++# PCCARD with these two options. They belong to the 4xx PCIe layer
++# (arch/ppc/syslib, ppc4xx_init_pcie_root_or_endport), which is vendor code and
++# not reconstructed; nothing in this tree reads them.
++menu "PCI Express support"
++	depends on 440SPE && PCI
++
++config PCIE_SKIP_INIT
++	bool "Skip PCIe port hardware init (done by U-Boot)"
++	default y
++	help
++	  The boot loader has already set up the PCIe ports ("skipping
++	  ppc4xx_init_pcie_port_hw, u-boot took care of it").
++
++config PCIE_ENDPOINT
++	bool "PCIe ports as endpoints"
++	default n
++
++endmenu
++
+ config RAPIDIO
+ 	bool "RapidIO support" if MPC8540 || MPC8560
+ 	help
+--- a/arch/ppc/kernel/setup.c
++++ b/arch/ppc/kernel/setup.c
+@@ -534,8 +534,13 @@
+ 		ucache_bsize = dcache_bsize = icache_bsize
+ 			= cur_cpu_spec->dcache_bsize;
+ 
+-	/* reboot on panic */
+-	panic_timeout = 180;
++	/*
++	 * The cards' kernel (3D Crew change): no reboot on panic. 0xc02c46f4
++	 * setup_arch prints the message (no log level) and then stores 0 to
++	 * panic_timeout (bss 0xc02db11c, read by panic()); vanilla sets 180.
++	 */
++	printk("TWC default panic_timeout set to 0\n");
++	panic_timeout = 0;
+ 
+ 	init_mm.start_code = PAGE_OFFSET;
+ 	init_mm.end_code = (unsigned long) _etext;
+--- a/arch/ppc/platforms/4xx/dash31.c
++++ b/arch/ppc/platforms/4xx/dash31.c
+@@ -0,0 +1,522 @@
++/*
++ * Dash31 board specific routines: the IntelliStar 2 HD cards (TSTORM2 decoder and
++ * MISTRAL encoder), AMCC PPC440SPe.
++ *
++ * Reconstructed from the cards' kernel image (Linux 2.6.23-rc9-g4f85bb5e, arch/ppc,
++ * todd@se-linuxdsp, Aug 27 2015; G:\i2cards\extracted\raw\decoder\kernel.gz, a flat
++ * binary loaded at 0xC0000000). Every function cites its address in that image; the
++ * names are from its kallsyms table. Static helpers that gcc 4.2 inlined have no
++ * symbol of their own; their names are INFERRED from the upstream Yucca board
++ * (arch/ppc/platforms/4xx/yucca.c), which this file follows line by line where the
++ * binary agrees with it.
++ *
++ * Based on yucca.c:
++ * Roland Dreier <rolandd@cisco.com> (based on luan.c by Matt Porter)
++ *
++ * Copyright 2004-2005 MontaVista Software Inc.
++ * Copyright (c) 2005 Cisco Systems.  All rights reserved.
++ *
++ * This program is free software; you can redistribute  it and/or modify it
++ * under  the terms of  the GNU General  Public License as published by the
++ * Free Software Foundation;  either version 2 of the  License, or (at your
++ * option) any later version.
++ */
++
++#include <linux/stddef.h>
++#include <linux/kernel.h>
++#include <linux/init.h>
++#include <linux/errno.h>
++#include <linux/reboot.h>
++#include <linux/pci.h>
++#include <linux/kdev_t.h>
++#include <linux/types.h>
++#include <linux/major.h>
++#include <linux/blkdev.h>
++#include <linux/console.h>
++#include <linux/delay.h>
++#include <linux/initrd.h>
++#include <linux/seq_file.h>
++#include <linux/root_dev.h>
++#include <linux/tty.h>
++#include <linux/serial.h>
++#include <linux/serial_core.h>
++#include <linux/serial_8250.h>
++#include <linux/platform_device.h>
++#include <linux/spi/spi.h>
++
++#include <asm/system.h>
++#include <asm/pgtable.h>
++#include <asm/page.h>
++#include <asm/dma.h>
++#include <asm/io.h>
++#include <asm/machdep.h>
++#include <asm/ocp.h>
++#include <asm/pci-bridge.h>
++#include <asm/time.h>
++#include <asm/bootinfo.h>
++#include <asm/ppc4xx_pic.h>
++#include <asm/ppcboot.h>
++
++#include <syslib/ibm44x_common.h>
++#include <syslib/ibm440gx_common.h>
++#include <syslib/ibm440sp_common.h>
++#include <syslib/ppc4xx_pcie.h>
++
++extern bd_t __res;
++
++/* 0xc02d81a0 (.init.data): passed to ibm440gx_get_clocks / ibm440gx_l2c_setup */
++static struct ibm44x_clocks clocks __initdata;
++
++/*
++ * 0xc02d81bc (.init.data, 16 bytes, all 0x01), read by ppc4xx_pic_init (0xc02c7038).
++ * One entry per external IRQ set in ppc4xx_core_uic_cfg[].ext_irq_mask
++ * (ppc440spe.c: UIC0 0x00402000, UIC1 0x80007c30, UIC2 0x000000fc = 16 bits).
++ * 0x01 = level sensitive, active low. Yucca has no such table.
++ */
++unsigned char ppc4xx_uic_ext_irq_cfg[] __initdata = {
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC0 IRQ 9 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC0 IRQ 18 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC1 IRQ 32 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC1 IRQ 49 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC1 IRQ 50 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC1 IRQ 51 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC1 IRQ 52 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC1 IRQ 53 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC1 IRQ 58 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC1 IRQ 59 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC2 IRQ 88 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC2 IRQ 89 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC2 IRQ 90 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC2 IRQ 91 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC2 IRQ 92 */
++	(IRQ_SENSE_LEVEL | IRQ_POLARITY_NEGATIVE),	/* UIC2 IRQ 93 */
++};
++
++/*
++ * 0xc02a29a0 (.data): two AT45 DataFlash chips, one on each GPIO SPI master
++ * (bus 0 = spi_thunderstorm, bus 1 = spi_nielsen), 15 MHz, chip select 0, mode 0.
++ */
++static struct spi_board_info dash31_spi_board_info[] = {
++	{
++		.modalias	= "mtd_dataflash",
++		.max_speed_hz	= 15000000,
++		.bus_num	= 0,
++		.chip_select	= 0,
++	},
++	{
++		.modalias	= "mtd_dataflash",
++		.max_speed_hz	= 15000000,
++		.bus_num	= 1,
++		.chip_select	= 0,
++	},
++};
++
++/* 0xc02a29f8 (.data): bound by drivers/spi/spi_nielsen.c */
++static struct platform_device dash31_spi_nielsen_device = {
++	.name		= "spi_nielsen",
++	.id		= 0,
++};
++
++/* 0xc02a2b28 (.data): bound by drivers/spi/spi_thunderstorm.c */
++static struct platform_device dash31_spi_thunderstorm_device = {
++	.name		= "spi_thunderstorm",
++	.id		= 0,
++};
++
++/*
++ * 0xc02c7b18 dash31_setup_pdevs, arch_initcall (initcall table 0xc02d94a0, after
++ * ppc_init and before ppc440spe_register_raid_devices / pcibios_init).
++ */
++static int __init dash31_setup_pdevs(void)
++{
++	spi_register_board_info(dash31_spi_board_info,
++				ARRAY_SIZE(dash31_spi_board_info));
++	platform_device_register(&dash31_spi_nielsen_device);
++	platform_device_register(&dash31_spi_thunderstorm_device);
++	return 0;
++}
++arch_initcall(dash31_setup_pdevs);
++
++/* 0xc02c7c04 dash31_calibrate_decr (as yucca_calibrate_decr) */
++static void __init
++dash31_calibrate_decr(void)
++{
++	unsigned int freq;
++
++	if (mfspr(SPRN_CCR1) & CCR1_TCS)
++		freq = DASH31_TMR_CLK;
++	else
++		freq = clocks.cpu;
++
++	ibm44x_calibrate_decr(freq);
++}
++
++/*
++ * 0xc00130d4 dash31_show_cpuinfo. Unlike yucca_show_cpuinfo it also prints the
++ * 440GX-style L2 cache line (calls ibm440gx_show_cpuinfo 0xc000c678).
++ */
++static int
++dash31_show_cpuinfo(struct seq_file *m)
++{
++	seq_printf(m, "vendor\t\t: AMCC\n");
++	seq_printf(m, "machine\t\t: PPC440SPe EVB (Dash31)\n");
++	ibm440gx_show_cpuinfo(m);
++
++	return 0;
++}
++
++/*
++ * Hose types, indexed by hose->index (0xc02df404, .bss, 4 words). The value is the
++ * loop index of dash31_setup_hoses(): 0 = PCI-X, 1..3 = PCIe port 0..2. Yucca has
++ * an extra HOSE_UNKNOWN = 0; the binary stores the bare loop index.
++ */
++static enum {
++	HOSE_PCIX,
++	HOSE_PCIE0,
++	HOSE_PCIE1,
++	HOSE_PCIE2
++} hose_type[4];
++
++/*
++ * 0xc0013124 dash31_map_irq. Tables at 0xc0234995 (.rodata): PCI-X slot pins
++ * A..D = 52, 51, 50, 49 (Yucca: 81, -1, -1, -1); the PCIe tables are Yucca's.
++ */
++static int
++dash31_map_irq(struct pci_dev *dev, unsigned char idsel, unsigned char pin)
++{
++	struct pci_controller *hose = pci_bus_to_hose(dev->bus->number);
++
++	if (hose_type[hose->index] == HOSE_PCIX) {
++		static char pci_irq_table[][4] =
++		/*
++		 *	PCI IDSEL/INTPIN->INTLINE
++		 *	  A   B   C   D
++		 */
++		{
++			{ 52, 51, 50, 49 },	/* IDSEL 1 - PCIX0 Slot 0 */
++		};
++		const long min_idsel = 1, max_idsel = 1, irqs_per_slot = 4;
++		return PCI_IRQ_TABLE_LOOKUP;
++	} else if (hose_type[hose->index] == HOSE_PCIE0) {
++		static char pci_irq_table[][4] =
++		/*
++		 *	PCI IDSEL/INTPIN->INTLINE
++		 *	  A   B   C   D
++		 */
++		{
++			{ 96, 97, 98, 99 },
++		};
++		const long min_idsel = 1, max_idsel = 1, irqs_per_slot = 4;
++		return PCI_IRQ_TABLE_LOOKUP;
++	} else if (hose_type[hose->index] == HOSE_PCIE1) {
++		static char pci_irq_table[][4] =
++		/*
++		 *	PCI IDSEL/INTPIN->INTLINE
++		 *	  A   B   C   D
++		 */
++		{
++			{ 100, 101, 102, 103 },
++		};
++		const long min_idsel = 1, max_idsel = 1, irqs_per_slot = 4;
++		return PCI_IRQ_TABLE_LOOKUP;
++	} else if (hose_type[hose->index] == HOSE_PCIE2) {
++		static char pci_irq_table[][4] =
++		/*
++		 *	PCI IDSEL/INTPIN->INTLINE
++		 *	  A   B   C   D
++		 */
++		{
++			{ 104, 105, 106, 107 },
++		};
++		const long min_idsel = 1, max_idsel = 1, irqs_per_slot = 4;
++		return PCI_IRQ_TABLE_LOOKUP;
++	}
++	return -1;
++}
++
++/*
++ * Inlined into 0xc02c7c40 dash31_setup_arch (name from its printk,
++ * "<4>Calling dash31_set_emacdata\n" at 0xc0268544). Same values as Yucca.
++ */
++static void __init dash31_set_emacdata(void)
++{
++	struct ocp_def *def;
++	struct ocp_func_emac_data *emacdata;
++
++	printk(KERN_WARNING "Calling dash31_set_emacdata\n");
++
++	/* Set phy_map, phy_mode, and mac_addr for the EMAC */
++	def = ocp_get_one_device(OCP_VENDOR_IBM, OCP_FUNC_EMAC, 0);
++	emacdata = def->additions;
++	emacdata->phy_map = 0x00000001;	/* Skip 0x00 */
++	emacdata->phy_mode = PHY_MODE_GMII;
++	memcpy(emacdata->mac_addr, __res.bi_enetaddr, 6);
++}
++
++#define PCIX_READW(offset) \
++	(readw((void *)((u32)pcix_reg_base+offset)))
++
++#define PCIX_WRITEW(value, offset) \
++	(writew(value, (void *)((u32)pcix_reg_base+offset)))
++
++#define PCIX_WRITEL(value, offset) \
++	(writel(value, (void *)((u32)pcix_reg_base+offset)))
++
++/*
++ * Inlined into 0xc02c7c40 dash31_setup_arch (0xc02c7e14..0xc02c7f30). Programs the
++ * PCI-X bridge windows like luan_setup_pcix() of the upstream Luan board, for one
++ * hose: POM0 maps PLB 0xd_8000_0000 to the hose's memory window, PIM0 maps 1 GB of
++ * PCI space at 0 to PLB 0. Name INFERRED.
++ */
++static void __init
++dash31_setup_pcix(struct pci_controller *hose)
++{
++	void *pcix_reg_base;
++
++	pcix_reg_base = ioremap64(DASH31_PCIX0_REG_BASE, PCIX_REG_SIZE);
++
++	/* Disable all windows */
++	PCIX_WRITEL(0, PCIX0_POM0SA);
++	PCIX_WRITEL(0, PCIX0_POM1SA);
++	PCIX_WRITEL(0, PCIX0_POM2SA);
++	PCIX_WRITEL(0, PCIX0_PIM0SA);
++	PCIX_WRITEL(0, PCIX0_PIM0SAH);
++	PCIX_WRITEL(0, PCIX0_PIM1SA);
++	PCIX_WRITEL(0, PCIX0_PIM2SA);
++	PCIX_WRITEL(0, PCIX0_PIM2SAH);
++
++	/* PLB->PCI outbound memory window */
++	PCIX_WRITEL(DASH31_PCIX_POM0LAH, PCIX0_POM0LAH);
++	PCIX_WRITEL(hose->mem_space.start, PCIX0_POM0LAL);
++	PCIX_WRITEL(0x00000000, PCIX0_POM0PCIAH);
++	PCIX_WRITEL(hose->mem_space.start, PCIX0_POM0PCIAL);
++	PCIX_WRITEL(~(hose->mem_space.end - hose->mem_space.start) | 1,
++		    PCIX0_POM0SA);
++
++	/* PCI->PLB inbound memory window at 0 */
++	PCIX_WRITEL(0x00000000, PCIX0_PIM0LAH);
++	PCIX_WRITEL(0x00000000, PCIX0_PIM0LAL);
++	PCIX_WRITEL(DASH31_PCIX_PIM0SA, PCIX0_PIM0SA);
++	PCIX_WRITEL(DASH31_PCIX_PIM0SAH, PCIX0_PIM0SAH);
++
++	/* Enable PCIX0 memory and busmaster cycles (no I/O, unlike Luan) */
++	PCIX_WRITEW(PCIX_READW(PCIX0_COMMAND) | PCI_COMMAND_MEMORY |
++		    PCI_COMMAND_MASTER, PCIX0_COMMAND);
++
++	iounmap(pcix_reg_base);
++
++	eieio();
++}
++
++/*
++ * Inlined into 0xc02c7c40 dash31_setup_arch (0xc02c7cd0..0xc02c7fc8). Name INFERRED
++ * from yucca_setup_hoses. Differences from Yucca, all from the binary:
++ *  - a PCI-X hose first, then the PCIe ports, numbered by one loop index;
++ *  - PCIe port 0 (the card's link to the host PC, endpoint) is skipped; ports 1
++ *    and 2 are brought up through the 4xx PCIe layer (ppc4xx_init_pcie_root_or_endport,
++ *    ppc4xx_setup_pcie in arch/ppc/syslib, not the 2.6.23 ppc440spe_pcie.c API);
++ *    there is no FPGA card-present/rootpoint sequence;
++ *  - each hose gets 16 KB of I/O space and its own bus range, chained by
++ *    first_busno/last_busno;
++ *  - 10 s settle delay before each bus scan.
++ */
++static void __init
++dash31_setup_hoses(void)
++{
++	struct pci_controller *hose;
++	char name[20];
++	int idx, port, busno = 0;
++
++	for (idx = 0; idx <= 3; ++idx) {
++		port = idx - 1;		/* -1: PCI-X */
++
++		if (port >= 0) {
++			if (port == 0)
++				continue;	/* host link, endpoint */
++			if (ppc4xx_init_pcie_root_or_endport(port)) {
++				printk(KERN_ERR "PCIE%d: initialization failed\n", port);
++				continue;
++			}
++		}
++
++		hose = pcibios_alloc_controller();
++		if (!hose)
++			return;
++
++		sprintf(name, "PCI%s%d host bridge", idx ? "E" : "X",
++			port < 0 ? 0 : port);
++
++		if (idx == 0) {
++			hose->mem_space.start = DASH31_PCIX_LOWER_MEM;
++			hose->mem_space.end   = DASH31_PCIX_UPPER_MEM;
++			pci_init_resource(&hose->mem_resources[0],
++					  DASH31_PCIX_LOWER_MEM,
++					  DASH31_PCIX_UPPER_MEM,
++					  IORESOURCE_MEM,
++					  name);
++			isa_io_base = (unsigned long)
++				ioremap64(DASH31_PCIX0_IO_BASE, PCIX_IO_SIZE);
++		} else {
++			hose->mem_space.start = DASH31_PCIE_LOWER_MEM +
++				port * DASH31_PCIE_MEM_SIZE;
++			hose->mem_space.end   = hose->mem_space.start +
++				DASH31_PCIE_MEM_SIZE - 1;
++			pci_init_resource(&hose->mem_resources[0],
++					  hose->mem_space.start,
++					  hose->mem_space.end,
++					  IORESOURCE_MEM,
++					  name);
++		}
++
++		hose->io_base_virt = (void *)isa_io_base;
++		hose->io_space.start = idx * DASH31_PCI_IO_SIZE;
++		hose->io_space.end = hose->io_space.start + DASH31_PCI_IO_SIZE - 1;
++		pci_init_resource(&hose->io_resource,
++				  hose->io_space.start,
++				  hose->io_space.end,
++				  IORESOURCE_IO,
++				  name);
++
++		hose->first_busno = busno;
++		hose->last_busno  = 0xff;
++		hose_type[hose->index] = idx;
++
++		if (idx == 0) {
++			dash31_setup_pcix(hose);
++			setup_indirect_pci(hose, DASH31_PCIX0_CFGA, DASH31_PCIX0_CFGD);
++			hose->set_cfg_type = 1;
++		} else if (ppc4xx_setup_pcie(hose, port)) {
++			printk(KERN_WARNING "PCIE setup failed for hose no %d\n", port);
++			continue;
++		}
++
++		mdelay(DASH31_PCI_SETTLE_MS);
++
++		hose->last_busno = pciauto_bus_scan(hose, hose->first_busno);
++		busno = hose->last_busno + 1;
++	}
++
++	ppc_md.pci_swizzle = common_swizzle;
++	ppc_md.pci_map_irq = dash31_map_irq;
++}
++
++/*
++ * Inlined into 0xc02c7c40 dash31_setup_arch (0xc02c7fe8..0xc02c80d4). Same as
++ * yucca_early_serial_map.
++ */
++static void __init
++dash31_early_serial_map(void)
++{
++	struct uart_port port;
++
++	/* Setup ioremapped serial port access */
++	memset(&port, 0, sizeof(port));
++	port.membase = ioremap64(PPC440SPE_UART0_ADDR, 8);
++	port.irq = UART0_INT;
++	port.uartclk = clocks.uart0;
++	port.regshift = 0;
++	port.iotype = UPIO_MEM;
++	port.flags = UPF_BOOT_AUTOCONF | UPF_SKIP_TEST;
++	port.line = 0;
++
++	if (early_serial_setup(&port) != 0) {
++		printk("Early serial init of port 0 failed\n");
++	}
++
++	port.membase = ioremap64(PPC440SPE_UART1_ADDR, 8);
++	port.irq = UART1_INT;
++	port.uartclk = clocks.uart1;
++	port.line = 1;
++
++	if (early_serial_setup(&port) != 0) {
++		printk("Early serial init of port 1 failed\n");
++	}
++
++	port.membase = ioremap64(PPC440SPE_UART2_ADDR, 8);
++	port.irq = UART2_INT;
++	port.uartclk = BASE_BAUD;
++	port.line = 2;
++
++	if (early_serial_setup(&port) != 0) {
++		printk("Early serial init of port 2 failed\n");
++	}
++}
++
++/* 0xc02c7c40 dash31_setup_arch */
++static void __init
++dash31_setup_arch(void)
++{
++	dash31_set_emacdata();
++
++#if !defined(CONFIG_BDI_SWITCH)
++	/*
++	 * The Abatron BDI JTAG debugger does not tolerate others
++	 * mucking with the debug registers.
++	 * (The cards' kernel has CONFIG_BDI_SWITCH=y: no DBCR0 write in the binary.)
++	 */
++	mtspr(SPRN_DBCR0, (DBCR0_TDE | DBCR0_IDM));
++#endif
++
++	/* 440GX and 440SPe clocking is the same - rd */
++	ibm440gx_get_clocks(&clocks, DASH31_SYSCLK, DASH31_SER_CLK);
++	ocp_sys_info.opb_bus_freq = clocks.opb;
++
++	/* init to some ~sane value until calibrate_delay() runs */
++	loops_per_jiffy = 50000000/HZ;
++
++	/* Setup PCI-X and PCIe host bridges */
++	dash31_setup_hoses();
++
++#ifdef CONFIG_BLK_DEV_INITRD
++	if (initrd_start)
++		ROOT_DEV = Root_RAM0;
++	else
++#endif
++#ifdef CONFIG_ROOT_NFS
++		ROOT_DEV = Root_NFS;
++#else
++		ROOT_DEV = Root_HDA1;
++#endif
++
++	dash31_early_serial_map();
++
++	/* Identify the system */
++	printk("AMCC PowerPC 440SPe Dash31 Platform\n");
++}
++
++/*
++ * 0xc00130c4 dash31_restart: interrupts off, then DBCR0[RST] = system reset.
++ * (Yucca uses the generic ibm44x_restart.)
++ */
++static void
++dash31_restart(char *cmd)
++{
++	local_irq_disable();
++	mtspr(SPRN_DBCR0, DBCR0_RST_SYSTEM);
++}
++
++/* 0xc02c7bdc dash31_init (ppc_md.init): enable the L2 cache, like ocotea/luan */
++static void __init
++dash31_init(void)
++{
++	ibm440gx_l2c_setup(&clocks);
++}
++
++/* 0xc02c7b64 platform_init */
++void __init platform_init(unsigned long r3, unsigned long r4,
++		unsigned long r5, unsigned long r6, unsigned long r7)
++{
++	ibm44x_platform_init(r3, r4, r5, r6, r7);
++
++	ppc_md.setup_arch = dash31_setup_arch;
++	ppc_md.init = dash31_init;
++	ppc_md.show_cpuinfo = dash31_show_cpuinfo;
++	ppc_md.find_end_of_memory = ibm440sp_find_end_of_memory;
++	ppc_md.get_irq = NULL;		/* Set in ppc4xx_pic_init() */
++
++	ppc_md.calibrate_decr = dash31_calibrate_decr;
++	ppc_md.restart = dash31_restart;
++#ifdef CONFIG_KGDB
++	ppc_md.early_serial_map = dash31_early_serial_map;
++#endif
++}
+--- a/arch/ppc/platforms/4xx/dash31.h
++++ b/arch/ppc/platforms/4xx/dash31.h
+@@ -0,0 +1,115 @@
++/*
++ * Dash31 board definitions: the IntelliStar 2 HD cards (TSTORM2 decoder, MISTRAL
++ * encoder), AMCC PPC440SPe.
++ *
++ * Reconstructed from the cards' kernel image (Linux 2.6.23-rc9-g4f85bb5e, arch/ppc,
++ * G:\i2cards\extracted\raw\decoder\kernel.gz, flat binary loaded at 0xC0000000).
++ * Addresses in comments are kernel virtual addresses of that image; names come from
++ * its kallsyms table. The file name, the layout and the macro names follow the
++ * upstream Yucca board (arch/ppc/platforms/4xx/yucca.h), which the Dash31 code was
++ * derived from (INFERRED: the original header is not part of the evidence; only the
++ * values used by the board code are known).
++ */
++
++#ifdef __KERNEL__
++#ifndef __ASM_DASH31_H__
++#define __ASM_DASH31_H__
++
++#include <platforms/4xx/ppc440spe.h>
++
++/* F/W TLB mapping used in bootloader glue to reset EMAC (as Yucca, INFERRED) */
++#define PPC44x_EMAC0_MR0	0xa0000800
++
++/*
++ * External timer clock frequency.
++ * 0xc02c7c04 dash31_calibrate_decr: lis/ori 0x017d7840 when CCR1[TCS] is set.
++ */
++#define DASH31_TMR_CLK		25000000
++
++/*
++ * System clock and UART reference passed to ibm440gx_get_clocks().
++ * 0xc02c7c40 dash31_setup_arch: r4 = 0x01fca055, r5 = 0x00a8c000.
++ */
++#define DASH31_SYSCLK		33333333
++#define DASH31_SER_CLK		(6 * 1843200)
++
++/*
++ * Serial port defines.
++ * 0xc02c7c40 dash31_setup_arch: three early_serial_setup() calls (CONFIG_SERIAL_8250_NR_UARTS=3).
++ */
++#define RS_TABLE_SIZE	3
++
++/* Bootloader UART mappings used before early_serial_setup. INFERRED: the cards'
++ * U-Boot maps the 440SPe peripherals at EA 0xa0000000 like Katmai/Yucca
++ * (docs/u-boot.md section 3.3). */
++#define UART0_IO_BASE	0xa0000200
++#define UART1_IO_BASE	0xa0000300
++#define UART2_IO_BASE	0xa0000600
++
++/* 0xc02c80a0 dash31_setup_arch: UART2 uartclk = 0x00a8c000 */
++#define BASE_BAUD	11059200
++#define STD_UART_OP(num)					\
++	{ 0, BASE_BAUD, 0, UART##num##_INT,			\
++		(ASYNC_BOOT_AUTOCONF | ASYNC_SKIP_TEST),	\
++		iomem_base: (void*)UART##num##_IO_BASE,		\
++		io_type: SERIAL_IO_MEM},
++
++#define SERIAL_PORT_DFNS	\
++	STD_UART_OP(0)		\
++	STD_UART_OP(1)		\
++	STD_UART_OP(2)
++
++/*
++ * PCI support (0xc02c7c40 dash31_setup_arch, inlined setup_hoses).
++ *
++ * Hose 0 is the PCI-X bridge, hoses 1..3 are PCIe ports 0..2. PCIe port 0 is the
++ * card's own link to the host PC and is never set up as a hose (the loop skips it).
++ */
++/* PCI-X: 256 MB outbound window, PCI address = PLB address (POM0) */
++#define DASH31_PCIX_LOWER_MEM	0x80000000
++#define DASH31_PCIX_UPPER_MEM	0x8fffffff
++#define DASH31_PCIX_MEM_SIZE	0x10000000
++/* POM0LAH: the PCI-X outbound window sits at PLB 0x0000000d_80000000 */
++#define DASH31_PCIX_POM0LAH	0x0000000d
++/* PIM0SA/PIM0SAH: 1 GB inbound window at PCI 0 (sizing mask 0xc0000000 | enable/prefetch) */
++#define DASH31_PCIX_PIM0SA	0xc0000007
++#define DASH31_PCIX_PIM0SAH	0xffffffff
++/* PCI-X configuration access (setup_indirect_pci), bridge registers, I/O space */
++#define DASH31_PCIX0_CFGA	0x5ec00000UL
++#define DASH31_PCIX0_CFGD	0x5ec00004UL
++#define DASH31_PCIX0_REG_BASE	0x0000000c0ec80000ULL
++#define DASH31_PCIX0_IO_BASE	0x0000000c08000000ULL
++/* PIM0SAH / PIM2SAH: not in <asm/ibm44x.h> of 2.6.23 */
++#define PCIX0_PIM0SAH		0x0f8
++#define PCIX0_PIM2SAH		0x0fc
++
++/* PCIe: 128 MB per port, port n at 0x90000000 + n * 0x08000000 */
++#define DASH31_PCIE_LOWER_MEM	0x90000000
++#define DASH31_PCIE_MEM_SIZE	0x08000000
++
++/* 16 KB of PCI I/O space per hose, hose n at n * 0x4000 */
++#define DASH31_PCI_IO_SIZE	0x00004000
++
++/*
++ * Delay after setting up a hose and before scanning it.
++ * 0xc02c7f50..0xc02c7f7c: 10000 x udelay(1000).
++ */
++#define DASH31_PCI_SETTLE_MS	10000
++
++/*
++ * Board flash (drivers/mtd/maps/dash31.c, 0xc02d335c init_dash31):
++ * 16 MB CFI NOR on EBC CS0 (U-Boot: PB0CR 0xff09x000, docs/u-boot.md section 3.2).
++ */
++#define DASH31_FLASH_BASE	0xff000000
++#define DASH31_FLASH_SIZE	0x01000000
++
++/*
++ * GPIO0 (0x00000004_f0000700, 440SPe GPIO controller). The two bit-banged SPI
++ * masters (drivers/spi/spi_thunderstorm.c, spi_nielsen.c) drive GPIO0_OR (offset 0)
++ * and sample GPIO0_IR (offset 0x1c). Bit n of the PowerPC numbering is GPIO n.
++ */
++#define DASH31_GPIO0_BASE	0x00000004f0000700ULL
++#define DASH31_GPIO0_SIZE	0x20
++
++#endif				/* __ASM_DASH31_H__ */
++#endif				/* __KERNEL__ */
+--- a/arch/ppc/platforms/4xx/Kconfig
++++ b/arch/ppc/platforms/4xx/Kconfig
+@@ -79,6 +79,14 @@
+ 	help
+ 	  This option enables support for the IBM PPC440EP evaluation board.
+ 
++# INFERRED position: the cards' .config lists DASH31 between BAMBOO and EBONY
++config DASH31
++	bool "Dash31"
++	select WANT_EARLY_SERIAL
++	help
++	  This option enables support for the Dash31 board, the AMCC PPC440SPe
++	  PCIe cards of the IntelliStar 2 HD (TSTORM2 decoder, MISTRAL encoder).
++
+ config EBONY
+ 	bool "Ebony"
+ 	select WANT_EARLY_SERIAL
+@@ -147,7 +155,7 @@
+ 
+ config 440SPE
+ 	bool
+-	depends on YUCCA
++	depends on YUCCA || DASH31
+ 	default y
+ 
+ config 440
+@@ -184,7 +192,7 @@
+ 
+ config IBM_OCP
+ 	bool
+-	depends on ASH || BAMBOO || BUBINGA || CPCI405 || EBONY || EP405 || LUAN || YUCCA || OCOTEA || REDWOOD_5 || REDWOOD_6 || SYCAMORE || TAISHAN || WALNUT
++	depends on ASH || BAMBOO || BUBINGA || CPCI405 || EBONY || EP405 || LUAN || YUCCA || DASH31 || OCOTEA || REDWOOD_5 || REDWOOD_6 || SYCAMORE || TAISHAN || WALNUT
+ 	default y
+ 
+ config IBM_EMAC4
+--- a/arch/ppc/platforms/4xx/Makefile
++++ b/arch/ppc/platforms/4xx/Makefile
+@@ -2,6 +2,7 @@
+ # Makefile for the PowerPC 4xx linux kernel.
+ 
+ obj-$(CONFIG_BAMBOO)		+= bamboo.o
++obj-$(CONFIG_DASH31)		+= dash31.o
+ obj-$(CONFIG_CPCI405)		+= cpci405.o
+ obj-$(CONFIG_EBONY)		+= ebony.o
+ obj-$(CONFIG_EP405)		+= ep405.o
+--- a/arch/ppc/platforms/4xx/ppc440spe.c
++++ b/arch/ppc/platforms/4xx/ppc440spe.c
+@@ -18,9 +18,15 @@
+  */
+ #include <linux/init.h>
+ #include <linux/module.h>
++#include <linux/platform_device.h>
++#include <linux/dmaengine.h>
++#include <linux/dma-mapping.h>
++#include <linux/slab.h>
+ #include <platforms/4xx/ppc440spe.h>
+ #include <asm/ocp.h>
+ #include <asm/ppc4xx_pic.h>
++#include <asm/io.h>
++#include <asm/ppc440spe_adma.h>
+ 
+ static struct ocp_func_emac_data ppc440spe_emac0_def = {
+ 	.rgmii_idx	= -1,		/* No RGMII */
+@@ -127,13 +133,19 @@
+ 
+ /* Polarity and triggering settings for internal interrupt sources */
+ struct ppc4xx_uic_settings ppc4xx_core_uic_cfg[] __initdata = {
++	/*
++	 * Dash31 (cards' kernel, 0xc02d81cc .init.data): UIC0 and UIC1 have more
++	 * external IRQs than in 2.6.23 (0 and 0x00007c30); their sense/polarity
++	 * comes from ppc4xx_uic_ext_irq_cfg[] in dash31.c. INFERRED whether this
++	 * change came with the DENX 440SPe code or from the 3D Crew.
++	 */
+ 	{ .polarity     = 0xffffffff,
+ 	  .triggering   = 0x010f0004,
+-	  .ext_irq_mask = 0x00000000,
++	  .ext_irq_mask = 0x00402000,   /* UIC0 IRQ 9, 18 */
+ 	},
+ 	{ .polarity     = 0xffffffff,
+ 	  .triggering   = 0x001f8040,
+-	  .ext_irq_mask = 0x00007c30,   /* IRQ6 - IRQ7, IRQ8 - IRQ12 */
++	  .ext_irq_mask = 0x80007c30,   /* UIC1 IRQ 32, IRQ6 - IRQ7, IRQ8 - IRQ12 */
+ 	},
+ 	{ .polarity     = 0xffffffff,
+ 	  .triggering   = 0x00000000,
+@@ -144,3 +156,226 @@
+ 	  .ext_irq_mask = 0x00000000,
+ 	},
+ };
++
++/*
++ * PPC440SPe DMA/XOR engines (RAID accelerator) as platform devices for the AMCC
++ * ADMA driver (drivers/dma/ppc440spe-adma.c, CONFIG_AMCC_PPC440SPE_ADMA), and the
++ * I2O/DMA/XOR hardware setup they need.
++ *
++ * Not in Linux 2.6.23: this is the DENX/AMCC 440SPe RAID support of the cards'
++ * kernel tree, reconstructed from the binary (data at 0xc02a3068..0xc02a337c, code
++ * 0xc02c81ac ppc440spe_register_raid_devices with ppc440spe_configure_raid_devices
++ * inlined). The I2O "MFA fifo lists"/"FREECDB" messages and the PCIe reset check
++ * have no counterpart in the AMCC code we know of; INFERRED to be the cards'
++ * own additions (the card talks to the host through the I2O unit, see ts2_pcie.ko).
++ * Register names are INFERRED (AMCC 440SPe manual naming), the offsets and values
++ * are the binary's.
++ */
++static u64 ppc440spe_adma_dmamask = DMA_32BIT_MASK;
++
++/* DMA0: register window (filled in below), CS FIFO and error interrupts */
++static struct resource ppc440spe_dma_0_resources[] = {
++	{
++		.flags = IORESOURCE_MEM,
++	},
++	{
++		.start = DMA0_CS_FIFO_NEED_SERVICE,
++		.end = DMA0_CS_FIFO_NEED_SERVICE,
++		.flags = IORESOURCE_IRQ,
++	},
++	{
++		.start = DMA_ERROR,
++		.end = DMA_ERROR,
++		.flags = IORESOURCE_IRQ,
++	},
++};
++
++/* XOR core: register window (filled in below) and interrupt */
++static struct resource ppc440spe_xor_resources[] = {
++	{
++		.flags = IORESOURCE_MEM,
++	},
++	{
++		.start = XOR_INTERRUPT,
++		.end = XOR_INTERRUPT,
++		.flags = IORESOURCE_IRQ,
++	},
++};
++
++static struct ppc440spe_adma_platform_data ppc440spe_dma_0_data = {
++	.hw_id = PPC440SPE_DMA0_ID,
++	.pool_size = PAGE_SIZE << 2,
++};
++
++static struct ppc440spe_adma_platform_data ppc440spe_xor_data = {
++	.hw_id = PPC440SPE_XOR_ID,
++	.pool_size = PAGE_SIZE << 1,
++};
++
++static struct platform_device ppc440spe_dma_0_channel = {
++	.name = "PPC440SP(E)-ADMA",
++	.id = PPC440SPE_DMA0_ID,
++	.num_resources = ARRAY_SIZE(ppc440spe_dma_0_resources),
++	.resource = ppc440spe_dma_0_resources,
++	.dev = {
++		.dma_mask = &ppc440spe_adma_dmamask,
++		.coherent_dma_mask = DMA_64BIT_MASK,
++		.platform_data = (void *) &ppc440spe_dma_0_data,
++	},
++};
++
++static struct platform_device ppc440spe_xor_channel = {
++	.name = "PPC440SP(E)-ADMA",
++	.id = PPC440SPE_XOR_ID,
++	.num_resources = ARRAY_SIZE(ppc440spe_xor_resources),
++	.resource = ppc440spe_xor_resources,
++	.dev = {
++		.dma_mask = &ppc440spe_adma_dmamask,
++		.coherent_dma_mask = DMA_64BIT_MASK,
++		.platform_data = (void *) &ppc440spe_xor_data,
++	},
++};
++
++/*
++ * 0xc02d81fc (.init.data): DMA0 and XOR only. DMA1 is configured below but not
++ * registered.
++ */
++static struct platform_device *ppc440spe_devs[] __initdata = {
++	&ppc440spe_dma_0_channel,
++	&ppc440spe_xor_channel,
++};
++
++/* Inlined into 0xc02c81ac ppc440spe_register_raid_devices (name from its printk) */
++static int __init ppc440spe_configure_raid_devices(void)
++{
++	void *fifo_buf;
++	volatile void __iomem *i2o_reg, *dma_reg0, *dma_reg1, *xor_reg;
++
++	/* host PCIe port (port 0) still in reset: leave the I2O unit alone */
++	if (SDR_READ(PESDR0_RCSSET) & PESDRx_RCSSET_RSTGU) {
++		printk(KERN_WARNING "PCIE in reset not initializing\n");
++		return 0;
++	}
++
++	/*
++	 * Map registers
++	 */
++	i2o_reg = ioremap(I2O_MMAP_BASE, I2O_MMAP_SIZE);
++	if (!i2o_reg) {
++		printk(KERN_ERR "I2O registers mapping failed.\n");
++		return -ENOMEM;
++	}
++
++	dma_reg0 = ioremap(DMA0_MMAP_BASE, DMA_MMAP_SIZE);
++	if (!dma_reg0) {
++		printk(KERN_ERR "DMA0 registers mapping failed.\n");
++		goto err1;
++	}
++
++	dma_reg1 = ioremap(DMA1_MMAP_BASE, DMA_MMAP_SIZE);
++	if (!dma_reg1) {
++		printk(KERN_ERR "DMA1 registers mapping failed.\n");
++		goto err2;
++	}
++
++	xor_reg = ioremap(XOR_MMAP_BASE, XOR_MMAP_SIZE);
++	if (!xor_reg) {
++		printk(KERN_ERR "XOR registers mapping failed.\n");
++		goto err3;
++	}
++
++	printk(KERN_WARNING "I2O MFA fifo lists enabled.\n");
++	printk(KERN_WARNING "I2O FREECDB Pointer List enabled.\n");
++
++	/*
++	 * Memory for the DMA engines' command/status FIFOs and the I2O FIFOs.
++	 * The binary takes the 32 KB general cache (malloc_sizes entry at
++	 * 0xc02a72b4, cs_size 0x8000); INFERRED: the exact size requested.
++	 */
++	fifo_buf = kmalloc(DMA_FIFO_BUF_SIZE, GFP_KERNEL);
++	printk(KERN_WARNING "I2O allocating for FREECDB and I2OFIFOs also.\n");
++	if (!fifo_buf) {
++		printk(KERN_ERR "DMA FIFO buffer allocating failed.\n");
++		goto err4;
++	}
++
++	/* Reset XOR (plain stores in the binary, not out_be32) */
++	*(volatile u32 *)(xor_reg + XOR_CRSR) = XOR_CRSR_XASR_BIT;
++	*(volatile u32 *)(xor_reg + XOR_CRRR) = XOR_CRSR_64BA_BIT;
++
++	/* Provide memory regions for the FIFOs */
++	out_le32(i2o_reg + I2O_IFBAH, 0);
++	out_le32(i2o_reg + I2O_IFBAL, (u32)__pa(fifo_buf));
++	out_le32(i2o_reg + I2O_IFSIZ, I2O_IFSIZ_VALUE);
++
++	/* Configure DMA engines */
++	out_le32(dma_reg0 + DMA_CFG, DMA_CFG_VALUE);
++	out_le32(dma_reg1 + DMA_CFG, DMA_CFG_VALUE);
++
++	/* Set FIFO sizes / thresholds (INFERRED meaning) */
++	out_le32(dma_reg0 + DMA_FSIZ, DMA_FSIZ_VALUE);
++	out_le32(dma_reg1 + DMA_FSIZ, DMA_FSIZ_VALUE);
++
++	/* Clear Status */
++	out_le32(dma_reg0 + DMA_DSTS, ~0);
++	out_le32(dma_reg1 + DMA_DSTS, ~0);
++
++	/* I2O unit base (DCR 0x50 = 0x8, DCR 0x4f = 0x10a68000; meaning INFERRED) */
++	mtdcr(DCRN_I2O0_IBAH, I2O0_IBAH_VALUE);
++	mtdcr(DCRN_I2O0_IBAL, I2O0_IBAL_VALUE);
++
++	/* Unmask 'CS FIFO Attention' interrupts */
++	out_le32(i2o_reg + I2O_IOPIM,
++		 in_le32(i2o_reg + I2O_IOPIM) & ~I2O_IOPIM_UNMASK);
++
++	/* Enable XOR interrupts (plain store) */
++	*(volatile u32 *)(xor_reg + XOR_IER) = XOR_IER_VALUE;
++
++	iounmap(i2o_reg);
++
++	/* The register windows are handed to the ADMA driver as virtual addresses */
++	ppc440spe_dma_0_channel.resource[0].start = (resource_size_t)(u32)dma_reg0;
++	ppc440spe_dma_0_channel.resource[0].end =
++		ppc440spe_dma_0_channel.resource[0].start + DMA_MMAP_SIZE;
++	dma_cap_set(DMA_MEMCPY, ppc440spe_dma_0_data.cap_mask);
++	dma_cap_set(DMA_INTERRUPT, ppc440spe_dma_0_data.cap_mask);
++	dma_cap_set(DMA_MEMSET, ppc440spe_dma_0_data.cap_mask);
++	dma_cap_set(DMA_PQ_XOR, ppc440spe_dma_0_data.cap_mask);
++	dma_cap_set(DMA_PQ_ZERO_SUM, ppc440spe_dma_0_data.cap_mask);
++
++	ppc440spe_xor_channel.resource[0].start = (resource_size_t)(u32)xor_reg;
++	ppc440spe_xor_channel.resource[0].end =
++		ppc440spe_xor_channel.resource[0].start + XOR_MMAP_SIZE;
++	dma_cap_set(DMA_XOR, ppc440spe_xor_data.cap_mask);
++	dma_cap_set(DMA_PQ_XOR, ppc440spe_xor_data.cap_mask);
++	dma_cap_set(DMA_INTERRUPT, ppc440spe_xor_data.cap_mask);
++
++	printk(KERN_WARNING "440 config raid devs done\n");
++	return 0;
++
++err4:
++	iounmap(xor_reg);
++err3:
++	iounmap(dma_reg1);
++err2:
++	iounmap(dma_reg0);
++err1:
++	iounmap(i2o_reg);
++	return -ENOMEM;
++}
++
++/*
++ * 0xc02c81ac ppc440spe_register_raid_devices, arch_initcall (initcall table
++ * 0xc02d94a4, after dash31_setup_pdevs). The result of the configuration step is
++ * ignored: the two devices are registered on every path.
++ */
++static int __init ppc440spe_register_raid_devices(void)
++{
++	printk(KERN_WARNING "Calling ppc440spe_configure_raid_devices\n");
++	ppc440spe_configure_raid_devices();
++	printk(KERN_WARNING "Calling platform_add_devices\n");
++	platform_add_devices(ppc440spe_devs, ARRAY_SIZE(ppc440spe_devs));
++	printk(KERN_WARNING "ppc440spe_register_raid_devices done\n");
++	return 0;
++}
++arch_initcall(ppc440spe_register_raid_devices);
+--- a/arch/ppc/syslib/ppc4xx_pcie.h
++++ b/arch/ppc/syslib/ppc4xx_pcie.h
+@@ -0,0 +1,28 @@
++/*
++ * 4xx PCI Express layer used by the Dash31 board (DENX/AMCC vendor code, not
++ * reconstructed: identified only, see docs/kernel-dash31.md).
++ *
++ * INFERRED: the cards' kernel replaces 2.6.23's arch/ppc/syslib/ppc440spe_pcie.c
++ * (ppc440spe_init_pcie_rootport, ppc440spe_setup_pcie) with a 4xx PCIe layer whose
++ * kallsyms names are listed below. This header only declares the two entry points
++ * dash31.c calls, with the argument use seen at the call sites in
++ * 0xc02c7c40 dash31_setup_arch. File name and location are INFERRED.
++ *
++ *   0xc000c830 is_end_point            0xc000c9c4 pcie_write_config
++ *   0xc000c890 pcie_dmer_disable       0xc000ca84 ppc4xx_setup_pcie
++ *   0xc000c8b8 pcie_dmer_enable        0xc000cd84 ppc4xx_init_pcie_root_or_endport
++ *   0xc000c8e0 pcie_get_base           0xc000d100 pcie_read_config
++ *   0xc000c900 pcie_validate_bdf
++ */
++#ifndef __PPC_SYSLIB_PPC4XX_PCIE_H
++#define __PPC_SYSLIB_PPC4XX_PCIE_H
++
++#include <linux/pci.h>
++
++/* 0xc000cd84: r3 = port (1 or 2); 0 on success */
++extern int ppc4xx_init_pcie_root_or_endport(int port);
++
++/* 0xc000ca84: r3 = hose, r4 = port; 0 on success */
++extern int ppc4xx_setup_pcie(struct pci_controller *hose, int port);
++
++#endif /* __PPC_SYSLIB_PPC4XX_PCIE_H */
+--- a/drivers/mtd/maps/dash31.c
++++ b/drivers/mtd/maps/dash31.c
+@@ -0,0 +1,123 @@
++/*
++ * Mapping for the board flash of the Dash31 board (IntelliStar 2 HD cards):
++ * 16 MB CFI NOR (AMD/Fujitsu command set) at 0xff000000, "TSII Flash".
++ *
++ * Reconstructed from the cards' kernel image (Linux 2.6.23-rc9-g4f85bb5e,
++ * G:\i2cards\extracted\raw\decoder\kernel.gz, VA 0xC0000000 at offset 0):
++ *   0xc02d335c init_dash31 (module_init, initcall table 0xc02d95f0)
++ *   0xc02af404 map_info "TSII Flash" (.data), 0xc02af444 partition table
++ *   0xc02e9878 the probed mtd_info pointer (.bss)
++ * The exit routine is not in the image (built in, .exit.text discarded): INFERRED.
++ * File name INFERRED from CONFIG_MTD_DASH31 and the upstream 4xx map drivers
++ * (drivers/mtd/maps/ebony.c, ocotea.c, walnut.c).
++ *
++ * This program is free software; you can redistribute  it and/or modify it
++ * under  the terms of  the GNU General  Public License as published by the
++ * Free Software Foundation;  either version 2 of the  License, or (at your
++ * option) any later version.
++ */
++
++#include <linux/module.h>
++#include <linux/types.h>
++#include <linux/kernel.h>
++#include <linux/init.h>
++#include <linux/mtd/mtd.h>
++#include <linux/mtd/map.h>
++#include <linux/mtd/partitions.h>
++
++#include <asm/io.h>
++#include <asm/ibm44x.h>
++#include <platforms/4xx/dash31.h>
++
++static struct mtd_info *flash;
++
++static struct map_info dash31_map = {
++	.name =		"TSII Flash",
++	.size =		DASH31_FLASH_SIZE,
++	.bankwidth =	1,
++};
++
++/*
++ * 0xc02af444. "Persistent Settings" overlaps the end of "Kernel and Root FS"
++ * (0xa00000..0xc00000): that is how the table is in the binary.
++ */
++static struct mtd_partition dash31_partitions[] = {
++	{
++		.name =   "Kernel and Root FS",
++		.offset = 0x00000000,
++		.size =   0x00c00000,
++	},
++	{
++		.name =   "Persistent Settings",
++		.offset = 0x00a00000,
++		.size =   0x00380000,
++	},
++	{
++		.name =   "u-boot env",
++		.offset = 0x00f80000,
++		.size =   0x00040000,
++	},
++	{
++		.name =   "u-boot",
++		.offset = 0x00fc0000,
++		.size =   0x00040000,
++#ifndef CONFIG_MTD_DASH31_UBOOT_WRITEABLE
++		/* INFERRED: the cards' kernel has the option set (mask_flags 0) */
++		.mask_flags = MTD_WRITEABLE,
++#endif
++	}
++};
++
++/* 0xc02d335c init_dash31 (global symbol in the image) */
++int __init init_dash31(void)
++{
++	dash31_map.phys = DASH31_FLASH_BASE;
++	dash31_map.virt = ioremap(dash31_map.phys, dash31_map.size);
++
++	if (!dash31_map.virt) {
++		printk("Failed to ioremap flash\n");
++		return -EIO;
++	}
++
++	simple_map_init(&dash31_map);
++
++	/* TSTORM2 has the flash on an 8-bit bus, MISTRAL on a 16-bit bus
++	 * (U-Boot PB0CR, docs/u-boot.md section 3.2) */
++	flash = do_map_probe("cfi_probe", &dash31_map);
++	if (!flash) {
++		printk("map probe for 8bit flash failed. Trying 16 bit.\n");
++		dash31_map.bankwidth = 2;
++		simple_map_init(&dash31_map);
++		flash = do_map_probe("cfi_probe", &dash31_map);
++		if (!flash) {
++			printk("map probe for flash failed.\n");
++			iounmap(dash31_map.virt);
++			return -ENXIO;
++		}
++	}
++
++	flash->owner = THIS_MODULE;
++	add_mtd_partitions(flash, dash31_partitions,
++			   ARRAY_SIZE(dash31_partitions));
++	return 0;
++}
++
++/* INFERRED: not in the image (built in) */
++static void __exit cleanup_dash31(void)
++{
++	if (flash) {
++		del_mtd_partitions(flash);
++		map_destroy(flash);
++	}
++
++	if (dash31_map.virt) {
++		iounmap(dash31_map.virt);
++		dash31_map.virt = NULL;
++	}
++}
++
++module_init(init_dash31);
++module_exit(cleanup_dash31);
++
++MODULE_LICENSE("GPL");
++MODULE_DESCRIPTION("MTD map and partitions for the Dash31 (IntelliStar 2 HD) board flash");
+--- a/drivers/mtd/maps/Kconfig
++++ b/drivers/mtd/maps/Kconfig
+@@ -59,6 +59,19 @@
+ 	  Ignore this option if you use run-time physmap configuration
+ 	  (i.e., run-time calling physmap_configure()).
+ 
++config MTD_DASH31
++	tristate "Flash device mapped on the Dash31 board"
++	depends on MTD_CFI && DASH31 && MTD_PARTITIONS
++	help
++	  The 16 MB CFI NOR flash of the IntelliStar 2 HD cards (Dash31 board)
++	  with its fixed partition table.
++
++config MTD_DASH31_UBOOT_WRITEABLE
++	bool "Allow writing the u-boot partition"
++	depends on MTD_DASH31
++	help
++	  Without this option the "u-boot" partition is read-only.
++
+ config MTD_PHYSMAP_OF
+ 	tristate "Flash device in physical memory map based on OF description"
+ 	depends on PPC_OF && (MTD_CFI || MTD_JEDECPROBE || MTD_ROM)
+--- a/drivers/mtd/maps/Makefile
++++ b/drivers/mtd/maps/Makefile
+@@ -26,6 +26,7 @@
+ obj-$(CONFIG_MTD_CEIVA)		+= ceiva.o
+ obj-$(CONFIG_MTD_OCTAGON)	+= octagon-5066.o
+ obj-$(CONFIG_MTD_PHYSMAP)	+= physmap.o
++obj-$(CONFIG_MTD_DASH31)	+= dash31.o
+ obj-$(CONFIG_MTD_PHYSMAP_OF)	+= physmap_of.o
+ obj-$(CONFIG_MTD_PMC_MSP_EVM)   += pmcmsp-flash.o
+ obj-$(CONFIG_MTD_PMC_MSP_RAMROOT)+= pmcmsp-ramroot.o
+--- a/drivers/spi/Kconfig
++++ b/drivers/spi/Kconfig
+@@ -174,6 +174,22 @@
+ 	  the inbuilt hardware cannot provide the transfer mode, or
+ 	  where the board is using non hardware connected pins.
+ 
++config SPI_THUNDERSTORM
++	tristate "Dash31 GPIO SPI master, bus 0 (ThunderStorm)"
++	depends on SPI_MASTER && DASH31
++	select SPI_BITBANG
++	help
++	  Bit-banged SPI master on 440SPe GPIO0 pins 0-2 and 6 of the
++	  IntelliStar 2 HD cards (SPI bus 0, AT45 DataFlash).
++
++config SPI_NIELSEN
++	tristate "Dash31 GPIO SPI master, bus 1 (Nielsen)"
++	depends on SPI_MASTER && DASH31
++	select SPI_BITBANG
++	help
++	  Bit-banged SPI master on 440SPe GPIO0 pins 9-11 and 15 of the
++	  IntelliStar 2 HD cards (SPI bus 1, AT45 DataFlash).
++
+ config SPI_TXX9
+ 	tristate "Toshiba TXx9 SPI controller"
+ 	depends on SPI_MASTER && GENERIC_GPIO && CPU_TX49XX
+--- a/drivers/spi/Makefile
++++ b/drivers/spi/Makefile
+@@ -26,6 +26,8 @@
+ obj-$(CONFIG_SPI_S3C24XX_GPIO)		+= spi_s3c24xx_gpio.o
+ obj-$(CONFIG_SPI_S3C24XX)		+= spi_s3c24xx.o
+ obj-$(CONFIG_SPI_TXX9)			+= spi_txx9.o
++obj-$(CONFIG_SPI_THUNDERSTORM)		+= spi_thunderstorm.o
++obj-$(CONFIG_SPI_NIELSEN)		+= spi_nielsen.o
+ obj-$(CONFIG_SPI_XILINX)		+= xilinx_spi.o
+ # 	... add above this line ...
+ 
+--- a/drivers/spi/spi_nielsen.c
++++ b/drivers/spi/spi_nielsen.c
+@@ -0,0 +1,223 @@
++/*
++ * spi_nielsen: bit-banged SPI master on 440SPe GPIO0 pins, SPI bus 1 of the
++ * Dash31 board (IntelliStar 2 HD cards). Carries an AT45 DataFlash
++ * ("mtd_dataflash", chip select 0, arch/ppc/platforms/4xx/dash31.c).
++ *
++ * Reconstructed from the cards' kernel image (Linux 2.6.23-rc9-g4f85bb5e,
++ * G:\i2cards\extracted\raw\decoder\kernel.gz, VA 0xC0000000 at offset 0):
++ *   0xc016ea1c nielsen_spigpio_chipselect   0xc016f11c ..._txrx_mode0
++ *   0xc016ea68 nielsen_spigpio_remove       0xc016ef70 ..._txrx_mode1
++ *   0xc016eaac nielsen_spigpio_probe        0xc016edb4 ..._txrx_mode2
++ *   0xc02d35e0 nielsen_spigpio_init         0xc016ec08 ..._txrx_mode3
++ *   0xc02af8a4 platform_driver (.data), 0xc02e9884 driver instance pointer (.bss)
++ * The same code as spi_thunderstorm.c on other GPIO pins and bus number 1, plus a
++ * printk in the init routine. "Nielsen" names the cards' Nielsen FPGA subsystem
++ * (nielsen_fpga, see docs/INVENTORY.md).
++ * Derived from drivers/spi/spi_s3c24xx_gpio.c (Ben Dooks, Simtec): same function
++ * set and bitbang use, with the S3C24xx GPIO calls replaced by direct accesses to
++ * GPIO0_OR/GPIO0_IR. The source file name is INFERRED from CONFIG_SPI_NIELSEN.
++ * The exit routine is not in the image (built in): INFERRED.
++ *
++ * Copyright (c) 2006 Ben Dooks
++ * Copyright (c) 2006 Simtec Electronics
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 as
++ * published by the Free Software Foundation.
++ */
++
++#include <linux/kernel.h>
++#include <linux/init.h>
++#include <linux/delay.h>
++#include <linux/spinlock.h>
++#include <linux/workqueue.h>
++#include <linux/platform_device.h>
++
++#include <linux/spi/spi.h>
++#include <linux/spi/spi_bitbang.h>
++
++#include <asm/io.h>
++#include <asm/ibm44x.h>
++#include <platforms/4xx/dash31.h>
++
++/* GPIO0 registers (word index into the ioremapped block) */
++#define GPIO0_OR	0	/* output */
++#define GPIO0_IR	7	/* input, offset 0x1c */
++
++/* GPIO0 pins of bus 0 (PowerPC bit numbering: GPIO n = 0x80000000 >> n) */
++#define NI_SCK		0x00400000	/* GPIO9 */
++#define NI_MOSI		0x00200000	/* GPIO10 */
++#define NI_CS		0x00100000	/* GPIO11, active low (chipselect) */
++#define NI_GPIO12	0x00080000	/* GPIO12, driven high by probe, see below */
++#define NI_GPIO13	0x00040000	/* GPIO13, driven low by probe (use unknown) */
++#define NI_GPIO14	0x00020000	/* GPIO14, driven low by probe (use unknown) */
++#define NI_MISO		0x00010000	/* GPIO15, input */
++
++struct nielsen_spigpio {
++	struct spi_bitbang	 bitbang;	/* 0x00 */
++	struct platform_device	*dev;		/* 0x40 */
++	volatile u32		*regs;		/* 0x44: GPIO0 */
++	/* INFERRED: spi_alloc_master() is asked for 0x78 bytes; 0x48..0x77 are never
++	 * accessed by the driver */
++	u32			 unused[12];
++};
++
++/* 0xc02e9884: the probed instance, used for spi_devices without controller_data */
++static struct nielsen_spigpio *nielsen_sp;
++
++static inline struct nielsen_spigpio *spidev_to_sg(struct spi_device *spi)
++{
++	if (spi->controller_data == NULL)
++		spi->controller_data = nielsen_sp;
++	return spi->controller_data;
++}
++
++static inline void setsck(struct spi_device *dev, int on)
++{
++	struct nielsen_spigpio *sg = spidev_to_sg(dev);
++
++	if (on)
++		sg->regs[GPIO0_OR] |= NI_SCK;
++	else
++		sg->regs[GPIO0_OR] &= ~NI_SCK;
++}
++
++static inline void setmosi(struct spi_device *dev, int on)
++{
++	struct nielsen_spigpio *sg = spidev_to_sg(dev);
++
++	if (on)
++		sg->regs[GPIO0_OR] |= NI_MOSI;
++	else
++		sg->regs[GPIO0_OR] &= ~NI_MOSI;
++}
++
++static inline u32 getmiso(struct spi_device *dev)
++{
++	struct nielsen_spigpio *sg = spidev_to_sg(dev);
++
++	return (sg->regs[GPIO0_IR] & NI_MISO) ? 1 : 0;
++}
++
++#define spidelay(x) ndelay(x)
++
++#define	EXPAND_BITBANG_TXRX
++#include <linux/spi/spi_bitbang.h>
++
++
++static u32 nielsen_spigpio_txrx_mode0(struct spi_device *spi,
++					   unsigned nsecs, u32 word, u8 bits)
++{
++	return bitbang_txrx_be_cpha0(spi, nsecs, 0, word, bits);
++}
++
++static u32 nielsen_spigpio_txrx_mode1(struct spi_device *spi,
++					   unsigned nsecs, u32 word, u8 bits)
++{
++	return bitbang_txrx_be_cpha1(spi, nsecs, 0, word, bits);
++}
++
++static u32 nielsen_spigpio_txrx_mode2(struct spi_device *spi,
++					   unsigned nsecs, u32 word, u8 bits)
++{
++	return bitbang_txrx_be_cpha0(spi, nsecs, 1, word, bits);
++}
++
++static u32 nielsen_spigpio_txrx_mode3(struct spi_device *spi,
++					   unsigned nsecs, u32 word, u8 bits)
++{
++	return bitbang_txrx_be_cpha1(spi, nsecs, 1, word, bits);
++}
++
++static void nielsen_spigpio_chipselect(struct spi_device *dev, int value)
++{
++	struct nielsen_spigpio *sg = spidev_to_sg(dev);
++
++	if (value)
++		sg->regs[GPIO0_OR] &= ~NI_CS;	/* BITBANG_CS_ACTIVE: low */
++	else
++		sg->regs[GPIO0_OR] |= NI_CS;
++}
++
++static int nielsen_spigpio_probe(struct platform_device *dev)
++{
++	struct spi_master	*master;
++	struct nielsen_spigpio *sp;
++
++	master = spi_alloc_master(&dev->dev, sizeof(struct nielsen_spigpio));
++	if (master == NULL) {
++		dev_err(&dev->dev, "failed to allocate spi master\n");
++		return -ENOMEM;
++	}
++
++	master->bus_num = 1;
++	master->num_chipselect = 1;
++
++	sp = spi_master_get_devdata(master);
++	nielsen_sp = sp;
++
++	platform_set_drvdata(dev, sp);
++
++	/* setup spi bitbang adaptor */
++	sp->bitbang.master = spi_master_get(master);
++	sp->bitbang.chipselect = nielsen_spigpio_chipselect;
++
++	sp->bitbang.txrx_word[SPI_MODE_0] = nielsen_spigpio_txrx_mode0;
++	sp->bitbang.txrx_word[SPI_MODE_1] = nielsen_spigpio_txrx_mode1;
++	sp->bitbang.txrx_word[SPI_MODE_2] = nielsen_spigpio_txrx_mode2;
++	sp->bitbang.txrx_word[SPI_MODE_3] = nielsen_spigpio_txrx_mode3;
++
++	sp->regs = ioremap64(DASH31_GPIO0_BASE, DASH31_GPIO0_SIZE);
++	sp->dev = dev;
++
++	/* set state of spi pins: clock and data low, chip select high */
++	sp->regs[GPIO0_OR] &= ~NI_SCK;
++	sp->regs[GPIO0_OR] &= ~NI_MOSI;
++	sp->regs[GPIO0_OR] &= ~NI_GPIO13;
++	sp->regs[GPIO0_OR] &= ~NI_GPIO14;
++	/* The binary deasserts GPIO12 here, one bit above the chip select that
++	 * nielsen_spigpio_chipselect drives (GPIO11); spi_thunderstorm.c deasserts
++	 * its own chip select at this point. Kept as in the binary. */
++	sp->regs[GPIO0_OR] &= ~NI_GPIO12;
++	sp->regs[GPIO0_OR] |= NI_GPIO12;
++
++	/* the board's chips are registered by dash31.c (spi_register_board_info) */
++	return spi_bitbang_start(&sp->bitbang);
++}
++
++static int nielsen_spigpio_remove(struct platform_device *dev)
++{
++	struct nielsen_spigpio *sp = platform_get_drvdata(dev);
++
++	spi_bitbang_stop(&sp->bitbang);
++	spi_master_put(sp->bitbang.master);
++
++	return 0;
++}
++
++static struct platform_driver nielsen_spigpio_drv = {
++	.probe		= nielsen_spigpio_probe,
++	.remove		= nielsen_spigpio_remove,
++	.driver		= {
++		.name	= "spi_nielsen",
++		.bus	= &platform_bus_type,
++		.owner	= THIS_MODULE,
++	},
++};
++
++static int __init nielsen_spigpio_init(void)
++{
++	printk(KERN_INFO "Nielsen spi init\n");
++	return platform_driver_register(&nielsen_spigpio_drv);
++}
++
++static void __exit nielsen_spigpio_exit(void)
++{
++	platform_driver_unregister(&nielsen_spigpio_drv);
++}
++
++module_init(nielsen_spigpio_init);
++module_exit(nielsen_spigpio_exit);
++
++MODULE_DESCRIPTION("Dash31 GPIO SPI master (bus 1, Nielsen)");
++MODULE_LICENSE("GPL");
+--- a/drivers/spi/spi_thunderstorm.c
++++ b/drivers/spi/spi_thunderstorm.c
+@@ -0,0 +1,215 @@
++/*
++ * spi_thunderstorm: bit-banged SPI master on 440SPe GPIO0 pins, SPI bus 0 of the
++ * Dash31 board (IntelliStar 2 HD cards). Carries an AT45 DataFlash
++ * ("mtd_dataflash", chip select 0, arch/ppc/platforms/4xx/dash31.c).
++ *
++ * Reconstructed from the cards' kernel image (Linux 2.6.23-rc9-g4f85bb5e,
++ * G:\i2cards\extracted\raw\decoder\kernel.gz, VA 0xC0000000 at offset 0):
++ *   0xc016e15c thunderstorm_spigpio_chipselect   0xc016e860 ..._txrx_mode0
++ *   0xc016e1a8 thunderstorm_spigpio_remove       0xc016e6b4 ..._txrx_mode1
++ *   0xc016e1ec thunderstorm_spigpio_probe        0xc016e4f8 ..._txrx_mode2
++ *   0xc02d35b8 thunderstorm_spigpio_init         0xc016e34c ..._txrx_mode3
++ *   0xc02af7f8 platform_driver (.data), 0xc02e9880 driver instance pointer (.bss)
++ * Derived from drivers/spi/spi_s3c24xx_gpio.c (Ben Dooks, Simtec): same function
++ * set and bitbang use, with the S3C24xx GPIO calls replaced by direct accesses to
++ * GPIO0_OR/GPIO0_IR. The source file name is INFERRED from CONFIG_SPI_THUNDERSTORM.
++ * The exit routine is not in the image (built in): INFERRED.
++ *
++ * Copyright (c) 2006 Ben Dooks
++ * Copyright (c) 2006 Simtec Electronics
++ *
++ * This program is free software; you can redistribute it and/or modify
++ * it under the terms of the GNU General Public License version 2 as
++ * published by the Free Software Foundation.
++ */
++
++#include <linux/kernel.h>
++#include <linux/init.h>
++#include <linux/delay.h>
++#include <linux/spinlock.h>
++#include <linux/workqueue.h>
++#include <linux/platform_device.h>
++
++#include <linux/spi/spi.h>
++#include <linux/spi/spi_bitbang.h>
++
++#include <asm/io.h>
++#include <asm/ibm44x.h>
++#include <platforms/4xx/dash31.h>
++
++/* GPIO0 registers (word index into the ioremapped block) */
++#define GPIO0_OR	0	/* output */
++#define GPIO0_IR	7	/* input, offset 0x1c */
++
++/* GPIO0 pins of bus 0 (PowerPC bit numbering: GPIO n = 0x80000000 >> n) */
++#define TS_SCK		0x80000000	/* GPIO0 */
++#define TS_MOSI		0x40000000	/* GPIO1 */
++#define TS_CS		0x20000000	/* GPIO2, active low */
++#define TS_GPIO4	0x08000000	/* GPIO4, driven low by probe (use unknown) */
++#define TS_GPIO5	0x04000000	/* GPIO5, driven low by probe (use unknown) */
++#define TS_MISO		0x02000000	/* GPIO6, input */
++
++struct thunderstorm_spigpio {
++	struct spi_bitbang	 bitbang;	/* 0x00 */
++	struct platform_device	*dev;		/* 0x40 */
++	volatile u32		*regs;		/* 0x44: GPIO0 */
++	/* INFERRED: spi_alloc_master() is asked for 0x78 bytes; 0x48..0x77 are never
++	 * accessed by the driver */
++	u32			 unused[12];
++};
++
++/* 0xc02e9880: the probed instance, used for spi_devices without controller_data */
++static struct thunderstorm_spigpio *thunderstorm_sp;
++
++static inline struct thunderstorm_spigpio *spidev_to_sg(struct spi_device *spi)
++{
++	if (spi->controller_data == NULL)
++		spi->controller_data = thunderstorm_sp;
++	return spi->controller_data;
++}
++
++static inline void setsck(struct spi_device *dev, int on)
++{
++	struct thunderstorm_spigpio *sg = spidev_to_sg(dev);
++
++	if (on)
++		sg->regs[GPIO0_OR] |= TS_SCK;
++	else
++		sg->regs[GPIO0_OR] &= ~TS_SCK;
++}
++
++static inline void setmosi(struct spi_device *dev, int on)
++{
++	struct thunderstorm_spigpio *sg = spidev_to_sg(dev);
++
++	if (on)
++		sg->regs[GPIO0_OR] |= TS_MOSI;
++	else
++		sg->regs[GPIO0_OR] &= ~TS_MOSI;
++}
++
++static inline u32 getmiso(struct spi_device *dev)
++{
++	struct thunderstorm_spigpio *sg = spidev_to_sg(dev);
++
++	return (sg->regs[GPIO0_IR] & TS_MISO) ? 1 : 0;
++}
++
++#define spidelay(x) ndelay(x)
++
++#define	EXPAND_BITBANG_TXRX
++#include <linux/spi/spi_bitbang.h>
++
++
++static u32 thunderstorm_spigpio_txrx_mode0(struct spi_device *spi,
++					   unsigned nsecs, u32 word, u8 bits)
++{
++	return bitbang_txrx_be_cpha0(spi, nsecs, 0, word, bits);
++}
++
++static u32 thunderstorm_spigpio_txrx_mode1(struct spi_device *spi,
++					   unsigned nsecs, u32 word, u8 bits)
++{
++	return bitbang_txrx_be_cpha1(spi, nsecs, 0, word, bits);
++}
++
++static u32 thunderstorm_spigpio_txrx_mode2(struct spi_device *spi,
++					   unsigned nsecs, u32 word, u8 bits)
++{
++	return bitbang_txrx_be_cpha0(spi, nsecs, 1, word, bits);
++}
++
++static u32 thunderstorm_spigpio_txrx_mode3(struct spi_device *spi,
++					   unsigned nsecs, u32 word, u8 bits)
++{
++	return bitbang_txrx_be_cpha1(spi, nsecs, 1, word, bits);
++}
++
++static void thunderstorm_spigpio_chipselect(struct spi_device *dev, int value)
++{
++	struct thunderstorm_spigpio *sg = spidev_to_sg(dev);
++
++	if (value)
++		sg->regs[GPIO0_OR] &= ~TS_CS;	/* BITBANG_CS_ACTIVE: low */
++	else
++		sg->regs[GPIO0_OR] |= TS_CS;
++}
++
++static int thunderstorm_spigpio_probe(struct platform_device *dev)
++{
++	struct spi_master	*master;
++	struct thunderstorm_spigpio *sp;
++
++	master = spi_alloc_master(&dev->dev, sizeof(struct thunderstorm_spigpio));
++	if (master == NULL) {
++		dev_err(&dev->dev, "failed to allocate spi master\n");
++		return -ENOMEM;
++	}
++
++	master->bus_num = 0;
++	master->num_chipselect = 1;
++
++	sp = spi_master_get_devdata(master);
++	thunderstorm_sp = sp;
++
++	platform_set_drvdata(dev, sp);
++
++	/* setup spi bitbang adaptor */
++	sp->bitbang.master = spi_master_get(master);
++	sp->bitbang.chipselect = thunderstorm_spigpio_chipselect;
++
++	sp->bitbang.txrx_word[SPI_MODE_0] = thunderstorm_spigpio_txrx_mode0;
++	sp->bitbang.txrx_word[SPI_MODE_1] = thunderstorm_spigpio_txrx_mode1;
++	sp->bitbang.txrx_word[SPI_MODE_2] = thunderstorm_spigpio_txrx_mode2;
++	sp->bitbang.txrx_word[SPI_MODE_3] = thunderstorm_spigpio_txrx_mode3;
++
++	sp->regs = ioremap64(DASH31_GPIO0_BASE, DASH31_GPIO0_SIZE);
++	sp->dev = dev;
++
++	/* set state of spi pins: clock and data low, chip select high */
++	sp->regs[GPIO0_OR] &= ~TS_SCK;
++	sp->regs[GPIO0_OR] &= ~TS_MOSI;
++	sp->regs[GPIO0_OR] &= ~TS_GPIO4;
++	sp->regs[GPIO0_OR] &= ~TS_GPIO5;
++	sp->regs[GPIO0_OR] &= ~TS_CS;
++	sp->regs[GPIO0_OR] |= TS_CS;
++
++	/* the board's chips are registered by dash31.c (spi_register_board_info) */
++	return spi_bitbang_start(&sp->bitbang);
++}
++
++static int thunderstorm_spigpio_remove(struct platform_device *dev)
++{
++	struct thunderstorm_spigpio *sp = platform_get_drvdata(dev);
++
++	spi_bitbang_stop(&sp->bitbang);
++	spi_master_put(sp->bitbang.master);
++
++	return 0;
++}
++
++static struct platform_driver thunderstorm_spigpio_drv = {
++	.probe		= thunderstorm_spigpio_probe,
++	.remove		= thunderstorm_spigpio_remove,
++	.driver		= {
++		.name	= "spi_thunderstorm",
++		.bus	= &platform_bus_type,
++		.owner	= THIS_MODULE,
++	},
++};
++
++static int __init thunderstorm_spigpio_init(void)
++{
++	return platform_driver_register(&thunderstorm_spigpio_drv);
++}
++
++static void __exit thunderstorm_spigpio_exit(void)
++{
++	platform_driver_unregister(&thunderstorm_spigpio_drv);
++}
++
++module_init(thunderstorm_spigpio_init);
++module_exit(thunderstorm_spigpio_exit);
++
++MODULE_DESCRIPTION("Dash31 GPIO SPI master (bus 0)");
++MODULE_LICENSE("GPL");
+--- a/include/asm-ppc/ibm4xx.h
++++ b/include/asm-ppc/ibm4xx.h
+@@ -101,6 +101,10 @@
+ #include <platforms/4xx/yucca.h>
+ #endif
+ 
++#if defined(CONFIG_DASH31)
++#include <platforms/4xx/dash31.h>
++#endif
++
+ #if defined(CONFIG_OCOTEA)
+ #include <platforms/4xx/ocotea.h>
+ #endif
+--- a/include/asm-ppc/ibm_ocp.h
++++ b/include/asm-ppc/ibm_ocp.h
+@@ -67,9 +67,38 @@
+ 	u8	mac_addr[6];	/* EMAC mac address */
+ 	u32	phy_map;	/* EMAC phy map */
+ 	u32	phy_feat_exc;	/* Excluded PHY features */
++	/*
++	 * Cards' kernel (DENX tree): EMAC interrupt-coalescing IRQs, at offsets
++	 * 0x3c/0x40 (0xc00134b4 show_emac_txcoal_irq reads 0x3c,
++	 * 0xc001347c show_emac_rxcoal_irq reads 0x40). Not in 2.6.23.
++	 */
++	int	txcoal_irq;	/* Interrupt coalescence TX IRQ */
++	int	rxcoal_irq;	/* Interrupt coalescence RX IRQ */
+ };
+ 
+ /* Sysfs support */
++/*
++ * Cards' kernel (DENX tree): the attributes are kept in a NULL-terminated array
++ * (0xc02a2c90, 15 entries) and created in a loop; a failure is reported and the
++ * attributes created so far are removed again (0xc001388c ocp_show_emac_data,
++ * 0xc00137c4 ocp_show_mal_data with the array at 0xc02a2c6c, 0xc0013228
++ * ocp_show_iic_data). 2.6.23 calls device_create_file() once per attribute and
++ * ignores the result. Macro and array names INFERRED.
++ */
++#define OCP_SYSFS_CREATE_FILES(attrs)					\
++{									\
++	int i;								\
++									\
++	for (i = 0; attrs[i]; i++) {					\
++		if (device_create_file(dev, attrs[i])) {		\
++			dev_err(dev, "Failed creating device attrs\n");	\
++			while (i--)					\
++				device_remove_file(dev, attrs[i]);	\
++			return;						\
++		}							\
++	}								\
++}
++
+ #define OCP_SYSFS_EMAC_DATA()						\
+ OCP_SYSFS_ADDTL(struct ocp_func_emac_data, "%d\n", emac, rgmii_idx)	\
+ OCP_SYSFS_ADDTL(struct ocp_func_emac_data, "%d\n", emac, rgmii_mux)	\
+@@ -84,23 +113,30 @@
+ OCP_SYSFS_ADDTL(struct ocp_func_emac_data, "%d\n", emac, phy_mode)	\
+ OCP_SYSFS_ADDTL(struct ocp_func_emac_data, "0x%08x\n", emac, phy_map)	\
+ OCP_SYSFS_ADDTL(struct ocp_func_emac_data, "0x%08x\n", emac, phy_feat_exc)\
++OCP_SYSFS_ADDTL(struct ocp_func_emac_data, "%d\n", emac, txcoal_irq)	\
++OCP_SYSFS_ADDTL(struct ocp_func_emac_data, "%d\n", emac, rxcoal_irq)	\
++									\
++static struct device_attribute *ocp_emac_attrs[] = {			\
++	&dev_attr_emac_rgmii_idx,					\
++	&dev_attr_emac_rgmii_mux,					\
++	&dev_attr_emac_zmii_idx,					\
++	&dev_attr_emac_zmii_mux,					\
++	&dev_attr_emac_mal_idx,						\
++	&dev_attr_emac_mal_rx_chan,					\
++	&dev_attr_emac_mal_tx_chan,					\
++	&dev_attr_emac_wol_irq,						\
++	&dev_attr_emac_mdio_idx,					\
++	&dev_attr_emac_tah_idx,						\
++	&dev_attr_emac_phy_mode,					\
++	&dev_attr_emac_phy_map,						\
++	&dev_attr_emac_phy_feat_exc,					\
++	&dev_attr_emac_txcoal_irq,					\
++	&dev_attr_emac_rxcoal_irq,					\
++	NULL								\
++};									\
+ 									\
+ void ocp_show_emac_data(struct device *dev)				\
+-{									\
+-	device_create_file(dev, &dev_attr_emac_rgmii_idx);		\
+-	device_create_file(dev, &dev_attr_emac_rgmii_mux);		\
+-	device_create_file(dev, &dev_attr_emac_zmii_idx);		\
+-	device_create_file(dev, &dev_attr_emac_zmii_mux);		\
+-	device_create_file(dev, &dev_attr_emac_mal_idx);		\
+-	device_create_file(dev, &dev_attr_emac_mal_rx_chan);		\
+-	device_create_file(dev, &dev_attr_emac_mal_tx_chan);		\
+-	device_create_file(dev, &dev_attr_emac_wol_irq);		\
+-	device_create_file(dev, &dev_attr_emac_mdio_idx);		\
+-	device_create_file(dev, &dev_attr_emac_tah_idx);		\
+-	device_create_file(dev, &dev_attr_emac_phy_mode);		\
+-	device_create_file(dev, &dev_attr_emac_phy_map);		\
+-	device_create_file(dev, &dev_attr_emac_phy_feat_exc);		\
+-}
++OCP_SYSFS_CREATE_FILES(ocp_emac_attrs)
+ 
+ /*
+  * PHY mode settings (EMAC <-> ZMII/RGMII bridge <-> PHY)
+@@ -174,17 +210,20 @@
+ OCP_SYSFS_ADDTL(struct ocp_func_mal_data, "%d\n", mal, serr_irq)	\
+ OCP_SYSFS_ADDTL(struct ocp_func_mal_data, "%d\n", mal, dcr_base)	\
+ 									\
++static struct device_attribute *ocp_mal_attrs[] = {			\
++	&dev_attr_mal_num_tx_chans,					\
++	&dev_attr_mal_num_rx_chans,					\
++	&dev_attr_mal_txeob_irq,					\
++	&dev_attr_mal_rxeob_irq,					\
++	&dev_attr_mal_txde_irq,						\
++	&dev_attr_mal_rxde_irq,						\
++	&dev_attr_mal_serr_irq,						\
++	&dev_attr_mal_dcr_base,						\
++	NULL								\
++};									\
++									\
+ void ocp_show_mal_data(struct device *dev)				\
+-{									\
+-	device_create_file(dev, &dev_attr_mal_num_tx_chans);		\
+-	device_create_file(dev, &dev_attr_mal_num_rx_chans);		\
+-	device_create_file(dev, &dev_attr_mal_txeob_irq);		\
+-	device_create_file(dev, &dev_attr_mal_rxeob_irq);		\
+-	device_create_file(dev, &dev_attr_mal_txde_irq);		\
+-	device_create_file(dev, &dev_attr_mal_rxde_irq);		\
+-	device_create_file(dev, &dev_attr_mal_serr_irq);		\
+-	device_create_file(dev, &dev_attr_mal_dcr_base);		\
+-}
++OCP_SYSFS_CREATE_FILES(ocp_mal_attrs)
+ 
+ /*
+  * IIC additional data and sysfs support
+@@ -198,7 +237,8 @@
+ 									\
+ void ocp_show_iic_data(struct device *dev)				\
+ {									\
+-	device_create_file(dev, &dev_attr_iic_fast_mode);		\
++	if (device_create_file(dev, &dev_attr_iic_fast_mode))		\
++		dev_err(dev, "Failed creating device attrs\n");		\
+ }
+ #endif /* __IBM_OCP_H__ */
+ #endif /* __KERNEL__ */
+--- a/include/asm-ppc/ppc440spe_adma.h
++++ b/include/asm-ppc/ppc440spe_adma.h
+@@ -0,0 +1,84 @@
++/*
++ * PPC440SPe DMA/XOR (RAID) engines: platform data and register offsets used by the
++ * board-side setup in arch/ppc/platforms/4xx/ppc440spe.c.
++ *
++ * The cards' kernel carries AMCC's ADMA driver (drivers/dma/ppc440spe-adma.c,
++ * CONFIG_AMCC_PPC440SPE_ADMA; third-party, identified, not reconstructed). Its
++ * headers are not part of the evidence. This file holds only what the platform
++ * code needs, with the values of the cards' kernel image (0xc02c81ac
++ * ppc440spe_register_raid_devices, data 0xc02a3068..0xc02a337c).
++ * File name and all macro names are INFERRED (AMCC 440SPe manual naming).
++ */
++#ifndef _PPC440SPE_ADMA_H
++#define _PPC440SPE_ADMA_H
++
++#include <linux/types.h>
++#include <linux/dmaengine.h>
++
++/* Engine IDs = platform device ids (0xc02a306c: 0, 0xc02a31ac: 2) */
++#define PPC440SPE_DMA0_ID	0
++#define PPC440SPE_DMA1_ID	1
++#define PPC440SPE_XOR_ID	2
++
++/*
++ * Platform data (0xc02a3198 DMA0, 0xc02a32d8 XOR): hw_id, capability mask set at
++ * boot, descriptor pool size (DMA0 0x4000, XOR 0x2000). 12 bytes; the 16-byte
++ * stride in .data is the alignment of the following struct platform_device.
++ */
++struct ppc440spe_adma_platform_data {
++	int hw_id;
++	dma_cap_mask_t cap_mask;
++	size_t pool_size;
++};
++
++/* Interrupts (resources at 0xc02a32f0 and 0xc02a3344) */
++#define DMA0_CS_FIFO_NEED_SERVICE	20
++#define DMA_ERROR			54
++#define XOR_INTERRUPT			63
++
++/* Register windows (ioremap arguments, 0xc02c8228..0xc02c8284) */
++#define I2O_MMAP_BASE		0x400100000ULL
++#define I2O_MMAP_SIZE		0xf4
++#define DMA0_MMAP_BASE		0x400100100ULL
++#define DMA1_MMAP_BASE		0x400100200ULL
++#define DMA_MMAP_SIZE		0x80
++#define XOR_MMAP_BASE		0x400200000ULL
++#define XOR_MMAP_SIZE		0x224
++
++/* I2O unit (little-endian registers) */
++#define I2O_IOPIM		0x54	/* interrupt mask */
++#define I2O_IFBAL		0xa4	/* FIFO base address, low */
++#define I2O_IFBAH		0xa8	/* FIFO base address, high */
++#define I2O_IFSIZ		0xac	/* FIFO sizes */
++#define I2O_IFSIZ_VALUE		0x101ff01f
++#define I2O_IOPIM_UNMASK	0x00000168
++
++/* DMA0/DMA1 (little-endian registers) */
++#define DMA_DSTS		0x10	/* status, write 1 to clear */
++#define DMA_FSIZ		0x14	/* FIFO size/threshold (INFERRED) */
++#define DMA_CFG			0x7c	/* configuration */
++#define DMA_FSIZ_VALUE		0x0d880000
++#define DMA_CFG_VALUE		0x000011fe
++
++/* XOR core (big-endian) */
++#define XOR_CRSR		0x200	/* command register set */
++#define XOR_CRRR		0x204	/* command register reset */
++#define XOR_IER			0x214	/* interrupt enable */
++#define XOR_CRSR_XASR_BIT	0x80000000
++#define XOR_CRSR_64BA_BIT	0x08000000
++#define XOR_IER_VALUE		0x00034002
++
++/* I2O base DCRs written after the FIFO setup (DCR numbers and values from the binary) */
++#define DCRN_I2O0_IBAL		0x4f
++#define DCRN_I2O0_IBAH		0x50
++#define I2O0_IBAL_VALUE		0x10a68000
++#define I2O0_IBAH_VALUE		0x00000008
++
++/* PCIe port 0 reset state (SDR0 indirect register 0x3a0, bit 0x01000000) */
++#define PESDR0_RCSSET		0x3a0
++#define PESDRx_RCSSET_RSTGU	0x01000000
++
++/* FIFO buffer: from the 32 KB kmalloc cache (INFERRED: requested size) */
++#define DMA_FIFO_BUF_SIZE	0x8000
++
++#endif /* _PPC440SPE_ADMA_H */

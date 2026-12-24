@@ -1,0 +1,22 @@
+LIBRARY TwcMSDKApi
+EXPORTS
+    TwcMSDKApi_MFXClose @1
+    TwcMSDKApi_MFXInit @2
+    TwcMSDKApi_MFXQueryIMPL @3
+    TwcMSDKApi_MFXQueryVersion @4
+    TwcMSDKApi_MFXVideoCORE_SetFrameAllocator @5
+    TwcMSDKApi_MFXVideoCORE_SyncOperation @6
+    TwcMSDKApi_MFXVideoENCODE_Close @7
+    TwcMSDKApi_MFXVideoENCODE_EncodeFrameAsync @8
+    TwcMSDKApi_MFXVideoENCODE_GetVideoParam @9
+    TwcMSDKApi_MFXVideoENCODE_Init @10
+    TwcMSDKApi_MFXVideoENCODE_Query @11
+    TwcMSDKApi_MFXVideoENCODE_QueryIOSurf @12
+    TwcMSDKApi_MFXVideoVPP_Close @13
+    TwcMSDKApi_MFXVideoVPP_GetVPPStat @14
+    TwcMSDKApi_MFXVideoVPP_GetVideoParam @15
+    TwcMSDKApi_MFXVideoVPP_Init @16
+    TwcMSDKApi_MFXVideoVPP_Query @17
+    TwcMSDKApi_MFXVideoVPP_QueryIOSurf @18
+    TwcMSDKApi_MFXVideoVPP_Reset @19
+    TwcMSDKApi_MFXVideoVPP_RunFrameVPPAsync @20

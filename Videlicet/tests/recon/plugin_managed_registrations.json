@@ -1,0 +1,30 @@
+{
+ "comment": "Managed C++/CLI plug-ins whose registration runs through the CLR (ida_plugin_parameters.py sees no evRegister* calls): catalog blocks from the stock PARAMETER GET responses in scratch/bulletinrem/lot8_stock_queries.txt (commands 11-13), target i2xD 7.4.5 viz.exe. I2PathRename/I2SceneExport folder I2, function type 2; VizRemotingService device type 10.",
+ "plugins": {
+  "I2PathRename.evp": [
+   "PLUGIN\tI2PathRename\t2\tI2\t1\t0\t0",
+   "PARAM\t8\t0\toldPath\tOld Path\t0\t25\t30\t0\t0\t0\t\t\t\t\t0",
+   "PARAM\t8\t0\tnewPath\tNew Path\t0\t25\t30\t0\t0\t0\t\t\t\t\t4",
+   "PARAM\t6\t0\tRename\tRename\t0\t0\t0\t0\t0\t0\t\t\t\t\t8",
+   "PARAM\t8\t0\tScenePath\tScene Path\t0\t128\t512\t0\t0\t0\t\t \t\t\t8",
+   "PARAM\t10\t0\tinfo\t\t0\t0\t0\t0\t0\t0\tPath Rename\\n\\nA plugin for the artists to easily change locations of assets from one catalog to another.\\n\t\t\t\t12"
+  ],
+  "I2SceneExport.evp": [
+   "PLUGIN\tI2SceneExport\t2\tI2\t1\t0\t0",
+   "PARAM\t5\t0\tResolution\tResolution\t0\t0\t0\t0\t0\t0\t\t\t\tHD (1920x1080)\u001fSD (720x486)\t0",
+   "PARAM\t8\t0\tScenePath\tScene Path\t0\t128\t512\t0\t0\t0\t\t \t\t\t4",
+   "PARAM\t11\t0\tSceneInfo\t\t0\t0\t0\t1024\t512\t0\t\t\t\t\t8",
+   "PARAM\t8\t0\tMetadata\tMetadata\t0\t128\t1024\t0\t0\t0\t\t\t\t\t12",
+   "PARAM\t6\t0\tAdvanced\tAdvanced\t0\t0\t0\t0\t0\t0\t\t\t\t\t16",
+   "PARAM\t6\t0\tDump\tDump Scene\t0\t0\t0\t0\t0\t0\t\t\t\t\t16",
+   "PARAM\t6\t0\tDumpFull\tDump Scene (Full)\t0\t0\t0\t0\t0\t0\t\t\t\t\t16",
+   "PARAM\t6\t0\tFixTextures\tFix Textures\t0\t0\t0\t0\t0\t0\t\t\t\t\t16",
+   "PARAM\t10\t0\tinfo\t\t0\t0\t0\t0\t0\t0\t                               Scene Export\\n\\nPurpose:\\n   The I2SceneExport plugin exports scene data and layouts into xml.\\n\\n\\nUsage:\\n\\n\\nParameters:\\n\\tMetadata: If not blank, this must be a series of name/value pairs\\n   separated by semicolons (;).  The names and values are separated by\\n   equals signs (=).  Example:\\n\\n       SceneType=DealerTag;BoxWidth=980;BoxHeight=640;MaxChars=40\\n\\n   The last name/value pair doesn't need to have a semicolon.\\n   The pairs will be written out to the XML file.  Using the above\\n   example, this element would be appended under the top-level\\n   <SceneRefs> element:\\n\\n       <Metadata>\\n\\n        <Item name=''SceneType'' value=''DealerTag'' />\\n\\n        <Item name=''BoxWidth'' value=''980''/>\\n\\n        <Item name=''BoxHeight'' value=''640''/>\\n\\n        <Item name=''MaxChars'' value=''40''/>\\n\\n     </Metadata>\\n\\n   For names, leading and trailing spaces are ignored; for values,\\n   they are not.\\n\t\t\t\t16"
+  ],
+  "VizRemotingService.evp": [
+   "PLUGIN\tVizRemotingService\t10\t\t1\t0\t0",
+   "PARAM\t8\t0\tname\tname\t0\t25\t30\t0\t0\t0\tRemoting Service\tA-Za-z0-9_/;*\t\t\t0",
+   "PARAM\t10\t0\tinfo\t\t0\t0\t0\t0\t0\t0\t\t\t\t\t4"
+  ]
+ }
+}

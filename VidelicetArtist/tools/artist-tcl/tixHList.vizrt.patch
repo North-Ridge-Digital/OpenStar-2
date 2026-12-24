@@ -1,0 +1,156 @@
+--- a/generic/tixHList.c
++++ b/generic/tixHList.c
+@@ -3408,9 +3408,6 @@
+ 		if (Tix_DItemHeight(iPtr) > iPtr->imagetext.imageH) {
+                     int diff = Tix_DItemHeight(iPtr) - iPtr->imagetext.imageH;
+ 		    branchY += diff /2;
+-                    if (diff % 2) {
+-                        branchY += 1;
+-                    }
+ 		}
+ 	    }
+ 	    else if (iPtr->imagetext.bitmap != None) {
+@@ -3419,9 +3416,6 @@
+ 		if (Tix_DItemHeight(iPtr) >iPtr->imagetext.bitmapH) {
+                     int diff = Tix_DItemHeight(iPtr) - iPtr->imagetext.bitmapH;
+ 		    branchY += diff /2;
+-                    if (diff % 2) {
+-                        branchY += 1;
+-                    }
+ 		}
+ 	    }
+ 	    else {
+@@ -3436,6 +3430,13 @@
+ 
+ 	/* X adjustment
+ 	 */
++	/* Vizrt's Tix 4.1.8 (tix4180.dll sub_1000FC00): the branch base never goes further right than half the indent
++	 * (the 0.8-compatible branch position) before the style pad is added. Stock 8.4.3 leaves it at imageW/2 and only
++	 * clamps the drawn x to the child indentation, which puts nested branch lines and indicators 9 px too far right
++	 * (the indicator overlaps the first icon). */
++	if (branchX > wPtr->indent/2) {
++	    branchX = wPtr->indent/2;
++	}
+ 	iconX = Tix_DItemPadX(iPtr);
+ 	branchX += Tix_DItemPadX(iPtr);
+ 
+@@ -3886,8 +3887,13 @@
+ 	selectX = x;
+     }
+ 
+-    if (chPtr->selected && wPtr->wideSelect) {
+-	Tk_Fill3DRectangle(wPtr->dispData.tkwin, drawable, wPtr->selectBorder,
++    /* Vizrt's Tix 4.1.8 (tix4180.dll sub_10010400, DrawElement): every selected element and every unselected one when
++     * -selectborderwidth is above 0 is drawn as a raised 3D box of the select / normal border over the first column's
++     * width; the display items are then drawn without a background fill (flags carry the foreground state only). With
++     * -selectborderwidth 0 the items fill their own background as stock Tix does. */
++    if (chPtr->selected || wPtr->selBorderWidth > 0) {
++	Tk_Fill3DRectangle(wPtr->dispData.tkwin, drawable,
++	        chPtr->selected ? wPtr->selectBorder : wPtr->border,
+ 	        selectX, y, selectWidth, chPtr->height, wPtr->selBorderWidth,
+ 	        TK_RELIEF_RAISED);
+         hasDrawnBackground = 1;
+@@ -3895,34 +3901,20 @@
+ 
+     if (chPtr->selected) {
+ 	flags0 |= TIX_DITEM_SELECTED_FG;
+-
+-	if (hasDrawnBackground) {
+-	    flags1 |= TIX_DITEM_SELECTED_FG;
+-        } else {
+-	    flags0 |= TIX_DITEM_SELECTED_BG;
+-            flags0 |= TIX_DITEM_NORMAL_BG;
+-	}
+-    } else {
++    } else if (!hasDrawnBackground) {
+         flags0 |= TIX_DITEM_NORMAL_BG;
+     }
+ 
+-    if (!hasDrawnBackground) {
+-        flags1 |= TIX_DITEM_NORMAL_BG;
+-    }
+-
+     if (chPtr == wPtr->anchor) {
+ 	flags0 |= TIX_DITEM_ACTIVE_FG;
+-
+-	if (hasDrawnBackground) {
+-            flags1 |= TIX_DITEM_ACTIVE_FG;
+-        } else {
++	if (!hasDrawnBackground) {
+ 	    flags0 |= TIX_DITEM_ACTIVE_BG;
+-            if (wPtr->hasFocus && !(wPtr->wideSelect)) {
+-                flags0 |= TIX_DITEM_ANCHOR;
+-            }
+ 	}
+     }
+ 
++    /* 4.1.8 passes the same foreground flags to every column */
++    flags1 = flags0;
++
+     if (chPtr == wPtr->dropSite) {
+         /*
+          * Draw a rectangle to indicate that this is a drop site.
+@@ -3959,20 +3951,33 @@
+ 		}
+ 	    }
+ 
+-            drawX = x;
+-            drawY = y;
+-            drawW = wPtr->actualSize[i].width;
+-            drawH = chPtr->height;
++            /* Vizrt's Tix 4.1.8 (tix4180.dll sub_10010400): the item is displayed inside the raised box, inset by
++             * selBorderWidth on every side; column 0 is further inset by the element's indent. 4.1.8 passes these
++             * already-offset coordinates to the display item (no separate x/y offset); 8.4.3's display proc adds
++             * xOffset/yOffset after aligning the item in the region, so the same rectangle is passed with zero
++             * offsets. Region height is chPtr->height - 2*selBorderWidth (the 1 px vertical shift of the content
++             * inside the raised box). */
++            drawX = x + wPtr->selBorderWidth;
++            drawY = y + wPtr->selBorderWidth;
++            drawW = wPtr->actualSize[i].width - 2*wPtr->selBorderWidth;
++            drawH = chPtr->height - 2*wPtr->selBorderWidth;
+ 
+-            drawOffX = wPtr->selBorderWidth;
+-            drawOffY = wPtr->selBorderWidth;
++            drawOffX = 0;
++            drawOffY = 0;
+ 
+             if (i == 0) {
+                 flags = flags0;
+-                drawOffX += chPtr->indent;
++                drawX += chPtr->indent;
++                drawW -= chPtr->indent;
+             } else {
+                 flags = flags1;
+             }
++            if (drawW < 1) {
++                drawW = 1;
++            }
++            if (drawH < 1) {
++                drawH = 1;
++            }
+ 
+ 	    Tix_DItemDisplay(drawable, iPtr, drawX, drawY, drawW, drawH,
+                     drawOffX, drawOffY, flags);
+@@ -3990,18 +3995,11 @@
+ 	x += wPtr->actualSize[i].width;
+     }
+ 
+-    if (chPtr == wPtr->anchor && wPtr->hasFocus && wPtr->wideSelect) {
+-	int ancX, ancY, ancW, ancH;
+-        ancX = selectX + wPtr->selBorderWidth;
+-        ancY = y       + wPtr->selBorderWidth;
+-	ancW = selectWidth   - 2*wPtr->selBorderWidth;
+-	ancH = chPtr->height - 2*wPtr->selBorderWidth;
+-
+-        /*
+-         * TODO: use a different anchorGC on normal background
+-         */
++    if (chPtr == wPtr->anchor) {
++	/* sub_10010400: around the whole select box (selectX, y, selectWidth - 1, height - 1), focused or not */
+ 	Tix_DrawAnchorLines(Tk_Display(wPtr->dispData.tkwin), drawable,
+-	        wPtr->anchorGC, ancX, ancY, ancW, ancH);
++	        wPtr->anchorGC, selectX, y,
++	        (unsigned) selectWidth - 1, (unsigned) chPtr->height - 1);
+     }
+ }
+ 

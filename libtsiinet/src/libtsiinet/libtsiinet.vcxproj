@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- C++/CLI reconstruction of libtsiinet.dll (namespace TWC.Tsii), the managed wrapper over libtsii.
+     Original: VC10 Debug, /clr (mixed), .NET Framework 4.0, x86, MSVCR100D; imports libtsii.dll.
+     Rebuilt with v143 against the net40 reference-assembly package; links the reconstructed
+     libtsii (G:\OS2\libtsii, a sibling repository) through the project reference below. -->
+<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{F22A615C-6102-4CDB-8263-05BC81836895}</ProjectGuid>
+    <Keyword>ManagedCProj</Keyword>
+    <RootNamespace>libtsiinet</RootNamespace>
+    <ProjectName>libtsiinet</ProjectName>
+    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <NuGetPackageRoot Condition="'$(NuGetPackageRoot)' == ''">$(UserProfile)\.nuget\packages\</NuGetPackageRoot>
+    <TargetFrameworkRootPath>$(NuGetPackageRoot)microsoft.netframework.referenceassemblies.net40\1.0.3\build</TargetFrameworkRootPath>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+    <LibtsiiRoot>$(ProjectDir)..\..\..\libtsii\</LibtsiiRoot>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CLRSupport>true</CLRSupport>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)bin\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)obj\$(Configuration)\</IntDir>
+    <TargetName>libtsiinet</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <!-- libtsii root: the native headers are included as "include/x.h" because they share file
+           names with the managed headers here. -->
+      <AdditionalIncludeDirectories>$(LibtsiiRoot);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;_USRDLL;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <SDLCheck>false</SDLCheck>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>Disabled</Optimization>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>MaxSpeed</Optimization>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <!-- AssemblyRef set of the original (minus Microsoft.VisualC 10.0, which only VC10 references). -->
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="stdafx.h" />
+    <ClInclude Include="board.h" />
+    <ClInclude Include="blender.h" />
+    <ClInclude Include="switcher.h" />
+    <ClInclude Include="offlinedecoder.h" />
+    <ClInclude Include="fileplayer.h" />
+    <ClInclude Include="util.h" />
+    <ClInclude Include="permissions.h" />
+    <ClInclude Include="performancestats.h" />
+    <ClInclude Include="videotimecode.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="stdafx.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="assemblyinfo.cpp" />
+    <ClCompile Include="util.cpp" />
+    <ClCompile Include="board.cpp" />
+    <ClCompile Include="blender.cpp" />
+    <ClCompile Include="switcher.cpp" />
+    <ClCompile Include="offlinedecoder.cpp" />
+    <ClCompile Include="fileplayer.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Links libtsii.lib (the dispatcher import library) from the reconstructed libtsii. -->
+    <ProjectReference Include="$(LibtsiiRoot)src\libtsii\libtsii.vcxproj">
+      <Project>{710C56A0-3402-41B1-A18B-A8BE4CAD8DFF}</Project>
+      <LinkLibraryDependencies>true</LinkLibraryDependencies>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <!-- libtsiinet.dll loads libtsii.dll, which loads a backend by bare name: keep all of them
+       next to the output. -->
+  <Target Name="CopyLibtsii" AfterTargets="Build">
+    <ItemGroup>
+      <LibtsiiDlls Include="$(LibtsiiRoot)bin\$(Configuration)\libtsii*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(LibtsiiDlls)" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

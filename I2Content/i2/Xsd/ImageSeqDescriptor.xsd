@@ -1,0 +1,95 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"  id="ImageSeqDescriptor">
+
+  <xs:element name="ImageSeqTypeDescriptor">
+
+    <xs:complexType>
+      <xs:all>
+        
+        <xs:element name="MaxImages" type="xs:positiveInteger" />
+        <xs:element name ="Gap" type="xs:positiveInteger" />
+        <xs:element name="ImagesInterval" type="xs:positiveInteger" />
+        <xs:element name="Expiration"  type="xs:positiveInteger" />
+        <xs:element name="DeletePadding" type="xs:positiveInteger" />
+        <xs:element name="FileNameDateFormat" type="xs:string" />
+        <xs:element name="CreateRadarStatisticsRecord" minOccurs="0">
+          <xs:simpleType>
+            <xs:restriction base="xs:string">
+              <xs:enumeration value="true" />
+              <xs:enumeration value="false" />              
+            </xs:restriction>
+          </xs:simpleType>
+        </xs:element>
+        
+        <xs:element name="LowerLeftLong" type="xs:decimal"/>
+        <xs:element name="LowerLeftLat" type="xs:decimal"/>
+        <xs:element name="UpperRightLong" type="xs:decimal"/>
+        <xs:element name="UpperRightLat" type="xs:decimal"/>
+        <xs:element name="EquidistantCylindricalMapProjection" />
+        <xs:element name="OriginalImageWidth"  type="xs:positiveInteger" />
+        <xs:element name="OriginalImageHeight"  type="xs:positiveInteger" />
+
+        <xs:element name="Steps">
+          <xs:complexType>
+            <xs:all>
+              <xs:element name="ImageScaler" minOccurs="0">
+                <xs:complexType>
+                  <xs:choice>
+                    <xs:element name="ColorAverageScale" />
+                    <xs:element name="FixedPaletteScale" />
+                  </xs:choice>
+                </xs:complexType>  
+              </xs:element>
+
+              <xs:element name="ImageAlphaCreator" minOccurs="0">
+                <xs:complexType>
+                  <xs:all>
+                    <xs:element name="Colors" />
+                    <xs:element name="MaxAlphaLevel" />
+                    <xs:element name="RGBMaskFlag">
+                      <xs:simpleType>
+                        <xs:restriction base="xs:string">
+                          <xs:enumeration value="True" />
+                          <xs:enumeration value="False" />
+                        </xs:restriction>
+                      </xs:simpleType>
+                    </xs:element>
+                  </xs:all>
+                </xs:complexType>
+              </xs:element>
+              
+              <xs:element name="ImageSmoother" minOccurs="0"/>
+              <xs:element name="ImageAlphaBlender" minOccurs="0">
+                <xs:complexType>
+                  <xs:all minOccurs="0">
+                    <xs:element name="OverlayFileName" />
+                    <xs:element name="X_Offset" />
+                    <xs:element name="Y_Offset" />
+                    <xs:element name="AlphaChannelNumber" />
+                    <xs:element name="ForcedAlphaVal" />
+                  </xs:all>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="ImageBorder" minOccurs="0">
+                <xs:complexType>
+                  <xs:all>
+                    <xs:element name="Left" type="xs:integer"/>
+                    <xs:element name="Right" type="xs:integer"/>
+                    <xs:element name="Bottom" type="xs:integer"/>
+                    <xs:element name="Top" type="xs:integer"/>
+                  </xs:all>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="PaletteScan" minOccurs="0"/>
+              <xs:element name="RadarStats" minOccurs="0"/>
+              <xs:element name="ImageSmootherExe" minOccurs="0"/>
+              <xs:element name="ImageGeoMaker" minOccurs="0"/>
+              <xs:element name="ImageGeoMakerWithKeys" minOccurs="0"/>            
+              
+            </xs:all>
+          </xs:complexType>          
+        </xs:element>
+      </xs:all>      
+    </xs:complexType>    
+  </xs:element>  
+</xs:schema>

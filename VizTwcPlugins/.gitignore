@@ -1,0 +1,11 @@
+bin/
+obj/
+**/obj/
+*.user
+*.aps
+tests/bin/
+.vs/
+*.i64
+__pycache__/
+tests/results/
+tests/SceneExport/results/

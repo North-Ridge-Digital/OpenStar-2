@@ -1,0 +1,31 @@
+# I2RoadLabelManager without a shapefile: Cut / Place error paths (0x10005960) and GUI (0x10004A10).
+load
+new
+call PLUGIN_GUI_STATUS
+print Cut: no I2Map above -> "can't get geo ref or image size"
+call PLUGIN_EXEC_ACTION 2
+print Place: DesignTargetContainer empty -> "dest not valid"
+call PLUGIN_EXEC_ACTION 3
+print Place: "#12" valid with I2DesignAutoLayout; two old designs deleted, a third child kept
+set DesignTargetContainer "#12"
+ret _api__get_objectid_from_objectid 12
+ret _api__object_valid 1 1 1 1 0
+ret _api__container_get_function 1 1 1 0
+call PLUGIN_EXEC_ACTION 3
+print Place: '#' missing -> dest stays invalid
+set DesignTargetContainer "12"
+ret _api__object_valid 0
+call PLUGIN_EXEC_ACTION 3
+print Cut: I2Map found two levels up but no georef
+ret _api__object_valid 1
+ret _api__container_get_function 0 0 1
+ret _api__container_get_georefClosest 0
+call PLUGIN_EXEC_ACTION 2
+print Cut: georef box but no texture
+ret _api__container_get_function 1
+ret _api__container_get_georefClosest 1
+ret _api__georef_getLonLatBBox 1
+ret _api__container_get_texture 0
+call PLUGIN_EXEC_ACTION 2
+call PLUGIN_SAVE
+call PLUGIN_CLEANUP_FUNCTION

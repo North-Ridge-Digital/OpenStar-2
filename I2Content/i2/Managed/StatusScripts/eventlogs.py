@@ -1,0 +1,2 @@
+# This file previously scanned the Windows event log and created xml nodes in status.xml for each event.
+# The results were not being used on starlog, and it was resulting in very large status.xml files in the starlog (which was slowing down the nightly scripts)

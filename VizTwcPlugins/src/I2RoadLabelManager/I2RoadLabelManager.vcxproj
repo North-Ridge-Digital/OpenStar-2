@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- I2RoadLabelManager.evp: TWC Viz 2.8 plugin (original: viz-plugins\I2RoadLabelManager, VC9, built /Od, no PDB shipped, 9 exports; imports shapelib.dll). -->
+<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32"><Configuration>Debug</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32"><Configuration>Release</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{0AABBBB5-2B21-5C77-9A28-2EE27213B5A2}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>I2RoadLabelManager</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+    <UseDebugLibraries Condition="'$(Configuration)'=='Debug'">true</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <Import Project="..\..\build\VizTwcPlugin.props" />
+  <PropertyGroup><TargetName>I2RoadLabelManager</TargetName></PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <!-- The original was compiled without optimisation (frame pointers, accessors not inlined, dead
+         `if (1)` branches kept); /Od keeps every float assignment a store, as in the original. -->
+    <ClCompile><Optimization>Disabled</Optimization><PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions></ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup>
+    <PreBuildEvent>
+      <!-- Import libraries for functions the vendored SDK/viz.lib do not provide (see the .def files). -->
+      <Command>lib.exe /nologo /machine:x86 /def:&quot;$(ProjectDir)shapelib.def&quot; /out:&quot;$(IntDir)shapelib.lib&quot;</Command>
+    </PreBuildEvent>
+    <Link><AdditionalDependencies>$(IntDir)shapelib.lib;%(AdditionalDependencies)</AdditionalDependencies></Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="I2RoadLabelManager.cpp" />
+    <ClInclude Include="I2RoadLabelManager.h" />
+    <ClInclude Include="..\common\road.h" />
+    <ClInclude Include="shapefil.h" />
+    <ResourceCompile Include="AssemblyInfo.rc" />
+    <None Include="shapelib.def" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

@@ -1,0 +1,42 @@
+# name|timeout s|stdin lines (\n separated, sent 1/s after 3 s; @line = via telnet)|arguments|flags
+# flags: shm = reaches TwcShmMemory_Init (Global\ shared memory; see run_cli_tests.sh);
+#        unelevated-only / elevated-only = run only in that mode
+help|20||--help
+help-all|20||--help-all
+help-gst|20||--help-gst
+bad-option|20||--nosuchoption|shm unelevated-only
+bad-int|20||--pri=abc|shm unelevated-only
+bad-videofmt|30||--videofmt=xyz --videoout=2 --bcstin=bars --usegfx=0 --localaudio=3
+start-sd|30||--videoout=2 --bcstin=bars --usegfx=0 --localaudio=3
+start-hdsd|30||--videofmt=hd+sd --videoout=2 --bcstin=bars --usegfx=0 --localaudio=3
+live-console|40|help\nver\nargs\nh\nemstatus\nvitc\nprcstatus\nq\n|--videoout=2 --bcstin=bars --usegfx=0 --localaudio=3 --emaudio=0
+live-rpcstatus|30|rpcstatus\n|--videoout=2 --bcstin=bars --usegfx=0 --localaudio=3 --emaudio=0
+live-telnet|40|@ver\n@args\n@h\n@prcstatus\nver\nq\n|--videoout=2 --bcstin=bars --usegfx=0 --localaudio=3 --emaudio=0
+live-gfx|40|ver\nviz\nq\n|--videoout=2 --bcstin=bars --usegfx=1 --localaudio=3 --emaudio=0|shm elevated-only
+# UDP / multicast transport-stream cases (loopback only; see run_cli_tests.sh "NETWORK SAFETY").
+# --encoutopt=6: software (libav) encoders + the TwcUdp sink (the unit's default 5 uses
+# QuickSync, which depends on the test machine's GPU).  udp:127.0.0.1 output is sent by
+# the program as multicast 239.9.9.9 on the loopback interface.  udp/in-sd.ts: MPEG-2
+# 720x480 + AC-3, program 1 (made with the SDK's gst-launch, docs/TESTS.md).
+live-udp-out-uc|45|~25\nq\n|--videoout=2 --bcstin=bars --usegfx=0 --localaudio=3 --emaudio=0 --encoutopt=6 --encout=udp:127.0.0.1:45030 --encoutif=127.0.0.1 --encoutttl=1 --encoutjoin=0|udpout=239.9.9.9:45030
+live-udp-out-mc|45|~25\nq\n|--videoout=2 --bcstin=bars --usegfx=0 --localaudio=3 --emaudio=0 --encoutopt=6 --encout=udp:239.255.42.20:45020 --encoutif=127.0.0.1 --encoutttl=1 --encoutjoin=0|udpout=239.255.42.20:45020
+# live-xd-2aud: the i2xD output layout (startup_Xd.cfg + PipelineEncoder.cfg: --videofmt=hhhs,
+# SD program 1 + HD program 2 in one transport stream) -> two audio pads on one enc_mux.
+# Regression for e504212 (audio scheduler ring left open after the first audio pad: the
+# rebuild crashed in mpegtsmux_pesh_age ~2 s after PLAYING).  --localmonitor=0 as on the
+# unit (with the local monitor the hd+sd attach fails to link in both builds); --emaudio=0
+# (TwcEmAudioMgr needs the Global\ section when not elevated); software encoders (6).
+live-xd-2aud|50|~40\nq\n|--videofmt=hhhs --uniquepids=3 --encoutpmtpid=120 --encoutvidpid=32 --encoutaudpid=33 --encoutvidpidhd=48 --encoutaudpidhd=49 --encoutpgm=1 --encoutpgmhd=2 --encoutvidbps=3500000 --encoutvidbpshd=12000000 --encouttotbps=0 --dolbycert=-1 --h264=0 --cirrus=0 --localmonitor=0 --emaudio=0 --videoout=2 --bcstin=bars --usegfx=0 --localaudio=3 --encoutopt=6 --encout=udp:239.255.42.20:45020 --encoutif=127.0.0.1 --encoutttl=1 --encoutjoin=0|udpout=239.255.42.20:45020
+live-udp-in-out-mc|50|~30\nq\n|--videoout=2 --bcstin=udp:239.255.42.10:45010 --bcstinif=127.0.0.1 --bcstpgm=1 --usegfx=0 --localaudio=3 --emaudio=0 --encoutopt=6 --encout=udp:239.255.42.20:45020 --encoutif=127.0.0.1 --encoutttl=1 --encoutjoin=0|udpin=239.255.42.10:45010:5:udp/in-sd.ts udpout=239.255.42.20:45020
+# live-xd-mixer: the i2xD layout with BOTH TwcAudioMixer sink pads live: SimViz (a local
+# synthetic Viz producer in the pipeline process) feeds graphics audio (6ch S32LE) through
+# gfx_aud_queue alongside the broadcast audio (bars), so gst_live_live_adder_chain actually
+# mixes two streams.  The run goes past 4.29 s of stream time (PTS > 2^32 ns).  Regression
+# for the mixer reconstruction bug fixed 2026-12-19: the high word of the ns/sample count
+# product used the high word of the timestamp instead of sign(rate), so from PTS 2^32 ns on
+# ns was garbage, the bounds check could be bypassed by 32-bit wrap and add_int32 was called
+# with an out-of-buffer pointer (AV in the swap8 stack run).  --gst-debug=2 raises the
+# liveadder category to warnings; mixerout keeps only liveadder diagnostics so the test does
+# not depend on thread interleaving (the old build emits hundreds of Mix! warnings, the
+# fixed and stock builds none).  --usegfx=1 needs the Global\ shared memory: shm, elevated.
+live-xd-mixer|40|~12\nq\n|--videofmt=hhhs --uniquepids=3 --encoutpmtpid=120 --encoutaudpid=33 --encoutvidpidhd=48 --encoutaudpidhd=49 --encoutpgm=1 --encoutpgmhd=2 --encoutvidbps=3500000 --encoutvidbpshd=12000000 --encouttotbps=0 --dolbycert=-1 --h264=0 --cirrus=0 --localmonitor=0 --emaudio=0 --videoout=2 --bcstin=bars --usegfx=1 --simviz=1 --gfxaudio=1 --localaudio=3 --encoutopt=6 --encout=udp:239.255.42.20:45020 --encoutif=127.0.0.1 --encoutttl=1 --encoutjoin=0 --gst-debug=2|shm elevated-only mixerout

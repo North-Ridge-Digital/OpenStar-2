@@ -1,0 +1,55 @@
+#! /bin/sh
+echo -n "Mounting filesystems: "
+/bin/mount -t proc proc /proc
+/bin/mount -t sysfs sys /sys
+if [ -f /proc/sys/kernel/hotplug ]; then
+ echo "/sbin/mdev" > /proc/sys/kernel/hotplug
+fi
+/sbin/mdev -s
+mkdir /dev/pts
+/bin/mount -t devpts devpts /dev/pts
+/bin/hostname I2Jr
+echo "done"
+echo -n "Starting syslog: "
+/sbin/syslogd -C
+/sbin/klogd
+echo "done"
+
+if [ -f /mnt/data/interfaces ]; then
+	cp /mnt/data/interfaces /etc/network
+fi
+
+if [ -x /twc/mac_read.arm ]; then
+	MAC_ADDR=`/twc/mac_read.arm`
+	echo "EEPROM MAC reads ${MAC_ADDR}"
+	if [ ${MAC_ADDR} != "ff:ff:ff:ff:ff:ff" ]; then
+		echo "Setting eth0 mac"
+		ifconfig eth0 hw ether ${MAC_ADDR}
+		logger "eth0 mac addr now ${MAC_ADDR}"
+	fi
+fi
+# echo "Bringing up network"
+# /sbin/ifup lo
+# /sbin/ifup eth0
+
+echo "Network up"
+
+# if ( [ -f /mnt/data/debug/run_ssh ] || [ ${RUN_SSH_SERVER:-0} = 1 ] ); then
+# echo "Starting SSH server"
+# /sbin/dropbear
+# fi
+
+grep 'dont_run' /proc/cmdline > /dev/null
+if [ "$?" == "0" ]; then 
+	exit 0
+fi
+
+if [ -x /mnt/data/debug/runme ]; then
+	echo "Running debug program"
+	/mnt/data/debug/runme > /dev/console 2>&1
+fi
+
+if [ ! -f /mnt/data/debug/dont_run ] && [ -x /twc/run ]; then
+	echo "Running TWC run script"
+	/twc/run
+fi

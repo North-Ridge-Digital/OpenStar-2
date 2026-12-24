@@ -1,0 +1,69 @@
+# plugin catalog: PLUGIN <kind> <name>, then PARAM <name> <type> <default> (0x.. raw bits, or escaped text for string types)
+PLUGIN FUNCTION 3DMapSetting
+PARAM overides0 8 {}
+PARAM overides1 8 {}
+PARAM overides2 8 {}
+PARAM ShowWhat 5 0x0
+PARAM GeographicCont 16 1/1
+PARAM cullingTh 5 0x2
+PARAM PolygonQuality 5 0x3
+PARAM PolygonQualityFactor 1 0x41a00000
+PARAM ShareData 5 0x1
+PARAM WorldResolution 5 0x0
+PARAM AdditionalRegionData 5 0x0
+PARAM RegionList 12 0x0
+PARAM AddControlChannelsHops 5 0x3
+PARAM AddControlChannelsDesignes 5 0x3
+PARAM AddControlChannelsHolders 5 0x0
+PARAM HopColor 2 0x4
+PARAM DesigneColor 2 0x4
+PARAM HolderColor 2 0x4
+PARAM windowActive 3 0x1
+PARAM windowMode 5 0x0
+PARAM windowUnits 5 0x0
+PARAM windowWidthPixels 2 0x3c9
+PARAM windowHeightPixels 2 0x1cd
+PARAM windowWidthPercents 1 0x428dc28f
+PARAM windowHeightPercents 1 0x426f999a
+PARAM windowOffsetPixelsX 2 0x0
+PARAM windowOffsetPixelsY 2 0x0
+PARAM windowOffsetPercentsX 1 0x0
+PARAM windowOffsetpercentsY 1 0x0
+PARAM controlWinMask 5 0x1
+PARAM windowMaskScale 1 0x42c80000
+PARAM showDebugWindowMask 3 0x0
+PARAM windowScaleX 1 0x3f355555
+PARAM windowScaleY 1 0x3f19447d
+PARAM HeightScale 1 0x3fc3dcfc
+PARAM SelectedRegion 8 Africa
+PARAM Rebuild 6 0x0
+PARAM Rebuild_Force_New 6 0x0
+PARAM StartAnalyzer 6 0x0
+PARAM StopAnalyzer 6 0x0
+PARAM info 10 0x0
+PLUGIN FUNCTION DataPool
+PARAM Data 11 
+PARAM Data1 8 
+PARAM DataRequest 8 
+PARAM DataOutput 8 
+PARAM DataCopy 8 
+PARAM DataLink 8 
+PARAM Dump 6 0x0
+PARAM DumpSpec 6 0x0
+PARAM Init 6 0x0
+PARAM Copy 6 0x0
+PARAM Link 6 0x0
+PARAM AutoCopy 3 0x0
+PARAM AutoLink 3 0x0
+PARAM UpdateOnLoad 3 0x0
+PARAM EnableUDP 3 0x0
+PARAM DebugUDP 3 0x0
+PARAM UDPHost 8 
+PARAM UDPPort 2 0x1bd4
+PARAM EnableMC 3 0x0
+PARAM DebugMC 3 0x0
+PARAM MCPort 2 0x1d4c
+PARAM MCAddress 8 230.1.1.1
+PARAM FrameNum 2 0x3
+PLUGIN FUNCTION ShowTimeCode
+PARAM info 10 0x0

@@ -1,0 +1,17 @@
+{
+  "name": "Lab Amber",
+  "base": "Lab Dark",
+  "shadow": 4,
+  "colors": {
+    "background": "#14110d",
+    "panel": "#27221b",
+    "panelShadow": "#40382c",
+    "field": "#1d1914",
+    "fieldHover": "#352e25",
+    "fieldActive": "#40372b",
+    "text": "#eee3d0",
+    "textDim": "#9a8e7a",
+    "accent": "#e0a03a",
+    "accentText": "#1d1408"
+  }
+}

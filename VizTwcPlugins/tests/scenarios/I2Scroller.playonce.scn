@@ -1,0 +1,32 @@
+# I2Scroller Play Once: first OnScrollEvent computes the Scroller speed
+# (Scroller width + content width) / ScrollTime clamped to [MinSpeed, MaxSpeed]; later events hide.
+# The host does not model bounding boxes or plugin parameter values (both 0 here), so the speed
+# comes out as 0/ScrollTime = 0 and is clamped to MinSpeed; the trace still shows the whole
+# container walk, the parameter names and the clamp result.
+load
+new
+set Mode 1
+set VariableSpeed 1
+set MinSpeed 0.5
+set MaxSpeed 20
+set ScrollTime 1800
+# valid(): RebuildNow(content) 1, its child 0 (the stub never changes ids, so a constant 1 would
+# recurse forever), content geometry 1, then hide container 1 (2nd event) and 0 (3rd event).
+ret _api__object_valid 1 0 1 1 0
+ret _api__get_objectid_local 101
+out _api__container_get_geometry 1 202
+ret _api__container_get_geometry 1
+print --- first scroll event: speed update
+call PLUGIN_EXEC_ACTION 2
+dump
+print --- second event: HideOnEndContainer "#55" valid -> set_active(0) on 55
+set HideOnEndContainer "#55"
+call PLUGIN_EXEC_ACTION 2
+print --- third event: hide container invalid -> own container hidden
+call PLUGIN_EXEC_ACTION 2
+dump
+print --- 'UDAT' resets the count: next event recomputes the speed (VariableSpeed off: nothing)
+set VariableSpeed 0
+call PLUGIN_DISPATCHER_CALLBACK 1430536532 0
+call PLUGIN_EXEC_ACTION 2
+dump

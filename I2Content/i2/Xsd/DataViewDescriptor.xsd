@@ -1,0 +1,128 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"  id="DataViewDescriptor">
+
+	<xs:element name="DataViewDescriptor">
+		<xs:complexType>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="Key" type="KeyType" minOccurs="0" maxOccurs="1"/>
+				<xs:element name="Var" type="VarType" minOccurs="0"  maxOccurs="unbounded"/>
+				<xs:element name="Field" type="FieldType"  minOccurs="0" maxOccurs="unbounded" />
+				<xs:element name="ConstField" type="ConstFieldType"  minOccurs="0" maxOccurs="unbounded"/>
+				<xs:element name="CondVar" type="CondVarType" minOccurs="0" maxOccurs="unbounded" />
+				<xs:element name="PyField" type="PyFieldType" minOccurs="0" maxOccurs="unbounded" />
+				<xs:element name="PyVar" type="PyFieldType" minOccurs="0" maxOccurs="unbounded" />
+			</xs:choice>
+			<xs:anyAttribute processContents="skip" />		
+		</xs:complexType>
+	</xs:element>
+
+	<xs:complexType name="KeyType">
+		<xs:sequence>
+			<xs:element name="KeyPart" type="xs:string"  maxOccurs="unbounded"/>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="VarType">
+		<xs:all>
+			<xs:element name="Name"  type="xs:string" minOccurs="1" />
+			<xs:element name="Path"  type="xs:string" minOccurs="1" />
+		</xs:all>
+	</xs:complexType>
+
+	<xs:complexType name="FieldType">
+		<xs:all>
+			<xs:element name="Name"  type="xs:string" minOccurs="1" />
+			<xs:element name="Path"  type="xs:string" minOccurs="1" />
+			<xs:element name="Description" type="xs:string" minOccurs="0"/>
+			<xs:element name="DataType" minOccurs="0">
+				<xs:complexType>
+					<xs:simpleContent>
+						<xs:extension base="xs:string">
+							<xs:anyAttribute processContents="skip" />
+						</xs:extension>
+					</xs:simpleContent>
+				</xs:complexType>
+			</xs:element>
+		</xs:all>
+		<xs:anyAttribute processContents="skip" />
+	</xs:complexType>
+
+	<xs:complexType name="ConstFieldType">
+		<xs:all>
+			<xs:element name="Name"  type="xs:string" />
+			<xs:element name="Value">
+				<xs:complexType mixed="true">
+					<xs:sequence>
+						<xs:any minOccurs="0" maxOccurs="unbounded" processContents="skip" />
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="Description" type="xs:string" minOccurs="0"/>
+			<xs:element name="DataType" minOccurs="0">
+				<xs:complexType>
+					<xs:simpleContent>
+						<xs:extension base="xs:string">
+							<xs:anyAttribute processContents="skip" />
+						</xs:extension>
+					</xs:simpleContent>
+				</xs:complexType>
+			</xs:element>
+		</xs:all>
+    <xs:anyAttribute processContents="skip" />
+  </xs:complexType>
+
+	<xs:complexType name="CondVarType">
+		<xs:choice maxOccurs="unbounded">      
+			<xs:element name="Name" type="xs:string"  maxOccurs="1"/>
+			<xs:element name="Case" maxOccurs="unbounded">
+				<xs:complexType>          
+					<xs:all>
+						<xs:element name="Path"    type="xs:string" minOccurs="1"/>
+						<xs:element name="Result"  type="xs:string" minOccurs="1"/>
+					</xs:all>          
+				</xs:complexType>
+			</xs:element>  
+			<xs:element name="Default" minOccurs="1"  maxOccurs="1">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="Result" type="xs:string" />
+					</xs:sequence>
+				</xs:complexType>
+			</xs:element>
+		</xs:choice>
+	</xs:complexType>
+
+	<xs:complexType name="PyFieldType">
+		<xs:choice maxOccurs="unbounded">
+			<xs:element name="Name"  type="xs:string" minOccurs="1" />
+			<xs:choice maxOccurs="1">
+				<xs:element name="Code"  type="xs:string" minOccurs="0" />
+				<xs:sequence>
+					<xs:element name="Script"  type="xs:string" minOccurs="0" />
+					<xs:element name="ScriptParam" minOccurs="0" maxOccurs="unbounded">
+						<xs:complexType>
+							<xs:all>
+								<xs:element name="Name"    type="xs:string" minOccurs="1"/>
+								<xs:element name="Value"  type="xs:string" minOccurs="1"/>
+							</xs:all>
+						</xs:complexType>
+					</xs:element>
+				</xs:sequence>
+			</xs:choice>
+			<xs:element name="EvaluateFunctionName"  type="xs:string" minOccurs="0" maxOccurs="1" />
+			<xs:element name="Description" type="xs:string" minOccurs="0"/>
+			<xs:element name="DataType" minOccurs="0">
+				<xs:complexType>
+					<xs:simpleContent>
+						<xs:extension base="xs:string">
+							<xs:anyAttribute processContents="skip" />
+						</xs:extension>
+					</xs:simpleContent>
+				</xs:complexType>
+			</xs:element>
+		</xs:choice>
+		<xs:anyAttribute processContents="skip" />
+	</xs:complexType>
+
+
+</xs:schema>

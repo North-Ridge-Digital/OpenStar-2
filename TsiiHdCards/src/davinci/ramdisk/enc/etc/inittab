@@ -1,0 +1,24 @@
+# /etc/inittab
+#
+# Copyright (C) 2001 Erik Andersen <andersen@codepoet.org>
+#
+# Note: BusyBox init doesn't support runlevels.  The runlevels field is
+# completely ignored by BusyBox init. If you want runlevels, use
+# sysvinit.
+#
+# Format for each entry: <id>:<runlevels>:<action>:<process>
+#
+# id        == tty to run on, or empty for /dev/console
+# runlevels == ignored
+# action    == one of sysinit, respawn, askfirst, wait, and once
+# process   == program to run
+
+# Startup the system
+::sysinit:/etc/init.d/rcS
+
+# Put a getty on the serial port
+ttyS0::askfirst:/sbin/getty -L 115200 ttyS0             # GENERIC_SERIAL
+::respawn:/sbin/getty -L 460800 /dev/pts/0              # Virtual terminal
+
+# Stuff to do before rebooting
+null::shutdown:/etc/init.d/rc0

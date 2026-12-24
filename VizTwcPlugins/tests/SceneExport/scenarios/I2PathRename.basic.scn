@@ -1,0 +1,9 @@
+# Registration, instance creation without a valid scene, every export.
+load
+new
+call PLUGIN_GUI_STATUS
+call PLUGIN_EXEC_PER_FIELD
+call PLUGIN_EXEC_ACTION 1
+call PLUGIN_SAVE
+dump
+call PLUGIN_CLEANUP_FUNCTION

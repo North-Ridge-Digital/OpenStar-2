@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    TWC.I2FSharpBaseLib (i2 7.4.5.1535; unchanged in IL since 7.1.0.19781): the product-rule evaluator, restored as F# source.
+    Compile order = original order, recovered from the PDB (see README.md, docs/compile-order.md).
+
+    Build:   dotnet build -c Release
+    Validate against the shipped binaries instead of the sibling OS2 projects
+    (I2Common pulls in the C++/CLI libtsiinet, which `dotnet build` cannot build):
+             dotnet build -c Release -p:UseOriginalBinaries=true
+  -->
+  <PropertyGroup>
+    <AssemblyName>TWC.I2FSharpBaseLib</AssemblyName>
+    <RootNamespace>TWC.I2.Rulesets</RootNamespace>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net40</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <Optimize>true</Optimize>
+    <DebugType>portable</DebugType>
+    <Deterministic>true</Deterministic>
+    <!-- Keep the F# metadata resources uncompressed (FSharpSignatureData.*/FSharpOptimizationData.*), as F# 2.0 wrote them. -->
+    <OtherFlags>$(OtherFlags) --compressmetadata-</OtherFlags>
+    <UseOriginalBinaries Condition="'$(UseOriginalBinaries)' == ''">false</UseOriginalBinaries>
+    <OriginalBinariesDir Condition="'$(OriginalBinariesDir)' == ''">I:\Program Files (x86)\TWC\i2\</OriginalBinariesDir>
+  </PropertyGroup>
+  <Import Project="..\..\..\Tools\fsharp\FSharp.Core40.targets" />
+  <ItemGroup>
+    <Compile Include="RuleEval.fs" />
+    <Compile Include="Intrinsics.fs" />
+    <Compile Include="Ruleset.fs" />
+    <Compile Include="XmlRulsetParser.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseOriginalBinaries)' != 'true'">
+    <ProjectReference Include="..\..\..\I2Common\src\I2Common\I2Common.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseOriginalBinaries)' == 'true'">
+    <Reference Include="I2Common"><HintPath>$(OriginalBinariesDir)I2Common.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

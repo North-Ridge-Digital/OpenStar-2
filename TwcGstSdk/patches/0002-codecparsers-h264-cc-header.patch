@@ -1,0 +1,43 @@
+--- a/gst-libs/gst/codecparsers/gsth264parser.h
++++ b/gst-libs/gst/codecparsers/gsth264parser.h
+@@ -115,8 +115,9 @@
+ typedef enum
+ {
+   GST_H264_SEI_BUF_PERIOD = 0,
+-  GST_H264_SEI_PIC_TIMING = 1
+-      /* and more...  */
++  GST_H264_SEI_PIC_TIMING = 1,
++  GST_H264_SEI_USER_DATA_T35 = 4,
++  GST_H264_SEI_CLOSED_CAPTIONING = 260
+ } GstH264SEIPayloadType;
+ 
+ /**
+@@ -656,6 +657,20 @@
+   guint8 vcl_initial_cpb_removal_delay_offset[32];
+ };
+ 
++typedef struct
++{
++  guint8 flags;
++  guint8 data[2];
++} GstH264CcPair;
++
++typedef struct
++{
++  guint8 cc_code;
++  guint8 hdrFlags;
++  guint8 marker;
++  GstH264CcPair pairs[32];
++} GstH264CcData;
++
+ struct _GstH264SEIMessage
+ {
+   GstH264SEIPayloadType payloadType;
+@@ -663,6 +678,7 @@
+   union {
+     GstH264BufferingPeriod buffering_period;
+     GstH264PicTiming pic_timing;
++    GstH264CcData cc_data;
+     /* ... could implement more */
+   } payload;
+ };

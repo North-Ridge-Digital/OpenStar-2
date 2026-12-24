@@ -1,0 +1,13 @@
+# Random3DObject constructor when DataParameter already exists (first get_function 1) and the
+# plugin's own function is not found (second get_function 0): set/set/set/get on DataParameter,
+# srand(timeGetTime()), no strcmp path. (The strcmp path dereferences the FieldName string that
+# _api__get_function_params would deliver; the stub does not model PLUGIN_PARAMETER contents, so it
+# is not driven here: see docs/RANDOM3DOBJECT.md.)
+load
+ret _api__container_get_function 1 0
+ret _api__object_valid 1
+new
+dump
+print --- DataParameter invalid: constructor stops after get_function
+ret _api__object_valid 0
+new

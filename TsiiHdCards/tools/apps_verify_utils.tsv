@@ -1,0 +1,18 @@
+# name	original (below /mnt/g/i2cards/extracted)	rebuilt (below $O)	source dirs (below src/ppc/apps, comma-separated)	address tag	IDA json (below decomp_native, for stripped originals)
+set_boot_leds	decoder/twc/utils/set_boot_leds	utils/set_boot_leds	utils	set_boot_leds	utils/set_boot_leds.json
+fpga_peek	decoder/twc/utils/fpga_peek	utils/fpga_peek	utils	fpga_peek	utils/fpga_peek.json
+fpga_poke	decoder/twc/utils/fpga_poke	utils/fpga_poke	utils	fpga_poke	utils/fpga_poke.json
+fpga_poke_loop	decoder/twc/utils/fpga_poke_loop	utils/fpga_poke_loop	utils	fpga_poke_loop	utils/fpga_poke_loop.json
+davinci_speed	decoder/twc/utils/davinci_speed	utils/davinci_speed	utils	davinci_speed	utils/davinci_speed.json
+ti_uart_loader	decoder/twc/utils/ti_uart_loader	utils/ti_uart_loader	utils	ti_uart_loader	utils/ti_uart_loader.json
+ts_rec	decoder/twc/utils/ts_rec	utils/ts_rec	utils	ts_rec	utils/ts_rec.json
+adv7393	decoder/twc/utils/adv7393	utils/adv7393	utils	adv7393	utils/adv7393.json
+i2c_read	decoder/twc/utils/i2c_read	utils/i2c_read	utils	i2c_read	utils/i2c_read.json
+i2c_write	decoder/twc/utils/i2c_write	utils/i2c_write	utils	i2c_write	utils/i2c_write.json
+pll	decoder/twc/utils/pll	utils/pll	utils	pll	utils/pll.json
+sdPll	decoder/twc/utils/sdPll	utils/sdPll	utils	sdPll	utils/sdPll.json
+ts_test	decoder/twc/utils/ts_test	utils/ts_test	utils	ts_test	utils/ts_test.json
+at45	decoder/twc/utils/at45	utils/at45	utils	at45	utils/at45.json
+ethUtil	decoder/twc/utils/ethUtil	utils/ethUtil	utils	ethUtil	utils/ethUtil.json
+nielMemTest	decoder/twc/utils/nielMemTest	utils/nielMemTest	utils	nielMemTest	utils/nielMemTest.json
+nielCmdTest	decoder/twc/utils/nielCmdTest	utils/nielCmdTest	utils	nielCmdTest	utils/nielCmdTest.json

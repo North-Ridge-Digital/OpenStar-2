@@ -1,0 +1,3 @@
+# F# sources are committed byte for byte: some string literals span lines and must keep their
+# line endings (the IL literals contain CRLF).
+*.fs -text

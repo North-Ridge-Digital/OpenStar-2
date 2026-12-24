@@ -1,0 +1,306 @@
+<HTML>
+<HEAD>
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=windows-1252">
+<META NAME="Generator" CONTENT="Microsoft Word 97">
+<TITLE>Please read the documentation in the following files:</TITLE>
+</HEAD>
+<BODY>
+
+<B><U><FONT FACE="Arial" SIZE=5><P>Please read the documentation in the following files:</P>
+</B></U></FONT><FONT FACE="Courier New"><DIR>
+
+</FONT><I><FONT FACE="Courier New" COLOR="#0000ff"><P>evCommon.h</I>: </FONT><FONT FACE="Arial">Defines the interface function from Everest renderer into the plugin. It also defines the 'evRegister' functions.</P>
+</FONT><FONT FACE="Courier New">
+</FONT><I><FONT FACE="Courier New" COLOR="#0000ff"><P>evGeom.h</I>: </FONT><FONT FACE="Arial">Defines all function calls necessary to build geometry objects.</P>
+</FONT><FONT FACE="Courier New">
+</FONT><I><FONT FACE="Courier New" COLOR="#0000ff"><P>evObjects.h</I>: </FONT><FONT FACE="Arial">Defines the objects-classes which establish a link to Everest renderer objects.</P>
+</FONT><FONT FACE="Courier New">
+</FONT><I><FONT FACE="Courier New" COLOR="#0000ff"><P>Demo[1-4].cc</I>:</FONT><FONT FACE="Courier New">&#9;</FONT><FONT FACE="Arial">demo source code for function plugins.</P>
+</FONT><FONT FACE="Courier New"></DIR>
+
+</FONT><FONT FACE="Arial"><P>All the source code of the Everest primitives (Cone, Cube...) is also included. Use these files as an example for your geometry plugins.</P>
+
+<P>&nbsp;</P>
+<P>The easiest way to get started is to look at the existing plugins and modify them (make a copy before!!)</P>
+</FONT><FONT FACE="Courier New">
+<P>&nbsp;</P>
+</FONT><B><FONT FACE="Arial" SIZE=5><P>How to access Containers in the Scenetree:</P>
+</B></FONT><FONT FACE="Courier New">
+<I><P>// define a container object</P>
+</I></FONT><B><FONT FACE="Courier New" COLOR="#ff0000"><P>CONTAINER</B> container;</P>
+</FONT><FONT FACE="Courier New">
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>container.local();</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ gets the container, the plugin was dragged onto. This only works for container plugins.</P>
+<P>If you use this call in a Sceneplugin, the container will be invalid.</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>container = "$name";</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ search a container with name </I></FONT><FONT FACE="Courier New">"$name"</FONT><I><FONT FACE="Arial">. This command only searches underneeth the container/group, on which the plugin is dragged to!</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>container.global_search(name);</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ search through the whole tree with name.</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>container.next();</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ get next container(move down in the tree)</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>container.prev();</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ get prev container (move up in the tree)</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>container.level_up();</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ get container one level up (move left in the tree)</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>container.level_down();</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ get container one level down (move right in the tree)</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>container = <B>ROOT</B>;</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ first container in tree. If you want to search the whole tree for a specific container, this give you a point to start.</P>
+</I></FONT><FONT FACE="Courier New">
+<P>&nbsp;</P></DIR>
+</DIR>
+
+</FONT><FONT FACE="Arial"><P>After these commands the '</FONT><FONT FACE="Courier New">container</FONT><FONT FACE="Arial">' variable points to a new object in the scenetree. If you do a '</FONT><FONT FACE="Courier New">level_up()</FONT><FONT FACE="Arial">' on the root container, the result will be invalid. You can check if a container is valid using the command </FONT><FONT SIZE=2>'</FONT><FONT FACE="Courier New">container.is_valid()</FONT><FONT FACE="Arial">' which returns <B>true</B> or <B>false</B>.</P>
+</FONT><FONT FACE="Courier New">
+<P>&nbsp;</P>
+</FONT><B><FONT FACE="Arial" SIZE=5><P>How to initialize a camera object:</P>
+</B></FONT><FONT FACE="Courier New">
+</FONT><B><FONT FACE="Courier New" COLOR="#ff0000"><P>CAMERA</B> camera;</P>
+</FONT><FONT FACE="Courier New">
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>camera = 3;</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ camera object is linked to camera no. 3 of the current scene</P>
+</I></FONT><FONT FACE="Courier New" COLOR="#ff0000"></DIR>
+</DIR>
+
+<P>camera = CURRENT_CAMERA;</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ camera is linked to the current camera of the current scene</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>float pan;</P>
+<P>camera.get_pan(pan);</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ get pan value out of the camera</P>
+</I></FONT><FONT FACE="Courier New">
+<P>&nbsp;</P></DIR>
+</DIR>
+
+</FONT><B><FONT FACE="Arial" SIZE=5><P>How to initialize a light object:</P>
+</B></FONT><FONT FACE="Courier New">
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>LIGHT light;</P>
+<P>light = 3;</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ light object is linked to light no. 3</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>light.set_type(LIGHT::SPOT);</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ make the light a spotlight</P>
+</I></FONT><FONT FACE="Courier New">
+<P>&nbsp;</P></DIR>
+</DIR>
+
+</FONT><B><FONT FACE="Arial" SIZE=5><P>How to manipulate geometries:</P>
+</B></FONT><FONT FACE="Courier New">
+</FONT><B><FONT FACE="Arial" COLOR="#0000ff"><P>There is no way to access geometry data of imported 3d objects in the current version of the Everest API. This feature may be added in a later release.</P>
+</B></FONT><FONT FACE="Courier New">
+</FONT><FONT FACE="Arial"><P>All you can change now are the interface parameters of Geometry plugins.</P>
+</FONT><FONT FACE="Courier New">
+<P>&nbsp;</P>
+</FONT><B><FONT FACE="Arial"><P>first get the geometry with:</P>
+</B></FONT><FONT FACE="Courier New">
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>geom.local();</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ get geometry of object, on which the plugin was dragged</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>geom = "name";</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ get geometry of container with the name "name"</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>geom = container;</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ get the geometry of the container object</P>
+</I></FONT><FONT FACE="Courier New">
+<P>&nbsp;</P></DIR>
+</DIR>
+
+</FONT><B><FONT FACE="Arial"><P>to find a plugin parameter:</P>
+</B></FONT><FONT FACE="Courier New">
+</FONT><FONT FACE="Arial"><P>If you don't know, how the parameters are named, call the </FONT><FONT FACE="Courier New">print_info </FONT><FONT FACE="Arial">function in the PLUGIN_PARAMETER class!</P>
+</FONT><FONT FACE="Courier New">
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>print_info();</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ print all parameters of ALL geom plugins on console</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>print_info(char* plugin_name);</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ print all parameters of the geom plugin plugin_name on console</P>
+</I></FONT><FONT FACE="Courier New">
+<P>&nbsp;</P></DIR>
+</DIR>
+
+</FONT><B><FONT FACE="Arial"><P>to create the parameter object:</P>
+</B></FONT><FONT FACE="Courier New">
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>PLUGIN_PARAMETER size_z("Cube", "size_Z");</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ get the size_Z - parameter of the Cube</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>PLUGIN_PARAMETER size_z;</P>
+<P>size_z.Init("Cube", "size_Z");</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ use this to initialize a PLUGIN_PARAMETER</P>
+</I></FONT><FONT FACE="Courier New">
+<P>&nbsp;</P></DIR>
+</DIR>
+
+<B><P>to get the value of the plugin parameter:</P>
+</B>
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>geom.get(size_z);</P>
+<P>float size_z_of_cube = size_z;</P>
+<P>printf("Cube size=%f\n" size_z_of_cube);</P>
+</FONT><FONT FACE="Courier New">
+<P>&nbsp;</P>
+<B><P>to manipulate the value of the plugin parameter:</P>
+</B>
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>size_z = 50.0;</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ change the value of the parameter</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>geom.set(size_z);</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ put the paramter into the geometry</P>
+</I></FONT><FONT FACE="Courier New">
+</FONT><FONT FACE="Arial"><P>You changed the size_z of the cube parameter on the container you have found before!!</P>
+</FONT><FONT FACE="Courier New">
+<P>&nbsp;</P></DIR>
+</DIR>
+
+</FONT><B><U><FONT FACE="Arial" SIZE=5><P>Summary:</P>
+</B></U></FONT><FONT FACE="Courier New">
+<P>get container</P>
+<P>get geometry</P>
+<P>create plugin parameter</P>
+
+<P>read the value:</P><DIR>
+<DIR>
+
+</FONT><FONT FACE="Arial"><P>use the </FONT><FONT FACE="Courier New">geom.get()</FONT><FONT FACE="Arial"> with the plugin parameter</P>
+</FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><FONT FACE="Courier New" COLOR="#ff0000"><P>float my_value = plugin_parameter;</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P>get the value out of the plugin parameter</P>
+</I></FONT><FONT FACE="Courier New"></DIR>
+</DIR>
+
+</FONT><B><U><FONT FACE="Arial"><P>write the value:</P>
+</B></U></FONT><FONT FACE="Courier New" COLOR="#ff0000">
+<P>plugin_paramter = 15.0;</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ assign the value to the plugin parameter</P>
+</I></FONT><FONT FACE="Courier New" COLOR="#ff0000"></DIR>
+</DIR>
+
+<P>geom.set(plugin_parameter);</P><DIR>
+<DIR>
+
+</FONT><I><FONT FACE="Arial"><P><FONT FACE="Symbol">&#222;</FONT>
+ put the plugin parameter into the geometry</P>
+</I></FONT><FONT FACE="Courier New">
+<P>&nbsp;</P></DIR>
+</DIR>
+
+</FONT><B><FONT FACE="Arial" SIZE=5><P>How to compile a plugin:</P>
+</B></FONT><FONT FACE="Courier New">
+</FONT><FONT FACE="Arial"><P>If you are using <B><U>Microsoft&reg; Visual C++ 5.0</B></U> or higher, you can run '</FONT><FONT FACE="Courier New">nmake -f plugin.mak</FONT><FONT FACE="Arial">' to compile your plugin. You may change the VC makefile '</FONT><FONT FACE="Courier New">plugin.mak</FONT><FONT FACE="Arial">' to your needs. Please make sure, that all required include- and library-files are available (you may have to set/change the <B>INCLUDE</B> and <B>LIB</B> environment-variables). Both, source and makefile, are designed to compile and link under Microsoft&reg; Visual C++ 5.0 or higher!</P>
+</FONT><B><FONT FACE="Arial" COLOR="#ff0000"><P>WE DO NOT SUPPORT OTHER COMPILERS!!!</P>
+</B></FONT><FONT FACE="Arial"><P>If you want to use any other compiler environment, you have to figure out on your own, how to do so. We do not know wether or not it will compile/link nor do we know wether or not it will work with everest!</P>
+</FONT><FONT FACE="Courier New">
+<P>&nbsp;</P>
+</FONT><FONT FACE="Arial"><P>The Makefile </FONT><FONT FACE="Courier New">'plugin.mak'</FONT><FONT FACE="Arial"> will compile the files specified (see the <B>TARGET</B> setting in the makefile). The resulting files must have the file-extension "<B>EVP</B>" (EVP=</FONT><B><FONT FACE="Arial" COLOR="#ff0000">Ev</B></FONT><FONT FACE="Arial">erest</FONT><B><FONT FACE="Arial" COLOR="#ff0000">P</B></FONT><FONT FACE="Arial">lugin). EVP-Files are ordinary 32-bit Windows DLL's (<I>dynamicaly linked libraries</I>), with extension *.evp instead of *.dll. You have to <U>copy</U> the resulting files into your <U>everest/plugin</U> directory. Everest reads all '*.evp' out of this directory during startup. To activate a new or changed plugin, you have to <B>restart Everest</B>.</P>
+</FONT><FONT FACE="Courier New">
+<P>&nbsp;</P>
+</FONT><B><FONT FACE="Arial" SIZE=5><P>Performance:</P>
+</B></FONT><FONT FACE="Courier New">
+</FONT><FONT FACE="Arial"><P>To get the highest performance, make sure, that as little code as possible is in the <B>PLUGIN_EXEC_PER_FIELD</B> function. Most of the variable initialisation (like finding a container in the scene tree) can be done in the <B>PLUGIN_INIT_FUNCTION</B> and then the container (or whatever) object can be stored in the <B>PLUGIN_DATA structure</B>. See the existing plugins as an example!</P></FONT></BODY>
+</HTML>

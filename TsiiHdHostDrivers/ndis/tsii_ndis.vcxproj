@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  tsii_ndis.sys 1.0.9 ("TWC TS_II_NDIS Driver", NDIS 5.1 miniport on KMDF, child of tsii_bus), C.
+  The 3D Crew's x86 KMDF driver for the IntelliStar 2 HD; reconstruction, see ../README.md.
+  Build: MSBuild tsii_ndis.vcxproj -p:Configuration=Release -p:Platform=Win32
+  Shared toolchain settings: ../build/tsii_km_x86.props/.targets. Nothing is installed or loaded.
+-->
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{3B7E1C40-6A2D-4E8B-9C11-1D0A5B7E2F03}</ProjectGuid>
+    <RootNamespace>tsii_ndis</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="..\build\tsii_km_x86.props" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>NotSet</CharacterSet>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+    <SpectreMitigation>false</SpectreMitigation>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <TargetName>tsii_ndis</TargetName>
+  </PropertyGroup>
+  <Import Project="..\build\tsii_km_x86.targets" />
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <PreprocessorDefinitions>NDIS_MINIPORT_DRIVER;NDIS_WDM=1;NDIS51_MINIPORT=1;BINARY_COMPATIBLE=0;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <CompileAs>CompileAsC</CompileAs>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>ndis.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="src\tsii_bus_to_ndis_interface.c" />
+    <ClCompile Include="src\tsii_ndis.c" />
+    <ClCompile Include="src\tsii_ndis_init.c" />
+    <ClCompile Include="src\tsii_receive.c" />
+    <ClCompile Include="src\tsii_request.c" />
+    <ClCompile Include="src\tsii_send.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="src\nuiouser.h" />
+    <ClInclude Include="src\tsii_ndis.h" />
+    <ClInclude Include="src\tsii_precomp.h" />
+    <ClInclude Include="src\tsii_receive.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

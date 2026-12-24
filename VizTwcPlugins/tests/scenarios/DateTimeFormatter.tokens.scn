@@ -1,0 +1,586 @@
+# DateTimeFormatter: every output token, upper-case mode, persistent token mode (my_strftime 0x100065c0)
+load
+new
+# SetText (0x10005f10): own container -> Text geometry -> PLUGIN_PARAMETER "Text"/"text" (string, data_type 7)
+ret _api__get_objectid_local 101
+ret _api__container_get_geometry 1
+out _api__container_get_geometry 1 202
+ret _api__object_valid 1
+ret _api__get_geom_type 1
+out _api__get_geom_type 1 "Text"
+ret _api__set_plugin_parameter_2 1
+out _api__set_plugin_parameter_2 2 7
+out _api__set_plugin_parameter_2 4 255
+ret _api__set_geom_params_2 1
+set InputString "20081226130500"
+set InputStringFormat "YYYYMMDDhhmmss"
+print fmt %a
+set OutputFormatStr "%a"
+changed OutputFormatStr
+print fmt %A
+set OutputFormatStr "%A"
+changed OutputFormatStr
+print fmt %b
+set OutputFormatStr "%b"
+changed OutputFormatStr
+print fmt %B
+set OutputFormatStr "%B"
+changed OutputFormatStr
+print fmt %c
+set OutputFormatStr "%c"
+changed OutputFormatStr
+print fmt %uc
+set OutputFormatStr "%uc"
+changed OutputFormatStr
+print fmt %d
+set OutputFormatStr "%d"
+changed OutputFormatStr
+print fmt %e
+set OutputFormatStr "%e"
+changed OutputFormatStr
+print fmt %H
+set OutputFormatStr "%H"
+changed OutputFormatStr
+print fmt %i
+set OutputFormatStr "%i"
+changed OutputFormatStr
+print fmt %I
+set OutputFormatStr "%I"
+changed OutputFormatStr
+print fmt %m
+set OutputFormatStr "%m"
+changed OutputFormatStr
+print fmt %M
+set OutputFormatStr "%M"
+changed OutputFormatStr
+print fmt %p
+set OutputFormatStr "%p"
+changed OutputFormatStr
+print fmt %q
+set OutputFormatStr "%q"
+changed OutputFormatStr
+print fmt %S
+set OutputFormatStr "%S"
+changed OutputFormatStr
+print fmt %x
+set OutputFormatStr "%x"
+changed OutputFormatStr
+print fmt %X
+set OutputFormatStr "%X"
+changed OutputFormatStr
+print fmt %y
+set OutputFormatStr "%y"
+changed OutputFormatStr
+print fmt %Y
+set OutputFormatStr "%Y"
+changed OutputFormatStr
+print fmt %%
+set OutputFormatStr "%%"
+changed OutputFormatStr
+print fmt %ua
+set OutputFormatStr "%ua"
+changed OutputFormatStr
+print fmt %uA
+set OutputFormatStr "%uA"
+changed OutputFormatStr
+print fmt %ub
+set OutputFormatStr "%ub"
+changed OutputFormatStr
+print fmt %uB
+set OutputFormatStr "%uB"
+changed OutputFormatStr
+print fmt %up
+set OutputFormatStr "%up"
+changed OutputFormatStr
+print fmt %uq
+set OutputFormatStr "%uq"
+changed OutputFormatStr
+print fmt %ip
+set OutputFormatStr "%ip"
+changed OutputFormatStr
+print fmt %iq
+set OutputFormatStr "%iq"
+changed OutputFormatStr
+print fmt %iup
+set OutputFormatStr "%iup"
+changed OutputFormatStr
+print fmt %Ip
+set OutputFormatStr "%Ip"
+changed OutputFormatStr
+print fmt %I:%M %p
+set OutputFormatStr "%I:%M %p"
+changed OutputFormatStr
+print fmt %A, %B %e
+set OutputFormatStr "%A, %B %e"
+changed OutputFormatStr
+print fmt %a %b %d
+set OutputFormatStr "%a %b %d"
+changed OutputFormatStr
+print fmt %e%B
+set OutputFormatStr "%e%B"
+changed OutputFormatStr
+print fmt %H%M
+set OutputFormatStr "%H%M"
+changed OutputFormatStr
+print fmt %ua%b
+set OutputFormatStr "%ua%b"
+changed OutputFormatStr
+print fmt %I%p
+set OutputFormatStr "%I%p"
+changed OutputFormatStr
+print fmt %%d
+set OutputFormatStr "%%d"
+changed OutputFormatStr
+print fmt %z
+set OutputFormatStr "%z"
+changed OutputFormatStr
+print fmt %dz
+set OutputFormatStr "%dz"
+changed OutputFormatStr
+print fmt Today is %A.
+set OutputFormatStr "Today is %A."
+changed OutputFormatStr
+print fmt %A %uA %A
+set OutputFormatStr "%A %uA %A"
+changed OutputFormatStr
+print fmt %Az
+set OutputFormatStr "%Az"
+changed OutputFormatStr
+print fmt %iu
+set OutputFormatStr "%iu"
+changed OutputFormatStr
+print fmt %H:%M:%S
+set OutputFormatStr "%H:%M:%S"
+changed OutputFormatStr
+print fmt %Y-%m-%d
+set OutputFormatStr "%Y-%m-%d"
+changed OutputFormatStr
+set InputString "20080101000000"
+set InputStringFormat "YYYYMMDDhhmmss"
+print fmt %a
+set OutputFormatStr "%a"
+changed OutputFormatStr
+print fmt %A
+set OutputFormatStr "%A"
+changed OutputFormatStr
+print fmt %b
+set OutputFormatStr "%b"
+changed OutputFormatStr
+print fmt %B
+set OutputFormatStr "%B"
+changed OutputFormatStr
+print fmt %c
+set OutputFormatStr "%c"
+changed OutputFormatStr
+print fmt %uc
+set OutputFormatStr "%uc"
+changed OutputFormatStr
+print fmt %d
+set OutputFormatStr "%d"
+changed OutputFormatStr
+print fmt %e
+set OutputFormatStr "%e"
+changed OutputFormatStr
+print fmt %H
+set OutputFormatStr "%H"
+changed OutputFormatStr
+print fmt %i
+set OutputFormatStr "%i"
+changed OutputFormatStr
+print fmt %I
+set OutputFormatStr "%I"
+changed OutputFormatStr
+print fmt %m
+set OutputFormatStr "%m"
+changed OutputFormatStr
+print fmt %M
+set OutputFormatStr "%M"
+changed OutputFormatStr
+print fmt %p
+set OutputFormatStr "%p"
+changed OutputFormatStr
+print fmt %q
+set OutputFormatStr "%q"
+changed OutputFormatStr
+print fmt %S
+set OutputFormatStr "%S"
+changed OutputFormatStr
+print fmt %x
+set OutputFormatStr "%x"
+changed OutputFormatStr
+print fmt %X
+set OutputFormatStr "%X"
+changed OutputFormatStr
+print fmt %y
+set OutputFormatStr "%y"
+changed OutputFormatStr
+print fmt %Y
+set OutputFormatStr "%Y"
+changed OutputFormatStr
+print fmt %%
+set OutputFormatStr "%%"
+changed OutputFormatStr
+print fmt %ua
+set OutputFormatStr "%ua"
+changed OutputFormatStr
+print fmt %uA
+set OutputFormatStr "%uA"
+changed OutputFormatStr
+print fmt %ub
+set OutputFormatStr "%ub"
+changed OutputFormatStr
+print fmt %uB
+set OutputFormatStr "%uB"
+changed OutputFormatStr
+print fmt %up
+set OutputFormatStr "%up"
+changed OutputFormatStr
+print fmt %uq
+set OutputFormatStr "%uq"
+changed OutputFormatStr
+print fmt %ip
+set OutputFormatStr "%ip"
+changed OutputFormatStr
+print fmt %iq
+set OutputFormatStr "%iq"
+changed OutputFormatStr
+print fmt %iup
+set OutputFormatStr "%iup"
+changed OutputFormatStr
+print fmt %Ip
+set OutputFormatStr "%Ip"
+changed OutputFormatStr
+print fmt %I:%M %p
+set OutputFormatStr "%I:%M %p"
+changed OutputFormatStr
+print fmt %A, %B %e
+set OutputFormatStr "%A, %B %e"
+changed OutputFormatStr
+print fmt %a %b %d
+set OutputFormatStr "%a %b %d"
+changed OutputFormatStr
+print fmt %e%B
+set OutputFormatStr "%e%B"
+changed OutputFormatStr
+print fmt %H%M
+set OutputFormatStr "%H%M"
+changed OutputFormatStr
+print fmt %ua%b
+set OutputFormatStr "%ua%b"
+changed OutputFormatStr
+print fmt %I%p
+set OutputFormatStr "%I%p"
+changed OutputFormatStr
+print fmt %%d
+set OutputFormatStr "%%d"
+changed OutputFormatStr
+print fmt %z
+set OutputFormatStr "%z"
+changed OutputFormatStr
+print fmt %dz
+set OutputFormatStr "%dz"
+changed OutputFormatStr
+print fmt Today is %A.
+set OutputFormatStr "Today is %A."
+changed OutputFormatStr
+print fmt %A %uA %A
+set OutputFormatStr "%A %uA %A"
+changed OutputFormatStr
+print fmt %Az
+set OutputFormatStr "%Az"
+changed OutputFormatStr
+print fmt %iu
+set OutputFormatStr "%iu"
+changed OutputFormatStr
+print fmt %H:%M:%S
+set OutputFormatStr "%H:%M:%S"
+changed OutputFormatStr
+print fmt %Y-%m-%d
+set OutputFormatStr "%Y-%m-%d"
+changed OutputFormatStr
+set InputString "20080704235959"
+set InputStringFormat "YYYYMMDDhhmmss"
+print fmt %a
+set OutputFormatStr "%a"
+changed OutputFormatStr
+print fmt %A
+set OutputFormatStr "%A"
+changed OutputFormatStr
+print fmt %b
+set OutputFormatStr "%b"
+changed OutputFormatStr
+print fmt %B
+set OutputFormatStr "%B"
+changed OutputFormatStr
+print fmt %c
+set OutputFormatStr "%c"
+changed OutputFormatStr
+print fmt %uc
+set OutputFormatStr "%uc"
+changed OutputFormatStr
+print fmt %d
+set OutputFormatStr "%d"
+changed OutputFormatStr
+print fmt %e
+set OutputFormatStr "%e"
+changed OutputFormatStr
+print fmt %H
+set OutputFormatStr "%H"
+changed OutputFormatStr
+print fmt %i
+set OutputFormatStr "%i"
+changed OutputFormatStr
+print fmt %I
+set OutputFormatStr "%I"
+changed OutputFormatStr
+print fmt %m
+set OutputFormatStr "%m"
+changed OutputFormatStr
+print fmt %M
+set OutputFormatStr "%M"
+changed OutputFormatStr
+print fmt %p
+set OutputFormatStr "%p"
+changed OutputFormatStr
+print fmt %q
+set OutputFormatStr "%q"
+changed OutputFormatStr
+print fmt %S
+set OutputFormatStr "%S"
+changed OutputFormatStr
+print fmt %x
+set OutputFormatStr "%x"
+changed OutputFormatStr
+print fmt %X
+set OutputFormatStr "%X"
+changed OutputFormatStr
+print fmt %y
+set OutputFormatStr "%y"
+changed OutputFormatStr
+print fmt %Y
+set OutputFormatStr "%Y"
+changed OutputFormatStr
+print fmt %%
+set OutputFormatStr "%%"
+changed OutputFormatStr
+print fmt %ua
+set OutputFormatStr "%ua"
+changed OutputFormatStr
+print fmt %uA
+set OutputFormatStr "%uA"
+changed OutputFormatStr
+print fmt %ub
+set OutputFormatStr "%ub"
+changed OutputFormatStr
+print fmt %uB
+set OutputFormatStr "%uB"
+changed OutputFormatStr
+print fmt %up
+set OutputFormatStr "%up"
+changed OutputFormatStr
+print fmt %uq
+set OutputFormatStr "%uq"
+changed OutputFormatStr
+print fmt %ip
+set OutputFormatStr "%ip"
+changed OutputFormatStr
+print fmt %iq
+set OutputFormatStr "%iq"
+changed OutputFormatStr
+print fmt %iup
+set OutputFormatStr "%iup"
+changed OutputFormatStr
+print fmt %Ip
+set OutputFormatStr "%Ip"
+changed OutputFormatStr
+print fmt %I:%M %p
+set OutputFormatStr "%I:%M %p"
+changed OutputFormatStr
+print fmt %A, %B %e
+set OutputFormatStr "%A, %B %e"
+changed OutputFormatStr
+print fmt %a %b %d
+set OutputFormatStr "%a %b %d"
+changed OutputFormatStr
+print fmt %e%B
+set OutputFormatStr "%e%B"
+changed OutputFormatStr
+print fmt %H%M
+set OutputFormatStr "%H%M"
+changed OutputFormatStr
+print fmt %ua%b
+set OutputFormatStr "%ua%b"
+changed OutputFormatStr
+print fmt %I%p
+set OutputFormatStr "%I%p"
+changed OutputFormatStr
+print fmt %%d
+set OutputFormatStr "%%d"
+changed OutputFormatStr
+print fmt %z
+set OutputFormatStr "%z"
+changed OutputFormatStr
+print fmt %dz
+set OutputFormatStr "%dz"
+changed OutputFormatStr
+print fmt Today is %A.
+set OutputFormatStr "Today is %A."
+changed OutputFormatStr
+print fmt %A %uA %A
+set OutputFormatStr "%A %uA %A"
+changed OutputFormatStr
+print fmt %Az
+set OutputFormatStr "%Az"
+changed OutputFormatStr
+print fmt %iu
+set OutputFormatStr "%iu"
+changed OutputFormatStr
+print fmt %H:%M:%S
+set OutputFormatStr "%H:%M:%S"
+changed OutputFormatStr
+print fmt %Y-%m-%d
+set OutputFormatStr "%Y-%m-%d"
+changed OutputFormatStr
+set InputString "20081130120000"
+set InputStringFormat "YYYYMMDDhhmmss"
+print fmt %a
+set OutputFormatStr "%a"
+changed OutputFormatStr
+print fmt %A
+set OutputFormatStr "%A"
+changed OutputFormatStr
+print fmt %b
+set OutputFormatStr "%b"
+changed OutputFormatStr
+print fmt %B
+set OutputFormatStr "%B"
+changed OutputFormatStr
+print fmt %c
+set OutputFormatStr "%c"
+changed OutputFormatStr
+print fmt %uc
+set OutputFormatStr "%uc"
+changed OutputFormatStr
+print fmt %d
+set OutputFormatStr "%d"
+changed OutputFormatStr
+print fmt %e
+set OutputFormatStr "%e"
+changed OutputFormatStr
+print fmt %H
+set OutputFormatStr "%H"
+changed OutputFormatStr
+print fmt %i
+set OutputFormatStr "%i"
+changed OutputFormatStr
+print fmt %I
+set OutputFormatStr "%I"
+changed OutputFormatStr
+print fmt %m
+set OutputFormatStr "%m"
+changed OutputFormatStr
+print fmt %M
+set OutputFormatStr "%M"
+changed OutputFormatStr
+print fmt %p
+set OutputFormatStr "%p"
+changed OutputFormatStr
+print fmt %q
+set OutputFormatStr "%q"
+changed OutputFormatStr
+print fmt %S
+set OutputFormatStr "%S"
+changed OutputFormatStr
+print fmt %x
+set OutputFormatStr "%x"
+changed OutputFormatStr
+print fmt %X
+set OutputFormatStr "%X"
+changed OutputFormatStr
+print fmt %y
+set OutputFormatStr "%y"
+changed OutputFormatStr
+print fmt %Y
+set OutputFormatStr "%Y"
+changed OutputFormatStr
+print fmt %%
+set OutputFormatStr "%%"
+changed OutputFormatStr
+print fmt %ua
+set OutputFormatStr "%ua"
+changed OutputFormatStr
+print fmt %uA
+set OutputFormatStr "%uA"
+changed OutputFormatStr
+print fmt %ub
+set OutputFormatStr "%ub"
+changed OutputFormatStr
+print fmt %uB
+set OutputFormatStr "%uB"
+changed OutputFormatStr
+print fmt %up
+set OutputFormatStr "%up"
+changed OutputFormatStr
+print fmt %uq
+set OutputFormatStr "%uq"
+changed OutputFormatStr
+print fmt %ip
+set OutputFormatStr "%ip"
+changed OutputFormatStr
+print fmt %iq
+set OutputFormatStr "%iq"
+changed OutputFormatStr
+print fmt %iup
+set OutputFormatStr "%iup"
+changed OutputFormatStr
+print fmt %Ip
+set OutputFormatStr "%Ip"
+changed OutputFormatStr
+print fmt %I:%M %p
+set OutputFormatStr "%I:%M %p"
+changed OutputFormatStr
+print fmt %A, %B %e
+set OutputFormatStr "%A, %B %e"
+changed OutputFormatStr
+print fmt %a %b %d
+set OutputFormatStr "%a %b %d"
+changed OutputFormatStr
+print fmt %e%B
+set OutputFormatStr "%e%B"
+changed OutputFormatStr
+print fmt %H%M
+set OutputFormatStr "%H%M"
+changed OutputFormatStr
+print fmt %ua%b
+set OutputFormatStr "%ua%b"
+changed OutputFormatStr
+print fmt %I%p
+set OutputFormatStr "%I%p"
+changed OutputFormatStr
+print fmt %%d
+set OutputFormatStr "%%d"
+changed OutputFormatStr
+print fmt %z
+set OutputFormatStr "%z"
+changed OutputFormatStr
+print fmt %dz
+set OutputFormatStr "%dz"
+changed OutputFormatStr
+print fmt Today is %A.
+set OutputFormatStr "Today is %A."
+changed OutputFormatStr
+print fmt %A %uA %A
+set OutputFormatStr "%A %uA %A"
+changed OutputFormatStr
+print fmt %Az
+set OutputFormatStr "%Az"
+changed OutputFormatStr
+print fmt %iu
+set OutputFormatStr "%iu"
+changed OutputFormatStr
+print fmt %H:%M:%S
+set OutputFormatStr "%H:%M:%S"
+changed OutputFormatStr
+print fmt %Y-%m-%d
+set OutputFormatStr "%Y-%m-%d"
+changed OutputFormatStr

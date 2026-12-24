@@ -1,0 +1,12 @@
+# I2MinMaxController OnUpdateUI: DataRange shown for Mode < 2
+load
+new
+set Mode 0
+call PLUGIN_GUI_STATUS
+set Mode 1
+call PLUGIN_GUI_STATUS
+set Mode 2
+call PLUGIN_GUI_STATUS
+set Mode 3
+call PLUGIN_GUI_STATUS
+dump

@@ -1,0 +1,8 @@
+; Supplemental import library for viz.exe (built by the pre-build step into $(IntDir)).
+; I2AudioControl.evp imports _api__get_time_code from viz.exe (decomp_native/I2AudioControl/
+; I2AudioControl.imports.txt), but the vendored SDK 2.8 viz.lib has no such export: TWC's SDK
+; was newer (docs/SDK_AND_TOOLCHAIN.md). __cdecl, so the decorated name is __api__get_time_code
+; and lib.exe strips one underscore for the import name, giving the original's "_api__get_time_code".
+LIBRARY viz.exe
+EXPORTS
+    _api__get_time_code

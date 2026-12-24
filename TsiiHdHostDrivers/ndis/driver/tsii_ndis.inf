@@ -1,0 +1,119 @@
+; =================================================
+; INF file for installing TS_II NDIS device drivers
+; =================================================
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = Net
+ClassGuid   = {4d36e972-e325-11ce-bfc1-08002be10318}
+Provider    = %TWC%
+DriverVer=05/16/2012,1.0.9
+CatalogFile = TSII.cat
+
+[Manufacturer]
+; Real Device
+%TWC% = TWC
+
+[TWC]
+%TWCDriverDescription% = TS_II_NDIS.NT, {9cf7c715-2e6b-48b6-8495-4f1418782ab4}\TSIINDIS
+;%TWCDriverDescription% = TS_II_NDIS.NT ; Uncomment line below to use driver as a virtual one
+
+[TS_II_NDIS.NT]
+AddReg          = TS_II_NDIS.NT.speed.reg, TS_II_NDIS.NT.reg
+CopyFiles       = TS_II_NDIS.NT.CopyFiles
+Characteristics = 0x4 ; 0x82	; NCF_SOFTWARE_ENUMERATED
+BusType         = 15
+
+; For XP and later
+[Standard.NT$ARCH$]
+%TWCDriverDescription%=TS_II_NDIS, root\TsiiNdis									; Root Enumerated
+%TWCDriverDescription%=TS_II_NDIS, {4d36e972-e325-11ce-bfc1-08002be10318}\TsiiNdis	; Enumerated by TsiiBus Driver
+
+[DestinationDirs]
+TS_II_NDIS.NT.CoInstaller_CopyFiles = 11	; 11 = %WinDir%\System32
+TS_II_NDIS.NT.CopyFiles = 12				; 12 = %WinDir%\System32\Drivers
+
+[TS_II_NDIS.NT.CopyFiles]
+TSII_NDIS.sys;,,,2
+
+[SourceDisksNames]
+1 = %DiskId1%,,,""
+
+[SourceDisksFiles]
+TSII_NDIS.sys  = 1
+WdfCoInstaller01007.dll = 1   ; make sure the number matches with SourceDisksNames
+
+[TS_II_NDIS.NT.CoInstaller_CopyFiles]
+;WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll
+WdfCoInstaller01009.dll
+
+[ControlFlags]
+;ExcludeFromSelect = * ;PCI\VEN_caad&DEV_feed,
+ExcludeFromSelect = * ;PCI\VEN_1015&DEV_0001,
+
+[TS_II_NDIS.NT.Services]
+AddService = TS_II_NDIS, 0x00000002, TS_II_NDIS-Service
+
+[TS_II_NDIS-Service]
+DisplayName     = %TWCDriverServiceDescription% ;%TS_II_NDIS.Service.DispName%
+ServiceType     = 1 ;%SERVICE_KERNEL_DRIVER%
+StartType       = 3 ;%SERVICE_DEMAND_START%
+;StartType      = 0 ;%SERVICE_BOOT_START%
+ErrorControl    = 1 ;%SERVICE_ERROR_NORMAL%
+ServiceBinary   = %12%\TSII_NDIS.SYS
+LoadOrderGroup  = NDIS 
+AddReg          = TextModeFlags.Reg
+
+[ClassInstall32AddReg]
+HKR,,,,"TSII NDIS Driver"
+;HKR,,Security,,"D:P(A;;GA;;;SY)(A;;GRGWGX;;;BA)(A;;GRGWGX;;;WD)(A;;GRGWGX;;;RC)"   ;Allow generic all access to
+
+[TextModeFlags.Reg]
+HKR, , TextModeFlags,    0x00010001, 0x0001
+
+[TS_II_NDIS.NT.speed.reg]
+ HKR, Ndi\params\DuplexMode,      ParamDesc, 0, %DuplexMode% 
+ HKR, Ndi\params\DuplexMode,      type,      0, "enum"
+ HKR, Ndi\params\DuplexMode,      default,   0, "1"
+;HKR, Ndi\params\DuplexMode,      default,   0, "0"
+ HKR, Ndi\params\DuplexMode\enum, 1,         0, %dmAutoMode% 
+ HKR, Ndi\params\DuplexMode\enum, 2,         0, %dm10HalfMode% 
+ HKR, Ndi\params\DuplexMode\enum, 3,         0, %dm10FullMode% 
+ HKR, Ndi\params\DuplexMode\enum, 4,         0, %dm100HalfMode%
+ HKR, Ndi\params\DuplexMode\enum, 5,         0, %dm100FullMode%
+; networkaddress
+ HKR, NDI\params\networkaddress,             ParamDesc,      0, %networkaddress%
+ HKR, NDI\params\networkaddress,             type,           0, "edit"
+ HKR, NDI\params\networkaddress,             LimitText,      0, "12"
+ HKR, NDI\params\networkaddress,             UpperCase,      0, "1"
+ HKR, NDI\params\networkaddress,             default,        0, "50.40.10.200"
+ HKR, NDI\params\networkaddress,             optional,       0, "1"
+
+[TS_II_NDIS.NT.reg]
+ HKR, Ndi\Interfaces,            UpperRange, 0, "ndis5"
+ HKR, Ndi\Interfaces,            LowerRange, 0, "ethernet"
+ HKR, Ndi,                       Service,    0, "TS_II_NDIS"
+ HKR,	 ,						 BusNumber,  0, "0"
+ 
+;[TS_II_NDIS.NT.EventLog]
+;Addreg = TS_II_NDIS.NT.AddEventLog.reg
+
+;[TS_II_NDIS.NT.AddEventLog.reg]
+;HKR,,EventMessageFile,   0x00020000, "%%SystemRoot%%\System32\netevent.dll"
+;HKR,,TypesSupported,     0x00010001, 7
+
+; ==============================================
+; Various strings
+; ==============================================
+[Strings]
+TWC                        = "The Weather Channel, Inc."
+TWCDriverDescription       = "TWC TS_II_NDIS Driver"
+TWCDriverServiceDescription= "TWC TS_II_NDIS Driver Service"
+DiskId1                    = "TS_II_NDIS Device Installation Disk #1"
+DuplexMode                 = "Link Speed/Duplex Mode"
+dmAutoMode                 = "Auto Mode"
+dm10HalfMode               = "10 Half Mode"
+dm10FullMode               = "10 Full Mode"
+dm100HalfMode              = "100 Half Mode"
+dm100FullMode              = "100 Full Mode"
+NetworkAddress             = "Network Address"

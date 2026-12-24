@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" attributeFormDefault="unqualified" elementFormDefault="qualified">
+  <xs:element name="Events">
+	<xs:complexType>
+	  <xs:sequence>
+		<xs:element minOccurs="0" maxOccurs="unbounded" name="Event">
+		  <xs:complexType>
+			<xs:sequence>
+				<xs:element name="Text">
+				  <xs:complexType>
+					<xs:simpleContent>
+					  <xs:extension base="xs:string">
+						<xs:attribute name="key" type="xs:string" use="optional"/>
+						  <xs:anyAttribute processContents="skip"/>
+					  </xs:extension>
+					</xs:simpleContent>
+				  </xs:complexType>
+				</xs:element>
+			</xs:sequence>
+			<xs:attribute name="StartDate" type="xs:string" use="optional"/>
+			<xs:attribute name="EndDate" type="xs:string" use="optional"/>
+			<xs:attribute name="StartTime" type="xs:time" use="optional"/>
+			<xs:attribute name="EndTime" type="xs:time" use="optional"/>
+			<xs:attribute name="Logo" type="xs:string" use="optional"/>
+			<xs:attribute name="SystemId" type="xs:string" use="optional"/>
+			<xs:attribute name="HeadendId" type="xs:string" use="optional"/>
+			<xs:attribute name="MsoCode" type="xs:string" use="optional"/>
+			<xs:attribute name="StateCode" type="xs:string" use="optional"/>
+			<xs:attribute name="DmaCode" type="xs:string" use="optional"/>
+			<xs:attribute name="AreaServed" type="xs:string" use="optional"/>
+			<xs:anyAttribute processContents="skip"/>
+		  </xs:complexType>
+		</xs:element>
+	  </xs:sequence>
+	  <xs:attribute name="Type" type="xs:string" use="optional"/>
+	  <xs:attribute name="FilePath" type="xs:string" use="optional"/>
+	  <xs:attribute name="DefaultFile" type="xs:string" use="optional"/>
+	  <xs:attribute name="FilePrefix" type="xs:string" use="optional"/>
+	  <xs:attribute name="SeedFromDataType" type="xs:string" use="optional"/>
+	  <xs:attribute name="SeedFromField" type="xs:string" use="optional"/>
+	  <xs:attribute name="SeedFromKey" type="xs:string" use="optional"/>
+	  <xs:attribute name="SeedFromOffset" type="xs:string" use="optional"/>
+	  <xs:attribute name="SeedType" type="xs:string" use="optional"/>
+	  <xs:attribute name="StartRandom" type="xs:string" use="optional"/>
+	  <xs:anyAttribute processContents="skip"/>
+	</xs:complexType>
+  </xs:element>
+</xs:schema>

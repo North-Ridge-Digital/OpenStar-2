@@ -1,0 +1,31 @@
+#! /bin/sh
+
+/twc/led_display.arm 5
+/twc/pwm_test.arm
+if [ $? -ne 0 ]; then
+	/twc/led_display.arm -f 4
+fi
+
+/twc/led_display.arm 5
+/twc/contclos_test.arm
+if [ $? -ne 0 ]; then
+	/twc/led_display.arm -f 5
+fi
+
+/twc/led_display.arm 6
+if [ ! -f /sys/class/net/eth0/ale_control ];
+then
+	ifconfig eth0 up
+	sleep 5
+fi
+
+/twc/ethernet_loopback.arm
+if [ $? -ne 0 ]; then
+	/twc/led_display.arm -f 6
+fi
+
+/twc/led_display.arm 7
+/twc/bypass.arm 0
+/twc/tone.arm &
+/twc/saColorBarEnable.arm &
+sleep 1

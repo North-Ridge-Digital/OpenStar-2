@@ -1,0 +1,39 @@
+# I2RoadLabelDesign: 'LBL?' / 'PASS' / 'GETP' without presets (0x10006D10), RoadLabel -> 'Label'
+# text geometry (0x100068F0 / 0x10006580), first-field position (0x10006730).
+# INIT, ROAD and SETP dereference pointers the stub host cannot pass and are not exercised.
+load
+new
+# 'LBL?' -> 'TRUE' (1414681925)
+call PLUGIN_DISPATCHER_CALLBACK 1279413311 0
+# 'PASS' 2, then 'GETP' with ret 0: no-op
+call PLUGIN_DISPATCHER_CALLBACK 1346458451 2
+call PLUGIN_DISPATCHER_CALLBACK 1195725904 0
+# position of the container at the first field only
+out _api__get_position 1 1.5
+out _api__get_position 2 -2.25
+out _api__get_position 3 0.125
+call PLUGIN_EXEC_PER_FIELD
+call PLUGIN_EXEC_PER_FIELD
+print RoadLabel: 'Label' is the second child, Text geometry, set succeeds
+set RoadLabel "I-75"
+ret _api__object_valid 1
+out _api__container_get_name 1 "Other" "label"
+ret _api__container_get_name 1
+ret _api__container_get_geometry 1
+ret _api__get_geom_type 1
+out _api__get_geom_type 1 "TEXT"
+ret _api__set_plugin_parameter_2 1
+ret _api__set_geom_params_2 1
+changed RoadLabel
+print RoadLabel: Label found, geometry is not Text -> error message
+out _api__container_get_name 1 "Label"
+out _api__get_geom_type 1 "Polygon"
+changed RoadLabel
+print RoadLabel: no 'Label' among the children (siblings end, subtree empty) -> not found message
+ret _api__object_valid 1 1 0
+out _api__container_get_name 1 "Other"
+changed RoadLabel
+call PLUGIN_GUI_STATUS
+call PLUGIN_EXEC_ACTION 1
+call PLUGIN_SAVE
+call PLUGIN_CLEANUP_FUNCTION

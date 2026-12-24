@@ -1,0 +1,209 @@
+body	
+{
+	background: #ffffff; 
+	color: #000000;
+	font-family: Verdana, Arial, Helvetica, sans-serif;
+	font-size: 70%;
+}
+
+ul 
+{
+	list-style: none;
+}
+
+a:link
+{
+	color: #004da9;
+}
+
+a:visited
+{
+	color: #575757;
+}
+
+a:hover
+{
+}
+
+#product-header 
+{        
+	background: #e1e1e1;        
+	padding: 10px 10px 20px 10px;        
+	border-bottom: 2px dotted #ddd; 
+	position: relative;
+	height: 100px;
+} 
+
+#product-header #text
+{
+	position: absolute;
+	top: 10px;
+	left: 20px;
+}
+
+#product-header strong
+{        
+	font-size: 50px;
+	font-weight: bold; 
+	display: block;
+} 
+
+#heid
+{        
+	position: absolute;
+	top: 74px;
+	left: 20px;
+	font-size: 16px;
+	font-weight: bold; 
+	display: block;
+} 
+
+#product-header #logos
+{
+	float: right;
+	position: absolute;
+	top: 10px;
+	right: 20px;
+}
+
+#body
+{
+	position: absolute;
+	top: 95px;
+	width: 100%;
+}
+
+#nav
+{
+	width: 280px;      
+	border-right: 1px solid #e1e1e1; 
+	padding: 10px 4px 20px 4px;      
+	vertical-align: top; 
+}
+
+#nav ul 
+{
+	list-style: none;
+	padding: 0px 0px 15px 0px;
+	margin: 0px;
+}
+
+#nav ul li
+{
+	padding: 0px 0px 1px 10px;
+	white-space: nowrap;
+}
+
+#nav ul a
+{
+	text-decoration: none;
+}
+
+#page
+{
+	width: 100%;
+	padding: 5px 4px 20px 4px;   
+	margin: 0px;   
+	vertical-align: top;
+	font-size: 90%;
+}
+
+table.grid
+{
+	width: 100%;
+	padding: 2px 2px 2px 2px;
+	background-color: #fafafa;
+	border: 1px #000 solid;
+	border-collapse: collapse;
+	border-spacing: 0px; 
+	margin: 0px 0px 10px 0px;   
+}
+
+table.grid thead th
+{
+	border-bottom: 2px solid #000;
+	border-left: 1px solid #000;
+	background-color: #e1e1e1;
+	text-align: left;
+	text-indent: 1px;
+	font-weight: bold;
+	padding: 3px;
+}
+
+table.grid tbody tr
+{ 
+	background-color: #fafafa;
+}
+
+table.grid tbody tr:hover
+{ 
+	background-color: #cae7ff;
+}
+
+table.grid tbody tr.none:hover
+{ 
+	background-color: #fafafa;
+}
+
+table.grid tbody td
+{ 
+	padding: 3px 3px;
+	border: 1px #000 solid;
+	border-collapse: collapse;
+	border-spacing: 0px;
+	vertical-align: top;
+}
+
+table.grid tbody tr.up
+{
+	background-color: #8cff8c;
+}
+
+table.grid tbody tr.up:hover 
+{
+	background-color: #c8ffc8;
+}
+
+table.grid tbody tr.wait
+{
+	background: #ffffbe;
+}
+
+table.grid tbody tr.wait:hover
+{
+	background: #ffffd2;
+}
+
+table.grid tbody tr.down
+{
+	background: #ff9292;
+}
+
+table.grid tbody tr.down:hover
+{
+	background: #ffa4a4;
+}
+
+table.grid tbody td.nowrap
+{
+	white-space: nowrap;
+}
+
+td.bar
+{
+	text-align: right;
+	padding-right: 0.5em;
+	width: 100%;
+}
+
+div.graph
+{ 
+	border-top: solid 2px #c0c0c0;
+	border-left: solid 2px #c0c0c0;
+	border-bottom: solid 2px #808080;
+	border-right: solid 2px #808080;
+	text-align: right;
+	float: left;
+	padding-top: 0;
+	height: 1em;
+}	

@@ -1,0 +1,19 @@
+# Library / template / compiler-generated functions of the stripped dispatcher.arm, named for
+# tools/verify_elf.py --alias. Identified from their callees and strings (IDA export).
+0xA994 call_gmon_start                              # CRT
+0xA9B8 __do_global_dtors_aux                        # CRT
+0xA9D4 frame_dummy                                  # CRT
+0xAA04 _GLOBAL__I_dispatcher                        # static init: ios_base::Init (dispatcher.cpp)
+0xE488 std::basic_string<char>::_S_construct<char*>(char*, char*)   # "basic_string::_S_construct NULL not valid"
+0xE528 std::_Rb_tree<std::string, std::pair<const std::string, unsigned>>::_M_insert_(...)
+0xE5EC std::_Rb_tree<std::string, std::pair<const std::string, unsigned>>::_M_insert_unique(...)
+0xE6F0 std::_Rb_tree<std::string, std::pair<const std::string, unsigned>>::_M_insert_unique_(const_iterator, ...)  # map::operator[] / insert with hint
+0xE8F8 std::_Rb_tree<std::string, std::pair<const std::string, unsigned>>::_M_erase(...)
+0xED04 _GLOBAL__I_composite_thread                  # static init: video_device = "/dev/video3"
+0x10E70 std::hex(std::ios_base&)
+0x10E84 std::dec(std::ios_base&)
+0x10EC4 _GLOBAL__I_twc_thread                       # static init: ios_base::Init
+0x12EE0 _GLOBAL__I_pwm_control                      # static init: ios_base::Init
+0x14A6C std::fixed(std::ios_base&)
+0x14A80 std::_Rb_tree<int, int>::_M_erase(...)      # std::multiset<int>
+0x14AB4 nullsub                                     # CRT

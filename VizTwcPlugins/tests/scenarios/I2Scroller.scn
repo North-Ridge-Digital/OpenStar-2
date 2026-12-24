@@ -1,0 +1,39 @@
+# I2Scroller: registration, OnUpdateUI per mode, dispatcher 'UDAT', Repeat-mode reinitialize.
+load
+new
+dump
+print --- OnUpdateUI: Repeat, Play Once + VariableSpeed, Play Once without VariableSpeed
+call PLUGIN_GUI_STATUS
+set Mode 1
+call PLUGIN_GUI_STATUS
+set VariableSpeed 0
+call PLUGIN_GUI_STATUS
+print --- 'UDAT' (0x55444154 = 1430536532): set_active(1) on the local container, scrolled = 0
+call PLUGIN_DISPATCHER_CALLBACK 1430536532 0
+print --- other message: no host call
+call PLUGIN_DISPATCHER_CALLBACK 1330664531 0
+dump
+print --- Repeat mode: OnScrollEvent before OnElementSourceChanged does not arm
+set Mode 0
+call PLUGIN_EXEC_ACTION 2
+call PLUGIN_EXEC_PER_FIELD
+dump
+print --- arm (1), fire (2): per field node invalid
+call PLUGIN_EXEC_ACTION 1
+call PLUGIN_EXEC_ACTION 2
+dump
+call PLUGIN_EXEC_PER_FIELD
+print --- node valid, get_geometry fails
+ret _api__get_objectid_local 101
+ret _api__object_valid 1
+call PLUGIN_EXEC_PER_FIELD
+print --- geometry 202 valid, send_command fails
+out _api__container_get_geometry 1 202
+ret _api__container_get_geometry 1
+call PLUGIN_EXEC_PER_FIELD
+print --- send_command succeeds with an answer: disarmed
+ret _api__everest_send_command 1
+out _api__everest_send_command 1 "ok"
+call PLUGIN_EXEC_PER_FIELD
+dump
+call PLUGIN_EXEC_PER_FIELD

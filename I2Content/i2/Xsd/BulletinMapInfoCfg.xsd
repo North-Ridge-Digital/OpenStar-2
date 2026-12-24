@@ -1,0 +1,21 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" xmlns:xs="http://www.w3.org/2001/XMLSchema">
+	<xs:element name="BulletinMapInfoCfg">
+		<xs:complexType>
+			<xs:sequence>
+				<xs:element name="RemoveActionCd" type="xs:string" />
+				<xs:element maxOccurs="unbounded" name="BulletinMapInfo">
+					<xs:complexType>
+						<xs:sequence>
+							<xs:element name="Name" type="xs:string" />
+							<xs:element name="BulletinType" type="xs:unsignedByte" />
+						</xs:sequence>
+						<xs:attribute name="phenomena" type="xs:string" use="required" />
+						<xs:attribute name="significance" type="xs:string" use="required" />
+						<xs:attribute name="action" type="xs:string" use="required" />
+					</xs:complexType>
+				</xs:element>
+			</xs:sequence>
+		</xs:complexType>
+	</xs:element>
+</xs:schema>

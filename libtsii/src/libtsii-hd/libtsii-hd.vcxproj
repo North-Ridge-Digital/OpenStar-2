@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- libtsii-hd.dll: I2HD backend over the TS_II_BUS kernel driver (original: workspace\I2HD\libtsii\libtsii-hd, VC10 Debug, 56 exports). -->
+<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{7DC936E8-32EA-4456-A22B-7894433A7F84}</ProjectGuid>
+    <Keyword>Win32Proj</Keyword>
+    <RootNamespace>libtsii-hd</RootNamespace>
+    <ProjectName>libtsii-hd</ProjectName>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Debug'" Label="Configuration">
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)'=='Release'" Label="Configuration">
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(ProjectDir)..\..\bin\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)obj\$(Configuration)\</IntDir>
+    <TargetName>libtsii-hd</TargetName>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <AdditionalIncludeDirectories>$(ProjectDir)..\..\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>WIN32;_WINDOWS;_CRT_SECURE_NO_WARNINGS;_USRDLL;LIBTSII_EXPORTS;LIBTSII_BACKEND;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>stdafx.h</PrecompiledHeaderFile>
+      <SDLCheck>false</SDLCheck>
+      <ExceptionHandling>Sync</ExceptionHandling>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <!-- Same preferred base as the original (dumpbin /headers: image base 10000000). -->
+      <BaseAddress>0x10000000</BaseAddress>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>Disabled</Optimization>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
+    <ClCompile>
+      <PreprocessorDefinitions>NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <Optimization>MaxSpeed</Optimization>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClInclude Include="..\..\include\tsii.h" />
+    <ClInclude Include="..\..\include\board.h" />
+    <ClInclude Include="..\..\include\blender.h" />
+    <ClInclude Include="..\..\include\switcher.h" />
+    <ClInclude Include="..\..\include\offlinedecoder.h" />
+    <ClInclude Include="..\..\include\fileplayer.h" />
+    <ClInclude Include="..\..\include\timecode.h" />
+    <ClInclude Include="..\..\include\performancestats.h" />
+    <ClInclude Include="..\..\include\exception.h" />
+    <ClInclude Include="..\..\include\mode.h" />
+    <ClInclude Include="..\..\include\exports.h" />
+    <ClInclude Include="..\..\include\dllimportexport.h" />
+    <ClInclude Include="..\..\include\platform.h" />
+    <ClInclude Include="stdafx.h" />
+    <ClInclude Include="tsii_ioctl.h" />
+    <ClInclude Include="tsii_user_msg_structure.h" />
+    <ClInclude Include="boardimpl.h" />
+    <ClInclude Include="blenderimpl.h" />
+    <ClInclude Include="switcherimpl.h" />
+    <ClInclude Include="offlinedecoderimpl.h" />
+    <ClInclude Include="fileplayerimpl.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="stdafx.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="board.cpp" />
+    <ClCompile Include="boardimpl.cpp" />
+    <ClCompile Include="blenderimpl.cpp" />
+    <ClCompile Include="switcherimpl.cpp" />
+    <ClCompile Include="offlinedecoderimpl.cpp" />
+    <ClCompile Include="fileplayerimpl.cpp" />
+    <ClCompile Include="exports.cpp" />
+  </ItemGroup>
+
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

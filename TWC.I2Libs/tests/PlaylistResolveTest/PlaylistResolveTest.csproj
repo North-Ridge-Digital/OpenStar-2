@@ -1,0 +1,38 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    PlaylistResolveTest: checks that PlaylistBuilder / DynamicPlaylistEngine (TWC.I2Libs) resolve
+    weather records for the configured primary location into a populated LDL playlist, and that the
+    ORIGINAL 7.4.5 TWC.I2Libs.dll (I:) and the REBUILT one give the same result.
+
+      bash ../../../Tools/build/msbuild.sh src/TWC.I2Libs/TWC.I2Libs.csproj -p:Platform=x86
+      bash ../../../Tools/build/msbuild.sh tests/PlaylistResolveTest/PlaylistResolveTest.csproj
+      tests/PlaylistResolveTest/bin/Release/net40/PlaylistResolveTest.exe
+
+    The test stages the unit's content (I:) and viz scene metadata under G:\OS2-stage, then in each
+    side's AppDomain stores a small synthetic weather fixture for the unit's primary location
+    (USOR0175: coopId 72694013, primTecci T72694013) through TWC.I2Libs' own DataAccessLayer and builds
+    flavor domestic/ldlE. Without the weather records the Main window only has MoonPhases; with them
+    it has the data-driven LDL products (Now, HourlyForecast, NightForecast, 1DayForecast, MoonSun, ...)
+    and the LocalObs/LocalDailyFcst/LocalHourlyFcst refs carry the fixture's values.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net40</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <OriginalBinariesDir Condition="'$(OriginalBinariesDir)' == ''">I:\Program Files (x86)\TWC\i2\</OriginalBinariesDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xml" />
+    <Reference Include="TWC.I2Libs"><HintPath>$(OriginalBinariesDir)TWC.I2Libs.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="I2Common"><HintPath>$(OriginalBinariesDir)I2Common.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TWC.Util"><HintPath>$(OriginalBinariesDir)TWC.Util.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TWC.SE.Util"><HintPath>$(OriginalBinariesDir)TWC.SE.Util.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="TWC.I2FSharpBaseLib"><HintPath>$(OriginalBinariesDir)TWC.I2FSharpBaseLib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="IronPython"><HintPath>$(OriginalBinariesDir)IronPython.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="FSharp.Core"><HintPath>$(OriginalBinariesDir)FSharp.Core.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

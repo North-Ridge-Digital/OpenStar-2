@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>TWC.SE.GDIImageUtil</AssemblyName>
+    <OutputType>Library</OutputType>
+    <TargetFramework>net40</TargetFramework>
+    <PlatformTarget>x86</PlatformTarget>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>disable</Nullable>
+    <RootNamespace />
+    <NoWarn>$(NoWarn);CS0168;CS0219;CS0162;CS0414;CS0649;CS0169;CS8981</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="FreeImageNET"><HintPath>..\..\..\ThirdParty\lib\FreeImageNET.dll</HintPath></Reference>
+    <ProjectReference Include="..\..\..\SmoothInterface\src\SmoothInterface\SmoothInterface.vcxproj" />
+    <ProjectReference Include="..\..\..\TWC.Util\src\TWC.Util\TWC.Util.csproj" />
+    <ProjectReference Include="..\TWC.SE.Util\TWC.SE.Util.csproj" />
+  </ItemGroup>
+</Project>

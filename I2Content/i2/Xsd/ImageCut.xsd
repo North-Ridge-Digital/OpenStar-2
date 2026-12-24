@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"  id="ImageCut">
+
+  <xs:element name="CutParameters">
+    <xs:complexType>
+      <xs:choice maxOccurs="unbounded">
+
+        <xs:element name="LowerLeftLong" minOccurs="1"/>
+        <xs:element name="LowerLeftLat" minOccurs="1"/>
+        <xs:element name="UpperRightLong" minOccurs="1"/>
+        <xs:element name="UpperRightLat" minOccurs="1"/>
+        <xs:element name="FinalImageWidth" minOccurs="1"/>
+        <xs:element name="FinalImageHeight" minOccurs="1"/>       
+        
+      </xs:choice>
+    </xs:complexType>    
+  </xs:element>
+</xs:schema>
+ 

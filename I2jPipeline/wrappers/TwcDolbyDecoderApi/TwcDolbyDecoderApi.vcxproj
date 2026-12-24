@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TwcDolbyDecoderApi: reconstruction of TwcDolbyDecoderApi.dll (TWC forwarders to the Dolby UDC decoder).
+     Debug|Win32      : as originally built (MSVC 2010 "Debug": /Od /RTC1 /MT),
+                        against the vendor SDK (TWC_HAVE_DOLBY_UDC_SDK); vendor include/lib paths are
+                        supplied through the VendorInc / VendorLib properties.
+     VerifyStub|Win32 : vendor SDK replaced by ..\vendor_stubs (TWC code only), used to
+                        compare the export table with the original (tests/wrappers).
+     Toolset v143 (original: v100).  Vendor .lib file names are INFERRED (not in the binary). -->
+<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32"><Configuration>Debug</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+    <ProjectConfiguration Include="VerifyStub|Win32"><Configuration>VerifyStub</Configuration><Platform>Win32</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <ProjectGuid>{F680D6D2-566D-5AD0-90E0-AA09F34E6C4D}</ProjectGuid>
+    <RootNamespace>TwcDolbyDecoderApi</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>MultiByte</CharacterSet>
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <OutDir>$(MSBuildThisFileDirectory)..\..\build\msvc\$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildThisFileDirectory)..\..\build\msvc\obj\$(ProjectName)\$(Configuration)\</IntDir>
+    <TargetName>TwcDolbyDecoderApi</TargetName>
+    <LinkIncremental>true</LinkIncremental>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <Optimization>Disabled</Optimization>
+      <BasicRuntimeChecks>EnableFastChecks</BasicRuntimeChecks>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <WarningLevel>Level3</WarningLevel>
+      <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_WINDOWS;_USRDLL;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <ModuleDefinitionFile>TwcDolbyDecoderApi.def</ModuleDefinitionFile>
+      <BaseAddress>0x10000000</BaseAddress>
+      <TargetMachine>MachineX86</TargetMachine>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)'=='Debug'">
+    <ClCompile>
+      <PreprocessorDefinitions>TWC_HAVE_DOLBY_UDC_SDK;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <AdditionalIncludeDirectories>$(VendorInc);%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+    <Link>
+      <AdditionalLibraryDirectories>$(VendorLib);%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>udc.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="TwcDolbyDecoderApi.c" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Configuration)'=='VerifyStub'">
+    <ClCompile Include="..\vendor_stubs\TwcDolbyDecoder_stub.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="TwcDolbyDecoderApi.h" />
+    <ClInclude Include="..\boundary\udc_api_dwarf.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="TwcDolbyDecoderApi.def" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

@@ -1,0 +1,38 @@
+<!--
+  FSharp.Core40.targets: lets the current .NET SDK F# compiler build against the FSharp.Core
+  4.0.0.0 (F# 2.0, file version 4.0.40219.1) that TWC shipped (ThirdParty\lib\FSharp.Core.dll).
+
+  That FSharp.Core keeps its F# signature/optimization data in side files (FSharp.Core.sigdata,
+  FSharp.Core.optdata) that TWC did not ship; without them fsc fails with FS1225/FS0229.
+  The side files in FSharp.Core-4.0.0.0\ come from the F# 2.0 open-source drop
+  (github.com/fsharp/fsharp, commit ba101872e776891ca3bb88a4d130fa7dabffaa0f,
+  lib/bootstrap/4.0/), which is the same 4.0.0.0 library surface; see README.md here.
+
+  Before reference resolution the shipped DLL and the two side files are copied together into
+  $(BaseIntermediateOutputPath)fscore40\ (obj\fscore40\) and FSharp.Core is referenced from there. The bytes of the
+  FSharp.Core.dll that is referenced and copied to the output are the shipped ones.
+
+  Import from an .fsproj after setting DisableImplicitFSharpCoreReference=true:
+    <Import Project="..\..\..\Tools\fsharp\FSharp.Core40.targets" />
+  Requires $(OS2Root) (the G:\OS2\ directory, with trailing slash) or derives it from this file.
+-->
+<Project>
+  <PropertyGroup>
+    <OS2Root Condition="'$(OS2Root)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\'))</OS2Root>
+    <FSharpCore40Dll>$(OS2Root)ThirdParty\lib\FSharp.Core.dll</FSharpCore40Dll>
+    <FSharpCore40SideFiles>$(MSBuildThisFileDirectory)FSharp.Core-4.0.0.0\</FSharpCore40SideFiles>
+    <FSharpCore40StageDir>$(MSBuildProjectDirectory)\$(BaseIntermediateOutputPath)fscore40\</FSharpCore40StageDir>
+    <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>
+    <DisableImplicitSystemValueTupleReference>true</DisableImplicitSystemValueTupleReference>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="FSharp.Core">
+      <HintPath>$(FSharpCore40StageDir)FSharp.Core.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="StageFSharpCore40" BeforeTargets="ResolveAssemblyReferences;CoreCompile">
+    <Copy SourceFiles="$(FSharpCore40Dll);$(FSharpCore40SideFiles)FSharp.Core.sigdata;$(FSharpCore40SideFiles)FSharp.Core.optdata"
+          DestinationFolder="$(FSharpCore40StageDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

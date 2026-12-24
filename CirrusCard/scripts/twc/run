@@ -1,0 +1,73 @@
+#! /bin/sh
+
+DMA_MODULE=/lib/modules/2.6.37/twc_dma.ko
+PWM_MODULE=/lib/modules/2.6.37/pwm.ko
+PWM_DEV_MODULE=/lib/modules/2.6.37/pwm_dev.ko
+TIMER_MODULE=/lib/modules/2.6.37/timer.ko
+SYSLINK_MODULE=/lib/modules/2.6.37/syslink.ko
+VPSS_MODULE=/lib/modules/2.6.37/vpss.ko
+V4L2_MODULE=/lib/modules/2.6.37/ti81xxvo.ko
+
+# DISPATCHER=/twc/dispatcher.arm
+DISPATCHER=/twc/run_dispatcher
+DEBUG_READ=/twc/debug_read.arm
+
+if [ -x $DEBUG_READ ]; then
+ DEBUG_VALUE=`${DEBUG_READ}`
+ echo "Debug reads 0x${DEBUG_VALUE}"
+ if [ "${DEBUG_VALUE}" == "00000001" ]; then
+  echo "Slowing down PCIE"
+  touch /slow_pcie
+  /twc/pcie_slow.arm
+ fi
+fi
+
+if [ -f $SYSLINK_MODULE ]; then
+ echo "Inserting syslink module"
+ insmod $SYSLINK_MODULE
+fi
+
+echo "load M3 firmware"
+firmware_loader 2 /usr/share/ti/ti-media-controller-utils/dm814x_hdvpss.xem3 start
+echo "Inserting modules"
+[ -f $VPSS_MODULE ] && insmod $VPSS_MODULE
+[ -f $V4L2_MODULE ] && insmod $V4L2_MODULE
+[ -f $DMA_MODULE ] && insmod $DMA_MODULE
+[ -f $PWM_MODULE ] && insmod $PWM_MODULE
+[ -f $PWM_DEV_MODULE ] && insmod $PWM_DEV_MODULE
+[ -f $TIMER_MODULE ] && insmod $TIMER_MODULE
+
+echo " Config prcm_config_app"
+/twc/prcm_config_app.arm c
+
+echo "Configure timer"
+TIMER_ID=$(cat /sys/kernel/dmtimer/id)
+if [ $TIMER_ID -ne 3 ]; then
+	echo 3 > /sys/kernel/dmtimer/request
+	echo "Timer3 is setup for VCXO time stamp"
+else
+	echo "Can't setup Timer3 for VCXO time stamp"  
+fi
+
+grep -q 'factory_test' /proc/cmdline
+if [ $? -eq 0 ]; then
+	/twc/factory_test
+	exit 0
+fi
+
+if [ -x $DISPATCHER ]; then
+	echo "Starting dispatcher"
+	logger "Starting dispatcher"
+  	$DISPATCHER &
+fi
+
+ifconfig eth0 | grep 'inet addr:'
+if [ -x /twc/pcie_dump.arm ]; then
+	/twc/pcie_dump.arm > /pcie_regs.txt
+fi
+
+echo "Startup done"
+
+sleep 3
+#touch the CSC coeff to perfect the white balance
+/twc/prcm_config_app.arm w 0x48100d04 0x04a50662

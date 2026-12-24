@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema attributeFormDefault="unqualified" elementFormDefault="qualified" 
+  xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="Config">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="RootPath" type="xs:string" minOccurs="0" />
+		<xs:element name="VolatileRoot" type="xs:string" minOccurs="0" />
+		<xs:element name="DataRoot" type="xs:string" minOccurs="0" />
+		<xs:element name="ConfigRoot" type="xs:string" minOccurs="0" />
+		<xs:element name="LogRoot" type="xs:string" minOccurs="0" />
+		<xs:element name="ChangesetRoot" type="xs:string" minOccurs="0" />
+		<xs:element name="VizRoot" type="xs:string" minOccurs="0"/>
+        <xs:element name="MsgIngester" minOccurs="0">
+          <xs:complexType>
+            <xs:sequence>
+              <xs:element name="Multicast">
+                <xs:complexType>
+                  <xs:attribute name="address" type="xs:string" use="required" />
+                  <xs:attribute name="priPort" type="xs:unsignedShort" use="required" />
+                  <xs:attribute name="port" type="xs:unsignedShort" use="required" />
+                </xs:complexType>
+              </xs:element>
+            </xs:sequence>
+          </xs:complexType>
+        </xs:element>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

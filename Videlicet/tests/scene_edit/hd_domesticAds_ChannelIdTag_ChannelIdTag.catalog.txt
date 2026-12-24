@@ -1,0 +1,143 @@
+# plugin catalog: PLUGIN <kind> <name>, then PARAM <name> <type> <default> (0x.. raw bits, or escaped text for string types)
+PLUGIN FUNCTION DataPool
+PARAM Data 11 
+PARAM Data1 8 
+PARAM DataRequest 8 
+PARAM DataOutput 8 
+PARAM DataCopy 8 
+PARAM DataLink 8 
+PARAM Dump 6 0x0
+PARAM DumpSpec 6 0x0
+PARAM Init 6 0x0
+PARAM Copy 6 0x0
+PARAM Link 6 0x0
+PARAM AutoCopy 3 0x0
+PARAM AutoLink 3 0x0
+PARAM UpdateOnLoad 3 0x0
+PARAM EnableUDP 3 0x0
+PARAM DebugUDP 3 0x0
+PARAM UDPHost 8 
+PARAM UDPPort 2 0x1bd4
+PARAM EnableMC 3 0x0
+PARAM DebugMC 3 0x0
+PARAM MCPort 2 0x1d4c
+PARAM MCAddress 8 230.1.1.1
+PARAM FrameNum 2 0x3
+PLUGIN FUNCTION I2SceneExport
+PARAM Files 25 0x0
+PARAM ScenePath 8 data/scene/domestic/Azul/AdCrawl/AdCrawl
+PARAM SceneInfo 11 Misc values in use:\n
+PARAM Dump 6 0x0
+PARAM DumpFull 6 0x0
+PARAM FixTextures 6 0x0
+PARAM info 10 0x0
+PLUGIN FUNCTION ControlObject
+PARAM description 8 
+PARAM trio_loadable 3 0x0
+PARAM layer 8 
+PARAM state 8 
+PARAM background 8 
+PARAM cancel_continues 3 0x0
+PARAM viz_layer 5 0x1
+PARAM use_all_directors 3 0x1
+PARAM advanced 3 0x0
+PARAM use_custom_duration 3 0x0
+PARAM custom_duration 1 0x40a00000
+PARAM namespace 8 
+PARAM script 8 
+PARAM channel 8 
+PARAM entries 11 # Format:\n#   key:location:type:min:max:maxchar:description:aux field\n# E.g.:\n#   votes:$top$label*GEOM*TEXT:integer:0:100:8:Prosentage of votes\n#   name:$bottom$name*GEOM*TEXT::::Name of person\n\n
+PARAM remap 3 0x0
+PARAM map 11 
+PARAM in 8 
+PARAM result 8 
+PARAM error 8 
+PARAM stops 8 
+PARAM iconpath 8 
+PARAM pending_result_chunks 2 0x0
+PARAM info 10 0x0
+PARAM store_stops 6 0x0
+PARAM restore_stops 6 0x0
+PARAM remove_stops 6 0x0
+PARAM get_next_result_chunk 6 0x0
+PLUGIN FUNCTION ControlDPObject
+PARAM field_id 8 1
+PARAM description 8 Background Image
+PARAM expert_mode 3 0x0
+PARAM type 5 0x2
+PARAM input 8 
+PARAM isTable 3 0x0
+PARAM tableName 8 
+PARAM refresh 6 0x0
+PARAM info 10 0x0
+PLUGIN FUNCTION DataObject
+PARAM info 10 0x0
+PARAM Magic 2 0x2501
+PARAM FieldName 8 DP_0_LocalExternalImage
+PARAM ValChangeNotify 3 0x0
+PARAM IsRemote 3 0x0
+PARAM IsOther 3 0x0
+PARAM WhichOther 5 0x0
+PARAM RemoteContainer 16 
+PARAM UseConvTable 3 0x0
+PARAM ConvTableName 8 
+PARAM Type 12 0x9
+PARAM TypeStr 8 LocalDailyFcst
+PARAM Fields 11 string \t #misc_1;\nstring \t #misc_10;\nstring \t #misc_11;\nstring \t #misc_12;\nstring \t #misc_13;\nstring \t #misc_14;\nstring \t #misc_15;\nstring \t #misc_16;\nstring \t #misc_17;\nstring \t #misc_18;\nstring \t #misc_19;\nstring \t #misc_2;\nstring \t #misc_20;\nstring \t #misc_21;\nstring \t #misc_22;\nstring \t #misc_23;\nstring \t #misc_24;\nstring \t #misc_25;\nstring \t #misc_3;\nstring \t #misc_4;\nstring \t #misc_5;\nstring \t #misc_6;\nstring \t #misc_7;\nstring \t #misc_8;\nstring \t #misc_9;\nstring \t value;\n
+PLUGIN FUNCTION I2ExternalImage
+PARAM MaxWidth 2 0x65a
+PARAM MaxHeight 2 0x361
+PARAM MinWidth 2 0x0
+PARAM MinHeight 2 0x0
+PARAM info 10 0x0
+PLUGIN FUNCTION DataImage
+PARAM info 10 0x0
+PARAM Magic 2 0x2501
+PARAM FieldName 8 skyIconCode
+PARAM ValChangeNotify 3 0x0
+PARAM IsRemote 3 0x0
+PARAM IsOther 3 0x0
+PARAM WhichOther 5 0x0
+PARAM RemoteContainer 16 
+PARAM UseConvTable 3 0x0
+PARAM ConvTableName 8 
+PARAM Prefix 8 domestic/icons/temo/
+PARAM Suffix 8 
+PLUGIN FUNCTION I2System
+PARAM info 10 0x0
+PLUGIN FUNCTION DataText
+PARAM info 10 0x0
+PARAM Magic 2 0x2501
+PARAM FieldName 8 locName16
+PARAM ValChangeNotify 3 0x0
+PARAM IsRemote 3 0x0
+PARAM IsOther 3 0x0
+PARAM WhichOther 5 0x0
+PARAM RemoteContainer 16 
+PARAM UseConvTable 3 0x0
+PARAM ConvTableName 8 
+PARAM Prefix 8 
+PARAM Suffix 8 
+PARAM RebuildNow 2 0x0
+PARAM TrimOptions 3 0x0
+PARAM Empty 3 0x0
+PARAM RemoveUntil 3 0x0
+PARAM Until 8 [
+PARAM RemoveFrom 3 0x0
+PARAM From 8 ]
+PARAM ChooseEntry 3 0x0
+PARAM Delimiter 8 ::
+PARAM Number 2 0x1
+PARAM ChooseBytes 3 0x0
+PARAM Range 8 1-5
+PARAM ReplaceEOL 3 0x0
+PARAM ConvertCase 5 0x0
+PLUGIN FUNCTION I2Text
+PARAM AllowNewLine 3 0x0
+PARAM info 10 0x0
+PLUGIN FUNCTION Maxsize
+PARAM DEFAULT_SCALE_X 1 0x3f800000
+PARAM DEFAULT_SCALE_Y 1 0x3f800000
+PARAM WIDTH_X 1 0x44160000
+PARAM SCALEY 3 0x0
+PARAM INITIALIZE 6 0x0

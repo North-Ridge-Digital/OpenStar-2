@@ -1,0 +1,170 @@
+"""Compare the original TSII_BUS.sys with the rebuilt driver at function level.
+
+Input: two JSON files from tools/ida_callseq.py (original: the annotated IDA database whose
+functions carry the names from tools/ida_names.txt; rebuilt: the new .sys with its PDB).
+Per reconstructed function it compares
+  * the WDF API calls (Wdf* wrappers) -- as an ordered sequence and as a multiset,
+  * the kernel imports called (ntoskrnl/HAL) -- as a multiset,
+  * calls to other driver functions -- as a multiset,
+and the import tables. Block layout differs between compilers (switch tables, loop rotation),
+so "ordered" is reported separately from "same calls".
+
+    python tools/verify_wdf.py <orig_calls.json> <rebuilt_calls.json> [report.md]
+"""
+import collections
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from addr_map import HEADER_INLINES  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+# Library code that is not part of the reconstruction (WDK stubs / CRT), by name prefix/exact.
+LIBRARY = ("?Fx", "FxDriverEntry", "FxStub", "__security", "__report", "__GS", "_GS", "GsDriverEntry",
+           "__C_specific_handler", "DriverEntry_0", "start", "WdfVersion", "_guard", "__guard",
+           "memcpy", "memset", "strlen", "_RTC", "__chkstk", "WdfLdr", "DbgPrintEx", "sub_1C")
+
+
+def load_names():
+    names = {}
+    for line in open(os.path.join(HERE, "ida_names.txt"), encoding="utf-8"):
+        if line.startswith("#") or not line.strip():
+            continue
+        a, n = line.split()[:2]
+        names[n] = int(a, 16)
+    return names
+
+
+# Same routine under a different name in WDK 7600 vs WDK 10 headers: the checked build calls the
+# FORCEINLINE wrappers out of line (KfRaiseIrql/KeLowerIrql at 0x11E80/0x11E10), WDK 10 maps them
+# to KzRaiseIrql/KzLowerIrql; DbgRaiseAssertionFailure is an int 2Ch intrinsic in WDK 10.
+# The original's linker folded the two empty functions TsiiEvtFileClose and TsiiConfigKeyValue
+# into one body at 0x1AE80 (/OPT:ICF), so calls to TsiiConfigKeyValue show up under that name.
+ALIASES = {"KzRaiseIrql": "KfRaiseIrql", "KzLowerIrql": "KeLowerIrql",
+           "TsiiConfigKeyValue": "TsiiEvtFileClose"}
+INTRINSICS = {"DbgRaiseAssertionFailure"}
+
+
+def norm(calls):
+    return [ALIASES.get(c, c) for c in calls if not c.startswith(LIBRARY) and c not in INTRINSICS]
+
+
+def kind(callee, own):
+    if callee.startswith("Wdf"):
+        return "wdf"
+    if callee in own:
+        return "own"
+    return "kernel"
+
+
+def main():
+    orig = json.load(open(sys.argv[1]))
+    new = json.load(open(sys.argv[2]))
+    out = open(sys.argv[3], "w", encoding="utf-8", newline="\n") if len(sys.argv) > 3 else sys.stdout
+    names = load_names()
+    own = set(names)
+    # original database: look functions up by address (IDA may keep its own name, e.g. the
+    # WDK stub owns "DriverEntry" and 0x26010 is "DriverEntry_26010")
+    of = {v["ea"]: v for v in orig["functions"].values()}
+    nf = new["functions"]
+
+    rows = []
+    totals = collections.Counter()
+    for name, addr in sorted(names.items(), key=lambda kv: kv[1]):
+        if addr in HEADER_INLINES:
+            rows.append((addr, name, "WDK header inline (not reconstructed source)", "", ""))
+            totals["absent"] += 1
+            continue
+        o = of.get(addr)
+        n = nf.get(name)
+        if o is None:
+            rows.append((addr, name, "missing in original DB", "", ""))
+            totals["missing"] += 1
+            continue
+        if n is None:
+            rows.append((addr, name, "MISSING in rebuilt", "", ""))
+            totals["diff"] += 1
+            continue
+        ocalls = norm(o["calls"])
+        ncalls = norm(n["calls"])
+        owdf = [c for c in ocalls if kind(c, own) == "wdf"]
+        nwdf = [c for c in ncalls if kind(c, own) == "wdf"]
+        diff_minus = collections.Counter(ocalls) - collections.Counter(ncalls)
+        diff_plus = collections.Counter(ncalls) - collections.Counter(ocalls)
+        if not diff_minus and not diff_plus:
+            status = "identical calls" + ("" if owdf == nwdf else " (WDF order differs)")
+            totals["same"] += 1
+            if owdf == nwdf:
+                totals["wdf_order_same"] += 1
+            if ocalls == ncalls:
+                totals["all_order_same"] += 1
+            else:
+                status += " (non-WDF call order differs)"
+        else:
+            status = "DIFFERENT"
+            totals["diff"] += 1
+        d = "; ".join(["-%s x%d" % (k, v) for k, v in sorted(diff_minus.items())] +
+                      ["+%s x%d" % (k, v) for k, v in sorted(diff_plus.items())])
+        rows.append((addr, name, status, " ".join(owdf) if owdf != nwdf else str(len(owdf)), d))
+
+    p = lambda *a: print(*a, file=out)
+    # "<!-- manual -->" keeps OS2's Tools/build/verify.py (a .NET ApiDiff runner) off this file.
+    p("<!-- manual -->")
+    p("# TsiiBusDriver verification: original TSII_BUS.sys 6.12 vs rebuilt")
+    p("")
+    p("Generated by `tools/verify_wdf.py` from `tools/ida_callseq.py` dumps of the annotated")
+    p("original database and of `out/x64/Release/tsii_bus.sys` loaded with its PDB. To regenerate:")
+    p("")
+    p("```sh")
+    p("tools/verify.sh            # build, dump both with IDA into G:/OS2-stage, write VERIFY.md")
+    p("```")
+    p("")
+    p("A function counts as matching when it makes the same calls (WDF API, kernel imports and")
+    p("calls to other driver functions, as a multiset) as the original function at the same")
+    p("address. WDF order is the order of the Wdf* calls in code layout. WDK 7600 vs 10 header")
+    p("renames (KfRaiseIrql/KzRaiseIrql, KeLowerIrql/KzLowerIrql), the DbgRaiseAssertionFailure")
+    p("intrinsic and the WDK/CRT library stub are normalised away; see the script.")
+    p("")
+    p("| | count |")
+    p("|---|---|")
+    p("| reconstructed functions (tools/ida_names.txt) | %d |" % len(names))
+    p("| identical call multiset (WDF + kernel + driver calls) | %d |" % totals["same"])
+    p("| ... of which identical WDF call order | %d |" % totals["wdf_order_same"])
+    p("| ... of which identical order of all calls | %d |" % totals["all_order_same"])
+    p("| different calls | %d |" % totals["diff"])
+    p("| WDK header inlines (out-of-line in the checked 7600 build; not compared) | %d |" % totals["absent"])
+    p("")
+    p("## IOCTL dispatch (TsiiEvtIoDeviceControl)")
+    p("")
+    p("Control codes the dispatcher tests (compare chains and jump tables), each with the first call")
+    p("made by the code that handles it.")
+    p("")
+    # An empty "case X: break;" leads straight to the epilogue (first call __security_check_cookie)
+    # in the original; v143 folds such a label into the switch exit even at /Od, so the rebuilt
+    # jump table sends X to the default target and the extractor drops it. Both: not completed.
+    EXIT = "(switch exit: not completed)"
+    oi = {k: (EXIT if v == "__security_check_cookie" else v) for k, v in orig.get("ioctls", {}).items()}
+    ni = {k: (EXIT if v == "__security_check_cookie" else v) for k, v in new.get("ioctls", {}).items()}
+    for k, v in oi.items():
+        if v == EXIT and k not in ni:
+            ni[k] = EXIT + " (folded into default)"
+    same = sum(1 for k in oi if ni.get(k, "").startswith(oi[k]))
+    p("Codes in original: %d, identical code -> handler in rebuilt: %d." % (len(oi), same))
+    p("")
+    p("| code | original | rebuilt |")
+    p("|---|---|---|")
+    for k in sorted(set(oi) | set(ni), key=lambda x: int(x, 16)):
+        p("| %s | %s | %s%s |" % (k, oi.get(k), ni.get(k), "" if (ni.get(k) or "").startswith(oi.get(k) or "-") else " **DIFFERENT**"))
+    p("")
+    p("## Per function")
+    p("")
+    p("| address | function | result | WDF calls (count, or original order when order differs) | call differences (-original only, +rebuilt only) |")
+    p("|---|---|---|---|---|")
+    for addr, name, status, wdf, d in rows:
+        p("| %#x | %s | %s | %s | %s |" % (addr, name, status, wdf, d))
+
+
+if __name__ == "__main__":
+    main()

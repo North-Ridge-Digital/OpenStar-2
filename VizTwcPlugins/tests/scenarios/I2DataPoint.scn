@@ -1,0 +1,8 @@
+# I2DataPoint OnUpdateUI: UseSequence off/on
+load
+new
+set UseSequence 0
+call PLUGIN_GUI_STATUS
+set UseSequence 1
+call PLUGIN_GUI_STATUS
+dump

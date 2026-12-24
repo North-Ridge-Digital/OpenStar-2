@@ -1,0 +1,12 @@
+bin/
+obj/
+*.suo
+*.user
+# build outputs of build.ps1 (upstream layout puts ipy.exe and its DLLs in the root)
+/ipy.exe
+/ipyw.exe
+/*.dll
+/*.pdb
+*.sln.cache
+# verification scratch
+/out/
