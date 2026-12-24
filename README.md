@@ -1,8 +1,17 @@
 # OpenStar2
 
-OpenStar2 brings the IntelliStar 2 reconstruction into one source tree. The Windows services target i2 7.4.5. The renderer and editor projects target the INCA branch of Viz 2.8. Original IntelliStar software and hardware work is credited to The 3D Crew.
+IntelliStar 2, Opened for the rest of us.
+Note: Although it is possible to build this for linux, there is no work done to make that happen here. Videlicet does not require an NVidia GPU however.
+And another thing- yes this was made possible through AI assistance, and I won't deny that. We won't deny that.
 
-Keep the component directories beside each other. Project references use those relative paths. Use a short checkout path on Windows.
+So.. either way, enjoy this, experiment, grow from our work. Who knows, maybe somebody will make an AI-Free version, we would swap to it personally too.
+Also, bug reports will be ignored 95% of the time, we leave it to the community to fork and fix. 
+
+Merry Christmas from the folks at North Ridge Digital,
+Queerious, TWCNyx & OSXSierra
+
+The following build instructions are the work of Generative AI in order to get the docs out as fast as possible, they will be rewritten at a later date.
+
 
 ## Build inputs
 
@@ -54,3 +63,6 @@ The helpers build includes the performance counter utility and the Media SDK dis
 ## Scope
 
 The Windows binaries are intended for integration testing. A running appliance also needs its media pools, service configuration, data and compatible hardware. This repository includes executable scripts, transforms and schemas from I2Content. It excludes appliance-specific installations and data dumps. Board firmware and the GStreamer patch sets retain separate toolchains in CirrusCard, TsiiHdCards and TwcGstSdk.
+
+TLDR on this part: swap out compiled binaries in an i2 with our alternatives and it should:tm: just work but you'll need to fiddle with a few other things, our working environment is literally one folder with everything an i2 needs, it renders out perfectly fine.
+
